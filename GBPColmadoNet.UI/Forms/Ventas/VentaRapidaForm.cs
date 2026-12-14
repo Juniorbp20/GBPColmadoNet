@@ -363,11 +363,11 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             }
 
             string tipoPago = cmbTipoPago.Visible && cmbTipoPago.SelectedItem != null 
-                ? cmbTipoPago.SelectedItem.ToString() ?? "Efectivo" 
-                : "Efectivo";
+                ? cmbTipoPago.SelectedItem.ToString() ?? TiposPago.Efectivo
+                : TiposPago.Efectivo;
 
-            // Validar pago completo si es en efectivo
-            if (tipoPago == "Efectivo" && recibido < totalPagar)
+            // Validar pago completo si es en efectivo (el servicio vuelve a validar al guardar)
+            if (tipoPago == TiposPago.Efectivo && recibido < totalPagar)
             {
                 MessageBox.Show("Pago insuficiente. El dinero recibido no cubre el total de la venta en efectivo.");
                 return;
@@ -377,7 +377,7 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             decimal cambio = 0;
             string mensajeConfirmacion;
 
-            if (tipoPago == "Crédito")
+            if (tipoPago == TiposPago.Credito)
             {
                 mensajeConfirmacion = $"Total a Pagar (Crédito): RD$ {totalPagar:N2}\n" +
                                       $"ITBIS Incluido: RD$ {itbisTotal:N2}\n\n" +
@@ -404,63 +404,32 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             {
                 btnConfirmarVenta.Enabled = false;
 
-                var venta = new Venta
+                decimal.TryParse(txtDescuento.Text, out decimal descuento);
+
+                var solicitud = new SolicitudVenta
                 {
-                    Fecha = DateTime.Now,
                     UsuarioId = SessionManager.CurrentUser?.UsuarioId,
-                    TotalNeto = _carrito.Sum(c => c.Subtotal) - (decimal.TryParse(txtDescuento.Text, out decimal desc) ? desc : 0),
-                    TotalItbis = _carrito.Sum(c => c.Itbis),
-                    ClienteId = clienteId
+                    ClienteId = clienteId,
+                    TipoPago = tipoPago,
+                    Descuento = descuento,
+                    MontoRecibido = tipoPago == TiposPago.Credito ? 0 : recibido,
+                    Lineas = _carrito
+                        .Select(c => new LineaVenta(c.ProductoId, c.Cantidad, c.PrecioUnitario, c.TasaItbis))
+                        .ToList()
                 };
 
-                foreach (var item in _carrito)
-                {
-                    decimal itbisItem = item.Subtotal * (item.TasaItbis / 100);
-                    venta.VentasDetalles.Add(new VentasDetalle
-                    {
-                        ProductoId = item.ProductoId,
-                        Cantidad = item.Cantidad,
-                        PrecioUnitario = item.PrecioUnitario,
-                        TasaItbis = item.TasaItbis
-                    });
+                var resultado = await _ventasService.ProcesarVentaAsync(solicitud);
 
-                    // Descontar inventario
-                    var prodDb = await _productoService.Buscar(item.ProductoId);
-                    if (prodDb != null)
-                    {
-                        prodDb.Stock -= item.Cantidad;
-                        prodDb.Categoria = null;
-                        prodDb.Proveedor = null;
-                        
-                        await _productoService.Modificar(prodDb);
-                    }
-                }
-
-                // Generar Cuentas por Cobrar si fue fiado
-                if (tipoPago == "Crédito" && clienteId != null)
-                {
-                    venta.CuentasPorCobrars.Add(new CuentasPorCobrar
-                    {
-                        ClienteId = clienteId.Value,
-                        MontoDeuda = totalPagar - recibido,
-                        BalancePendiente = totalPagar - recibido,
-                        MontoAbonado = 0,
-                        FechaRegistro = DateTime.Now,
-                        Estado = "Pendiente"
-                    });
-                }
-
-                bool exito = await _ventasService.Guardar(venta);
-
-                if (exito)
+                if (resultado.Exito && resultado.Venta != null)
                 {
                     MessageBox.Show("Venta guardada con éxito.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LimpiarVenta();
-                    await ImprimirFactura(venta.VentaId);
+                    await ImprimirFactura(resultado.Venta.VentaId);
                 }
                 else
                 {
-                    MessageBox.Show("Error al guardar la venta.");
+                    MessageBox.Show(resultado.Error ?? "Error al guardar la venta.", "No se pudo guardar la venta",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
