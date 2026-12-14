@@ -5,7 +5,7 @@ using GBPColmadoNet.UI.Services;
 
 namespace GBPColmadoNet.UI.Forms.Clientes
 {
-    public partial class ClienteForm : Form
+    public partial class ClienteForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ClienteService _clienteService;
         private Cliente? _clienteActual;
@@ -13,17 +13,18 @@ namespace GBPColmadoNet.UI.Forms.Clientes
         public ClienteForm(ClienteService clienteService, Cliente? cliente = null)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Personas;
             _clienteService = clienteService;
             _clienteActual = cliente;
 
             if (_clienteActual != null)
             {
-                lblTitulo.Text = "Editar Cliente";
+                encabezado.Titulo = "Editar Cliente";
                 CargarDatos();
             }
             else
             {
-                lblTitulo.Text = "Nuevo Cliente";
+                encabezado.Titulo = "Nuevo Cliente";
             }
         }
 

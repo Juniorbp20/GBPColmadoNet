@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
 {
-    public partial class EForm : Form
+    public partial class EForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ProductoService _service;
         private Data.Models.Producto? _productoActual;
@@ -12,6 +12,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         public EForm(ProductoService service)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Paquete;
             _service = service;
             BloquearCampos(false);
         }

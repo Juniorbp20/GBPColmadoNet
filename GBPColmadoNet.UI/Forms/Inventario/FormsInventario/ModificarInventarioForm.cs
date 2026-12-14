@@ -7,7 +7,7 @@ using GBPColmadoNet.UI.Services;
 
 namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
 {
-    public partial class ModificarInventarioForm : Form
+    public partial class ModificarInventarioForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ProductoService _productoService;
         private readonly CategoriaService _categoriaService;
@@ -21,6 +21,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             Producto producto)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Paquete;
             _productoService = productoService;
             _categoriaService = categoriaService;
             _proveedorService = proveedorService;
