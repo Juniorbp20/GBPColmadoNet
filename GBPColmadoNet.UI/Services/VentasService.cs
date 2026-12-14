@@ -64,6 +64,149 @@ namespace GBPColmadoNet.UI.Services
                 .ToListAsync();
         }
 
+        /// <summary>
+        /// Valida y registra una venta completa: descuenta inventario, crea la venta
+        /// y, si es a crédito, su cuenta por cobrar. Todo se guarda en un único
+        /// SaveChanges, por lo que se aplica todo o nada.
+        /// </summary>
+        public async Task<ResultadoVenta> ProcesarVentaAsync(SolicitudVenta solicitud)
+        {
+            if (solicitud.Lineas.Count == 0)
+                return ResultadoVenta.Fallo("La venta no tiene productos.");
+
+            if (solicitud.Lineas.Any(l => l.Cantidad <= 0))
+                return ResultadoVenta.Fallo("Todas las cantidades deben ser mayores que cero.");
+
+            if (solicitud.Lineas.Any(l => l.PrecioUnitario < 0 || l.TasaItbis < 0))
+                return ResultadoVenta.Fallo("Hay productos con precio o ITBIS inválido.");
+
+            if (solicitud.Descuento < 0)
+                return ResultadoVenta.Fallo("El descuento no puede ser negativo.");
+
+            if (solicitud.MontoRecibido < 0)
+                return ResultadoVenta.Fallo("El monto recibido no puede ser negativo.");
+
+            bool esCredito = solicitud.TipoPago == TiposPago.Credito;
+            if (!esCredito && solicitud.TipoPago != TiposPago.Efectivo)
+                return ResultadoVenta.Fallo($"Tipo de pago no válido: {solicitud.TipoPago}.");
+
+            decimal subtotalExacto = solicitud.Lineas.Sum(l => l.Subtotal);
+            decimal itbisExacto = solicitud.Lineas.Sum(l => l.Itbis);
+
+            // Redondear a centavos igual que el total que ve el cajero en pantalla (N2).
+            decimal subtotal = Redondear(subtotalExacto);
+            decimal itbis = Redondear(itbisExacto);
+            decimal totalBruto = Redondear(subtotalExacto + itbisExacto);
+
+            if (solicitud.Descuento > totalBruto)
+                return ResultadoVenta.Fallo("El descuento no puede ser mayor que el total de la venta.");
+
+            decimal totalPagar = totalBruto - solicitud.Descuento;
+
+            if (esCredito)
+            {
+                if (solicitud.ClienteId is not int clienteId)
+                    return ResultadoVenta.Fallo("Debe seleccionar un cliente para vender a crédito.");
+
+                var cliente = await context.Clientes.AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.ClienteId == clienteId);
+                if (cliente == null || cliente.Activo == false)
+                    return ResultadoVenta.Fallo("El cliente seleccionado no existe o está inactivo.");
+
+                if (solicitud.MontoRecibido >= totalPagar)
+                    return ResultadoVenta.Fallo("El monto recibido cubre el total; registre la venta en efectivo.");
+            }
+            else if (solicitud.MontoRecibido < totalPagar)
+            {
+                return ResultadoVenta.Fallo("Pago insuficiente. El dinero recibido no cubre el total de la venta en efectivo.");
+            }
+
+            // Validar y descontar inventario sobre entidades rastreadas.
+            var cantidadesPorProducto = solicitud.Lineas
+                .GroupBy(l => l.ProductoId)
+                .ToDictionary(g => g.Key, g => g.Sum(l => l.Cantidad));
+
+            // Partir de un contexto limpio para leer el stock actual de la BD
+            // y no arrastrar entidades de operaciones anteriores.
+            context.ChangeTracker.Clear();
+
+            var ids = cantidadesPorProducto.Keys.ToList();
+            var productos = await context.Productos
+                .Where(p => ids.Contains(p.ProductoId))
+                .ToDictionaryAsync(p => p.ProductoId);
+
+            foreach (var (productoId, cantidad) in cantidadesPorProducto)
+            {
+                if (!productos.TryGetValue(productoId, out var producto) || producto.Activo == false)
+                    return ResultadoVenta.Fallo($"El producto con ID {productoId} no existe o está inactivo.");
+
+                decimal disponible = producto.Stock ?? 0;
+                if (disponible < cantidad)
+                    return ResultadoVenta.Fallo(
+                        $"Stock insuficiente para \"{producto.Nombre}\". Disponible: {disponible:N2}, solicitado: {cantidad:N2}.");
+            }
+
+            foreach (var (productoId, cantidad) in cantidadesPorProducto)
+                productos[productoId].Stock = (productos[productoId].Stock ?? 0) - cantidad;
+
+            var ahora = DateTime.Now;
+            var venta = new Venta
+            {
+                Fecha = ahora,
+                UsuarioId = solicitud.UsuarioId,
+                ClienteId = solicitud.ClienteId,
+                TotalNeto = subtotal - solicitud.Descuento,
+                TotalItbis = itbis
+            };
+
+            foreach (var linea in solicitud.Lineas)
+            {
+                venta.VentasDetalles.Add(new VentasDetalle
+                {
+                    ProductoId = linea.ProductoId,
+                    Cantidad = linea.Cantidad,
+                    PrecioUnitario = linea.PrecioUnitario,
+                    TasaItbis = linea.TasaItbis
+                });
+            }
+
+            decimal cambio = 0;
+            if (esCredito)
+            {
+                decimal deuda = totalPagar - solicitud.MontoRecibido;
+                venta.CuentasPorCobrars.Add(new CuentasPorCobrar
+                {
+                    ClienteId = solicitud.ClienteId!.Value,
+                    MontoDeuda = deuda,
+                    BalancePendiente = deuda,
+                    MontoAbonado = 0,
+                    FechaRegistro = ahora,
+                    Estado = "Pendiente"
+                });
+            }
+            else
+            {
+                cambio = solicitud.MontoRecibido - totalPagar;
+            }
+
+            try
+            {
+                context.Ventas.Add(venta);
+                await context.SaveChangesAsync();
+            }
+            finally
+            {
+                // El contexto vive lo mismo que el formulario: no dejar entidades
+                // rastreadas (con stock viejo o cambios fallidos) para la próxima venta.
+                context.ChangeTracker.Clear();
+            }
+
+            return ResultadoVenta.Ok(venta, totalPagar, cambio);
+        }
+
+        private static decimal Redondear(decimal valor) =>
+            Math.Round(valor, 2, MidpointRounding.AwayFromZero);
+
         public async Task<List<Venta>> GetListWithDetails(Expression<Func<Venta, bool>> criterio)
         {
             return await context.Ventas
