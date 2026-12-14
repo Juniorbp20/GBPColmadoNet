@@ -75,6 +75,19 @@ namespace GBPColmadoNet.UI.Forms.Controles
             public const string Tienda = "";
         }
 
+        private static Icon? _iconoApp;
+
+        /// <summary>Icono de la aplicación (Recursos/app.ico, incrustado). Compartido por todas las ventanas.</summary>
+        public static Icon? IconoApp
+        {
+            get
+            {
+                if (_iconoApp != null) return _iconoApp;
+                using var stream = typeof(Tema).Assembly.GetManifestResourceStream("GBPColmadoNet.UI.app.ico");
+                return _iconoApp = stream == null ? null : new Icon(stream);
+            }
+        }
+
         public static Color Mezclar(Color color, Color fondo, float opacidad) => Color.FromArgb(
             (int)(color.R * opacidad + fondo.R * (1 - opacidad)),
             (int)(color.G * opacidad + fondo.G * (1 - opacidad)),

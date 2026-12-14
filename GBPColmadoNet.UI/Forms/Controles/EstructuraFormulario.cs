@@ -22,6 +22,7 @@ namespace GBPColmadoNet.UI.Forms.Controles
         {
             if (!EnDiseno)
             {
+                if (Tema.IconoApp != null) Icon = Tema.IconoApp;
                 Estilos.Aplicar(this);
                 if (Redimensionable) Estilos.HacerRedimensionable(this);
             }
