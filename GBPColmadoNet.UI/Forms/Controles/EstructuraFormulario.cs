@@ -148,9 +148,9 @@ namespace GBPColmadoNet.UI.Forms.Controles
         protected override void OnControlAdded(ControlEventArgs e)
         {
             base.OnControlAdded(e);
+            // Solo el margen: el alto de los botones lo decide cada formulario, porque los
+            // formularios del diseñador se escalan solos y no se debe escalar dos veces.
             e.Control!.Margin = new Padding(S(8), 0, 0, 0);
-            if (e.Control is Button b && b.Height < S(38))
-                b.Height = S(38);
         }
 
         protected override void OnPaint(PaintEventArgs e)
