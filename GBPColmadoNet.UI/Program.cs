@@ -34,6 +34,8 @@ static class Program
 
         ServiceProvider = services.BuildServiceProvider();
 
+        MigrarContrasenasEnTextoPlano();
+
         var loginForm = ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.LoginForm.LoginForm>();
         if (loginForm.ShowDialog() == DialogResult.OK)
         {
@@ -122,6 +124,24 @@ static class Program
         services.AddTransient<PermisoService>();
 
 
+    }
+
+    private static void MigrarContrasenasEnTextoPlano()
+    {
+        try
+        {
+            using var scope = ServiceProvider.CreateScope();
+            var usuarioServices = scope.ServiceProvider.GetRequiredService<UsuarioServices>();
+            Task.Run(() => usuarioServices.MigrarContrasenasEnTextoPlanoAsync()).GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            // No impide abrir la aplicación: los usuarios con contraseña sin migrar
+            // simplemente no podrán entrar hasta que la migración se complete.
+            MessageBox.Show(
+                $"No se pudieron proteger las contraseñas guardadas en texto plano.\n\n{ex.Message}",
+                "Advertencia de seguridad", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private static void InitializePermissions()

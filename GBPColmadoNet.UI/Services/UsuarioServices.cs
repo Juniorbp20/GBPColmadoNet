@@ -73,24 +73,54 @@ namespace GBPColmadoNet.UI.Services
             if (usuario == null)
                 return null;
 
-            bool validPassword = false;
+            // Solo se aceptan contraseñas guardadas con BCrypt. Las que estaban en texto
+            // plano se convierten al iniciar la aplicación (MigrarContrasenasEnTextoPlanoAsync).
+            if (string.IsNullOrEmpty(password) || !EsHashBCrypt(usuario.PasswordHash))
+                return null;
+
             try
             {
-                validPassword = BCrypt.Net.BCrypt.Verify(password, usuario.PasswordHash);
+                return BCrypt.Net.BCrypt.Verify(password, usuario.PasswordHash) ? usuario : null;
             }
             catch (BCrypt.Net.SaltParseException)
             {
-                // Fallback temporal por si hay contraseñas en texto plano en la base de datos
-                if (password == usuario.PasswordHash)
-                {
-                    validPassword = true;
-                }
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Convierte a hash BCrypt las contraseñas que aún estén guardadas en texto plano.
+        /// Las vacías se dejan como están: no son un hash válido, así que nunca permiten entrar.
+        /// Devuelve cuántos usuarios se actualizaron.
+        /// </summary>
+        public async Task<int> MigrarContrasenasEnTextoPlanoAsync()
+        {
+            var usuarios = await context.Usuarios.ToListAsync();
+            var pendientes = usuarios
+                .Where(u => !string.IsNullOrEmpty(u.PasswordHash) && !EsHashBCrypt(u.PasswordHash))
+                .ToList();
+
+            try
+            {
+                foreach (var usuario in pendientes)
+                    usuario.PasswordHash = BCrypt.Net.BCrypt.HashPassword(usuario.PasswordHash);
+
+                if (pendientes.Count > 0)
+                    await context.SaveChangesAsync();
+            }
+            finally
+            {
+                context.ChangeTracker.Clear();
             }
 
-            if (validPassword)
-                return usuario;
-
-            return null;
+            return pendientes.Count;
         }
+
+        public static bool EsHashBCrypt(string? valor) =>
+            valor is { Length: 60 } &&
+            (valor.StartsWith("$2a$", StringComparison.Ordinal) ||
+             valor.StartsWith("$2b$", StringComparison.Ordinal) ||
+             valor.StartsWith("$2x$", StringComparison.Ordinal) ||
+             valor.StartsWith("$2y$", StringComparison.Ordinal));
     }
 }

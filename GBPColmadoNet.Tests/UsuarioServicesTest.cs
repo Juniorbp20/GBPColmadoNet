@@ -192,6 +192,125 @@ namespace GBPColmadoNet.Tests
             Assert.Null(result);
         }
 
+        [Fact]
+        public async Task Autenticar_ConContrasenaEnTextoPlanoEnBD_RetornaNull()
+        {
+            // Arrange
+            var dbName = TestDbContextFactory.NewDataBaseName();
+            await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
+            {
+                seedContext.Usuarios.Add(CreateUsuario(id: 1, username: "legacy", passwordHash: "12345"));
+                await seedContext.SaveChangesAsync();
+            }
+
+            await using var context = TestDbContextFactory.CreateContext(dbName);
+            var service = new UsuarioServices(context);
+
+            // Act
+            var result = await service.AutenticarAsync("legacy", "12345");
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task Autenticar_ConUsuarioInactivo_RetornaNull()
+        {
+            // Arrange
+            var dbName = TestDbContextFactory.NewDataBaseName();
+            await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
+            {
+                var usuario = CreateUsuario(id: 1, username: "inactivo", passwordHash: BCrypt.Net.BCrypt.HashPassword("clave"));
+                usuario.Activo = false;
+                seedContext.Usuarios.Add(usuario);
+                await seedContext.SaveChangesAsync();
+            }
+
+            await using var context = TestDbContextFactory.CreateContext(dbName);
+            var service = new UsuarioServices(context);
+
+            // Act
+            var result = await service.AutenticarAsync("inactivo", "clave");
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task MigrarContrasenas_ConvierteTextoPlanoAHashYPermiteEntrar()
+        {
+            // Arrange
+            var dbName = TestDbContextFactory.NewDataBaseName();
+            var hashExistente = BCrypt.Net.BCrypt.HashPassword("yaSegura");
+            await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
+            {
+                seedContext.Usuarios.AddRange(
+                    CreateUsuario(id: 1, username: "legacy", passwordHash: "12345"),
+                    CreateUsuario(id: 2, username: "moderno", passwordHash: hashExistente),
+                    CreateUsuario(id: 3, username: "vacio", passwordHash: ""));
+                await seedContext.SaveChangesAsync();
+            }
+
+            await using var context = TestDbContextFactory.CreateContext(dbName);
+            var service = new UsuarioServices(context);
+
+            // Act
+            var migrados = await service.MigrarContrasenasEnTextoPlanoAsync();
+
+            // Assert
+            Assert.Equal(1, migrados);
+
+            await using var verify = TestDbContextFactory.CreateContext(dbName);
+            var legacy = await verify.Usuarios.SingleAsync(u => u.UsuarioId == 1);
+            Assert.True(UsuarioServices.EsHashBCrypt(legacy.PasswordHash));
+            Assert.True(BCrypt.Net.BCrypt.Verify("12345", legacy.PasswordHash));
+            Assert.Equal(hashExistente, (await verify.Usuarios.SingleAsync(u => u.UsuarioId == 2)).PasswordHash);
+            Assert.Equal("", (await verify.Usuarios.SingleAsync(u => u.UsuarioId == 3)).PasswordHash);
+
+            Assert.NotNull(await service.AutenticarAsync("legacy", "12345"));
+            Assert.Null(await service.AutenticarAsync("vacio", ""));
+        }
+
+        [Fact]
+        public async Task MigrarContrasenas_SegundaEjecucion_NoCambiaNada()
+        {
+            // Arrange
+            var dbName = TestDbContextFactory.NewDataBaseName();
+            await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
+            {
+                seedContext.Usuarios.Add(CreateUsuario(id: 1, username: "legacy", passwordHash: "12345"));
+                await seedContext.SaveChangesAsync();
+            }
+
+            await using var context = TestDbContextFactory.CreateContext(dbName);
+            var service = new UsuarioServices(context);
+            await service.MigrarContrasenasEnTextoPlanoAsync();
+            var hashTrasPrimera = (await service.Buscar(1))!.PasswordHash;
+
+            // Act
+            var migrados = await service.MigrarContrasenasEnTextoPlanoAsync();
+
+            // Assert
+            Assert.Equal(0, migrados);
+            Assert.Equal(hashTrasPrimera, (await service.Buscar(1))!.PasswordHash);
+        }
+
+        [Theory]
+        [InlineData(null, false)]
+        [InlineData("", false)]
+        [InlineData("12345", false)]
+        [InlineData("$2a$11$tooShort", false)]
+        public void EsHashBCrypt_ConValoresNoHash_RetornaFalse(string? valor, bool esperado)
+        {
+            Assert.Equal(esperado, UsuarioServices.EsHashBCrypt(valor));
+        }
+
+        [Fact]
+        public void EsHashBCrypt_ConHashReal_RetornaTrue()
+        {
+            Assert.True(UsuarioServices.EsHashBCrypt(BCrypt.Net.BCrypt.HashPassword("x")));
+        }
+
         private static Usuario CreateUsuario(
             int id,
             string username,
