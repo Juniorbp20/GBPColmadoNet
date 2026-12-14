@@ -55,6 +55,7 @@ namespace GBPColmadoNet
             _configuracionService = configuracionService;
 
             InitializeComponent();
+            if (Tema.IconoApp != null) Icon = Tema.IconoApp;
             MinimumSize = new Size(S(900), S(600));
             KeyPreview = true;
 

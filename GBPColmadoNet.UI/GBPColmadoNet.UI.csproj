@@ -6,7 +6,13 @@
 		<Nullable>enable</Nullable>
 		<UseWindowsForms>true</UseWindowsForms>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<ApplicationIcon>Recursos\app.ico</ApplicationIcon>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Icono de la aplicación: del ejecutable (ApplicationIcon) y de las ventanas (Tema.IconoApp). -->
+		<EmbeddedResource Include="Recursos\app.ico" LogicalName="GBPColmadoNet.UI.app.ico" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<Compile Remove="GBPColmadoNet.Data\**\*.cs;GBPColmadoNet.Tests\**\*.cs" />
