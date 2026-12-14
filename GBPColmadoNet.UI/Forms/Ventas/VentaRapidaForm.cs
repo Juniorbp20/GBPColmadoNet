@@ -1,4 +1,5 @@
 using GBPColmadoNet.Data.Models;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using System.ComponentModel;
 using QuestPDF.Fluent;
@@ -6,7 +7,7 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
 {
-    public partial class VentaRapidaForm : Form
+    public partial class VentaRapidaForm : FormularioBase
     {
         private readonly ProductoService _productoService;
         private readonly VentasService _ventasService;
@@ -28,14 +29,74 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
 
             dgvVenta.CellValueChanged += DgvVenta_CellValueChanged;
             dgvVenta.DataBindingComplete += DgvVenta_DataBindingComplete;
+
+            encabezado.Icono = Tema.Iconos.Carrito;
+
+            // Enter en la cantidad agrega el producto seleccionado, sin tener que ir al mouse.
+            numCantidad.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.SuppressKeyPress = true;
+                BtnAgregarVenta_Click(btnAgregarVenta, EventArgs.Empty);
+            };
         }
+
+        // Columnas del carrito que ve el cajero: (propiedad, encabezado, peso de ancho, formato numérico).
+        private static readonly (string Columna, string Titulo, float Peso, string? Formato)[] ColumnasVisibles =
+        {
+            ("Codigo", "Código", 90, null),
+            ("Nombre", "Producto", 220, null),
+            ("Cantidad", "Cant.", 70, "N2"),
+            ("PrecioUnitario", "Precio", 80, "N2"),
+            ("Itbis", "ITBIS", 70, "N2"),
+            ("Total", "Total", 90, "N2"),
+        };
 
         private void DgvVenta_DataBindingComplete(object? sender, DataGridViewBindingCompleteEventArgs e)
         {
             foreach (DataGridViewColumn col in dgvVenta.Columns)
             {
                 col.ReadOnly = col.Name != "Cantidad";
+                col.Visible = false;
             }
+
+            int orden = 0;
+            foreach (var (columna, titulo, peso, formato) in ColumnasVisibles)
+            {
+                if (dgvVenta.Columns[columna] is not { } col) continue;
+                col.Visible = true;
+                col.DisplayIndex = orden++;
+                col.HeaderText = titulo;
+                col.FillWeight = peso;
+                col.MinimumWidth = 64;
+                if (formato != null)
+                {
+                    col.DefaultCellStyle.Format = formato;
+                    col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+                }
+            }
+
+            if (dgvVenta.Columns["Total"] is { } total)
+                total.DefaultCellStyle.Font = new System.Drawing.Font(Tema.FuenteTexto, 9.5F, System.Drawing.FontStyle.Bold);
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.F2:
+                    cmbProducto.Focus();
+                    cmbProducto.SelectAll();
+                    return true;
+                case Keys.F12:
+                    btnConfirmarVenta.PerformClick();
+                    return true;
+                case Keys.Delete when dgvVenta.Focused && !dgvVenta.IsCurrentCellInEditMode:
+                    btnEliminarItem.PerformClick();
+                    return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private async void DgvVenta_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
@@ -157,13 +218,29 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                     return;
 
                 string text = cmbProducto.Text.Trim();
-                var prod = _productosDisponibles.FirstOrDefault(p => p.CodigoBarras == text || p.Nombre.Contains(text));
+                if (text.Length == 0)
+                    return;
 
+                // Código de barras exacto (lector): se agrega directo al carrito.
+                var porCodigo = _productosDisponibles.FirstOrDefault(p => p.CodigoBarras == text);
+                if (porCodigo != null)
+                {
+                    cmbProducto.SelectedValue = porCodigo.ProductoId;
+                    MostrarInfoProductoSeleccionado();
+                    e.SuppressKeyPress = true;
+                    BtnAgregarVenta_Click(btnAgregarVenta, EventArgs.Empty);
+                    return;
+                }
+
+                // Por nombre solo se selecciona, para que el cajero confirme cantidad y producto.
+                var prod = _productosDisponibles.FirstOrDefault(p => p.Nombre.Contains(text, StringComparison.CurrentCultureIgnoreCase));
                 if (prod != null)
                 {
                     cmbProducto.SelectedValue = prod.ProductoId;
                     MostrarInfoProductoSeleccionado();
                     e.SuppressKeyPress = true;
+                    numCantidad.Focus();
+                    numCantidad.Select(0, numCantidad.Text.Length);
                 }
             }
         }
@@ -324,12 +401,12 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             {
                 // aqui se deside si el color es rojo o verde en base del monto
 
-                lblCambio.ForeColor = System.Drawing.Color.Red;
+                lblCambio.ForeColor = Tema.Rojo;
                 lblCambio.Text = $"Faltan: RD$ {Math.Abs(cambio):N2}";
             }
             else
             {
-                lblCambio.ForeColor = System.Drawing.Color.DarkGreen;
+                lblCambio.ForeColor = Tema.Verde;
                 lblCambio.Text = $"RD$ {Math.Max(0, cambio):N2}";
             }
         }

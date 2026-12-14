@@ -3,13 +3,14 @@ using System.Linq;
 using System.Windows.Forms;
 using GBPColmadoNet.Data.Context;
 using GBPColmadoNet.Data.Models;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Ventas
 {
-    public partial class CuadreForm : Form
+    public partial class CuadreForm : FormularioBase
     {
         private readonly CierreCajaService _cierreCajaService;
         private readonly ColmadoContext _context;
@@ -20,6 +21,7 @@ namespace GBPColmadoNet.UI.Forms.Ventas
             InitializeComponent();
             _cierreCajaService = Program.ServiceProvider.GetRequiredService<CierreCajaService>();
             _context = Program.ServiceProvider.GetRequiredService<ColmadoContext>();
+            encabezado.Icono = Tema.Iconos.Calculadora;
         }
 
         private async void CuadreForm_Load(object sender, EventArgs e)
@@ -56,6 +58,7 @@ namespace GBPColmadoNet.UI.Forms.Ventas
                 .Where(a => a.UsuarioId == currentUser.UsuarioId && a.Fecha >= _cajaAbierta.FechaApertura)
                 .SumAsync(a => a.Monto);
 
+            encabezado.Subtitulo = $"Caja abierta el {_cajaAbierta.FechaApertura:dd/MM/yyyy} a las {_cajaAbierta.FechaApertura:hh:mm tt}.";
             lblMontoInicial.Text = _cajaAbierta.MontoInicial.ToString("N2");
             lblVentasEfectivo.Text = ventasEfectivo.ToString("N2");
             lblVentasCredito.Text = ventasCredito.ToString("N2");
@@ -76,20 +79,28 @@ namespace GBPColmadoNet.UI.Forms.Ventas
             {
                 decimal diferencia = real - _cajaAbierta.MontoFinalEsperado;
                 
-                // Mostrar siempre el valor absoluto (positivo) para omitir signos negativos
+                // Se muestra el valor absoluto; el título dice si sobra o falta.
                 lblDiferencia.Text = Math.Abs(diferencia).ToString("N2");
-                
+
                 if (diferencia < 0)
-                    lblDiferencia.ForeColor = System.Drawing.Color.Red;
+                    MostrarDiferencia("Faltante", Tema.Rojo);
                 else if (diferencia > 0)
-                    lblDiferencia.ForeColor = System.Drawing.Color.Green;
+                    MostrarDiferencia("Sobrante", Tema.Verde);
                 else
-                    lblDiferencia.ForeColor = System.Drawing.Color.Black;
+                    MostrarDiferencia("Caja cuadrada", Tema.Marca);
             }
             else
             {
                 lblDiferencia.Text = "0.00";
+                MostrarDiferencia("Diferencia", Tema.Texto);
             }
+        }
+
+        private void MostrarDiferencia(string titulo, System.Drawing.Color color)
+        {
+            lblDiferenciaTitle.Text = titulo;
+            lblDiferenciaTitle.ForeColor = color;
+            lblDiferencia.ForeColor = color;
         }
 
         private async void btnGuardar_Click(object sender, EventArgs e)

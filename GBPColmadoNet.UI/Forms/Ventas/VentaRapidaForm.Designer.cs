@@ -13,489 +13,551 @@ namespace GBPColmadoNet.UI.Forms.Ventas
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
-            PanelTop = new Panel();
-            lblTipoPago = new Label();
-            cmbTipoPago = new ComboBox();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            PanelResumen = new Panel();
             lblCliente = new Label();
             cmbCliente = new ComboBox();
-            lblProducto = new Label();
-            cmbProducto = new ComboBox();
-            lblStockLabel = new Label();
-            lblStockDisp = new Label();
-            lblPrecioLabel = new Label();
-            lblPrecioU = new Label();
-            lblCantidad = new Label();
-            numCantidad = new NumericUpDown();
-            btnAgregarVenta = new Button();
-            PanelMiddle = new Panel();
-            lblItemsTitle = new Label();
-            dgvVenta = new DataGridView();
-            PanelBottom = new Panel();
-            lblResumenTitle = new Label();
-            PanelResumen = new Panel();
+            lblTipoPago = new Label();
+            cmbTipoPago = new ComboBox();
             lblSubtotalLabel = new Label();
             lblSubtotal = new Label();
+            lblItbisTotalLabel = new Label();
+            lblItbisTotal = new Label();
+            lblDescuento = new Label();
+            txtDescuento = new TextBox();
             lblMontoDescLabel = new Label();
             lblMontoDesc = new Label();
+            pnlTotal = new Panel();
             lblTotalPagarLabel = new Label();
             lblTotalPagar = new Label();
             lblDineroRecibido = new Label();
             txtDineroRecibido = new TextBox();
-            lblDescuento = new Label();
-            txtDescuento = new TextBox();
-            lblItbisTotalLabel = new Label();
-            lblItbisTotal = new Label();
             lblCambioLabel = new Label();
             lblCambio = new Label();
-            btnEliminarItem = new Button();
-            btnCancelarVenta = new Button();
             btnConfirmarVenta = new Button();
+            btnCancelarVenta = new Button();
+            PanelContenido = new Panel();
+            PanelItems = new Panel();
+            dgvVenta = new DataGridView();
+            pnlItemsEncabezado = new Panel();
+            lblItemsTitle = new Label();
+            btnEliminarItem = new Button();
+            pnlEspacio = new Panel();
+            PanelTop = new Panel();
+            lblProducto = new Label();
+            cmbProducto = new ComboBox();
+            lblCantidad = new Label();
+            numCantidad = new NumericUpDown();
+            btnAgregarVenta = new Button();
+            lblStockLabel = new Label();
+            lblStockDisp = new Label();
+            lblPrecioLabel = new Label();
+            lblPrecioU = new Label();
+            PanelResumen.SuspendLayout();
+            pnlTotal.SuspendLayout();
+            PanelContenido.SuspendLayout();
+            PanelItems.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvVenta).BeginInit();
+            pnlItemsEncabezado.SuspendLayout();
             PanelTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numCantidad).BeginInit();
-            PanelMiddle.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvVenta).BeginInit();
-            PanelBottom.SuspendLayout();
-            PanelResumen.SuspendLayout();
             SuspendLayout();
-            // 
+            //
+            // encabezado
+            //
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(1180, 76);
+            encabezado.Subtitulo = "Busca por nombre o escanea el código de barras. F2: buscar · F12: cobrar · Supr: quitar artículo";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Venta rápida";
+            //
+            // PanelResumen
+            //
+            PanelResumen.BackColor = Color.White;
+            PanelResumen.Controls.Add(lblCliente);
+            PanelResumen.Controls.Add(cmbCliente);
+            PanelResumen.Controls.Add(lblTipoPago);
+            PanelResumen.Controls.Add(cmbTipoPago);
+            PanelResumen.Controls.Add(lblSubtotalLabel);
+            PanelResumen.Controls.Add(lblSubtotal);
+            PanelResumen.Controls.Add(lblItbisTotalLabel);
+            PanelResumen.Controls.Add(lblItbisTotal);
+            PanelResumen.Controls.Add(lblDescuento);
+            PanelResumen.Controls.Add(txtDescuento);
+            PanelResumen.Controls.Add(lblMontoDescLabel);
+            PanelResumen.Controls.Add(lblMontoDesc);
+            PanelResumen.Controls.Add(pnlTotal);
+            PanelResumen.Controls.Add(lblDineroRecibido);
+            PanelResumen.Controls.Add(txtDineroRecibido);
+            PanelResumen.Controls.Add(lblCambioLabel);
+            PanelResumen.Controls.Add(lblCambio);
+            PanelResumen.Controls.Add(btnConfirmarVenta);
+            PanelResumen.Controls.Add(btnCancelarVenta);
+            PanelResumen.Dock = DockStyle.Right;
+            PanelResumen.Location = new Point(800, 76);
+            PanelResumen.Name = "PanelResumen";
+            PanelResumen.Size = new Size(380, 644);
+            PanelResumen.TabIndex = 2;
+            //
+            // lblCliente
+            //
+            lblCliente.AutoSize = true;
+            lblCliente.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblCliente.Location = new Point(24, 20);
+            lblCliente.Name = "lblCliente";
+            lblCliente.TabIndex = 0;
+            lblCliente.Text = "Cliente";
+            //
+            // cmbCliente
+            //
+            cmbCliente.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cmbCliente.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbCliente.Font = new Font("Segoe UI", 11F);
+            cmbCliente.Location = new Point(24, 42);
+            cmbCliente.Name = "cmbCliente";
+            cmbCliente.Size = new Size(332, 28);
+            cmbCliente.TabIndex = 1;
+            cmbCliente.SelectedIndexChanged += CmbCliente_SelectedIndexChanged;
+            //
+            // lblTipoPago
+            //
+            lblTipoPago.AutoSize = true;
+            lblTipoPago.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblTipoPago.Location = new Point(24, 82);
+            lblTipoPago.Name = "lblTipoPago";
+            lblTipoPago.TabIndex = 2;
+            lblTipoPago.Text = "Tipo de pago";
+            lblTipoPago.Visible = false;
+            //
+            // cmbTipoPago
+            //
+            cmbTipoPago.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cmbTipoPago.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbTipoPago.Font = new Font("Segoe UI", 11F);
+            cmbTipoPago.Items.AddRange(new object[] { "Efectivo", "Crédito" });
+            cmbTipoPago.Location = new Point(24, 104);
+            cmbTipoPago.Name = "cmbTipoPago";
+            cmbTipoPago.Size = new Size(332, 28);
+            cmbTipoPago.TabIndex = 3;
+            cmbTipoPago.Visible = false;
+            cmbTipoPago.SelectedIndexChanged += CmbTipoPago_SelectedIndexChanged;
+            //
+            // lblSubtotalLabel
+            //
+            lblSubtotalLabel.AutoSize = true;
+            lblSubtotalLabel.Font = new Font("Segoe UI", 10F);
+            lblSubtotalLabel.ForeColor = Color.DimGray;
+            lblSubtotalLabel.Location = new Point(24, 152);
+            lblSubtotalLabel.Name = "lblSubtotalLabel";
+            lblSubtotalLabel.TabIndex = 4;
+            lblSubtotalLabel.Text = "Subtotal (con ITBIS)";
+            //
+            // lblSubtotal
+            //
+            lblSubtotal.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblSubtotal.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblSubtotal.Location = new Point(196, 150);
+            lblSubtotal.Name = "lblSubtotal";
+            lblSubtotal.Size = new Size(160, 23);
+            lblSubtotal.TabIndex = 5;
+            lblSubtotal.Text = "0.00";
+            lblSubtotal.TextAlign = ContentAlignment.MiddleRight;
+            //
+            // lblItbisTotalLabel
+            //
+            lblItbisTotalLabel.AutoSize = true;
+            lblItbisTotalLabel.Font = new Font("Segoe UI", 10F);
+            lblItbisTotalLabel.ForeColor = Color.DimGray;
+            lblItbisTotalLabel.Location = new Point(24, 182);
+            lblItbisTotalLabel.Name = "lblItbisTotalLabel";
+            lblItbisTotalLabel.TabIndex = 6;
+            lblItbisTotalLabel.Text = "ITBIS incluido";
+            //
+            // lblItbisTotal
+            //
+            lblItbisTotal.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblItbisTotal.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblItbisTotal.Location = new Point(196, 180);
+            lblItbisTotal.Name = "lblItbisTotal";
+            lblItbisTotal.Size = new Size(160, 23);
+            lblItbisTotal.TabIndex = 7;
+            lblItbisTotal.Text = "0.00";
+            lblItbisTotal.TextAlign = ContentAlignment.MiddleRight;
+            //
+            // lblDescuento
+            //
+            lblDescuento.AutoSize = true;
+            lblDescuento.Font = new Font("Segoe UI", 10F);
+            lblDescuento.ForeColor = Color.DimGray;
+            lblDescuento.Location = new Point(24, 216);
+            lblDescuento.Name = "lblDescuento";
+            lblDescuento.TabIndex = 8;
+            lblDescuento.Text = "Descuento (RD$)";
+            //
+            // txtDescuento
+            //
+            txtDescuento.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            txtDescuento.Font = new Font("Segoe UI", 10F);
+            txtDescuento.Location = new Point(236, 212);
+            txtDescuento.Name = "txtDescuento";
+            txtDescuento.Size = new Size(120, 25);
+            txtDescuento.TabIndex = 9;
+            txtDescuento.Text = "0.00";
+            txtDescuento.TextAlign = HorizontalAlignment.Right;
+            txtDescuento.TextChanged += TxtDescuento_TextChanged;
+            //
+            // lblMontoDescLabel
+            //
+            lblMontoDescLabel.AutoSize = true;
+            lblMontoDescLabel.Font = new Font("Segoe UI", 10F);
+            lblMontoDescLabel.ForeColor = Color.DimGray;
+            lblMontoDescLabel.Location = new Point(24, 248);
+            lblMontoDescLabel.Name = "lblMontoDescLabel";
+            lblMontoDescLabel.TabIndex = 10;
+            lblMontoDescLabel.Text = "Descuento aplicado";
+            //
+            // lblMontoDesc
+            //
+            lblMontoDesc.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblMontoDesc.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblMontoDesc.Location = new Point(196, 246);
+            lblMontoDesc.Name = "lblMontoDesc";
+            lblMontoDesc.Size = new Size(160, 23);
+            lblMontoDesc.TabIndex = 11;
+            lblMontoDesc.Text = "0.00";
+            lblMontoDesc.TextAlign = ContentAlignment.MiddleRight;
+            //
+            // pnlTotal
+            //
+            pnlTotal.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            pnlTotal.BackColor = Color.FromArgb(240, 253, 250);
+            pnlTotal.Controls.Add(lblTotalPagarLabel);
+            pnlTotal.Controls.Add(lblTotalPagar);
+            pnlTotal.Location = new Point(24, 282);
+            pnlTotal.Name = "pnlTotal";
+            pnlTotal.Size = new Size(332, 80);
+            pnlTotal.TabIndex = 12;
+            //
+            // lblTotalPagarLabel
+            //
+            lblTotalPagarLabel.AutoSize = true;
+            lblTotalPagarLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblTotalPagarLabel.ForeColor = Color.FromArgb(13, 148, 136);
+            lblTotalPagarLabel.Location = new Point(14, 10);
+            lblTotalPagarLabel.Name = "lblTotalPagarLabel";
+            lblTotalPagarLabel.TabIndex = 0;
+            lblTotalPagarLabel.Text = "TOTAL A PAGAR (RD$)";
+            //
+            // lblTotalPagar
+            //
+            lblTotalPagar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblTotalPagar.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+            lblTotalPagar.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTotalPagar.Location = new Point(10, 28);
+            lblTotalPagar.Name = "lblTotalPagar";
+            lblTotalPagar.Size = new Size(310, 46);
+            lblTotalPagar.TabIndex = 1;
+            lblTotalPagar.Text = "0.00";
+            lblTotalPagar.TextAlign = ContentAlignment.MiddleRight;
+            //
+            // lblDineroRecibido
+            //
+            lblDineroRecibido.AutoSize = true;
+            lblDineroRecibido.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblDineroRecibido.Location = new Point(24, 378);
+            lblDineroRecibido.Name = "lblDineroRecibido";
+            lblDineroRecibido.TabIndex = 13;
+            lblDineroRecibido.Text = "Dinero recibido (RD$)";
+            //
+            // txtDineroRecibido
+            //
+            txtDineroRecibido.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtDineroRecibido.Font = new Font("Segoe UI", 16F);
+            txtDineroRecibido.Location = new Point(24, 400);
+            txtDineroRecibido.Name = "txtDineroRecibido";
+            txtDineroRecibido.PlaceholderText = "0.00";
+            txtDineroRecibido.Size = new Size(332, 36);
+            txtDineroRecibido.TabIndex = 14;
+            txtDineroRecibido.TextAlign = HorizontalAlignment.Right;
+            txtDineroRecibido.TextChanged += TxtDineroRecibido_TextChanged;
+            //
+            // lblCambioLabel
+            //
+            lblCambioLabel.AutoSize = true;
+            lblCambioLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblCambioLabel.Location = new Point(24, 456);
+            lblCambioLabel.Name = "lblCambioLabel";
+            lblCambioLabel.TabIndex = 15;
+            lblCambioLabel.Text = "Cambio";
+            //
+            // lblCambio
+            //
+            lblCambio.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblCambio.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblCambio.Location = new Point(110, 448);
+            lblCambio.Name = "lblCambio";
+            lblCambio.Size = new Size(246, 34);
+            lblCambio.TabIndex = 16;
+            lblCambio.Text = "RD$ 0.00";
+            lblCambio.TextAlign = ContentAlignment.MiddleRight;
+            //
+            // btnConfirmarVenta
+            //
+            btnConfirmarVenta.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            btnConfirmarVenta.BackColor = Color.Teal;
+            btnConfirmarVenta.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            btnConfirmarVenta.ForeColor = Color.White;
+            btnConfirmarVenta.Location = new Point(24, 522);
+            btnConfirmarVenta.Name = "btnConfirmarVenta";
+            btnConfirmarVenta.Size = new Size(332, 52);
+            btnConfirmarVenta.TabIndex = 17;
+            btnConfirmarVenta.Text = "Cobrar  (F12)";
+            btnConfirmarVenta.UseVisualStyleBackColor = false;
+            btnConfirmarVenta.Click += BtnConfirmarVenta_Click;
+            //
+            // btnCancelarVenta
+            //
+            btnCancelarVenta.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            btnCancelarVenta.Font = new Font("Segoe UI", 10F);
+            btnCancelarVenta.Location = new Point(24, 584);
+            btnCancelarVenta.Name = "btnCancelarVenta";
+            btnCancelarVenta.Size = new Size(332, 40);
+            btnCancelarVenta.TabIndex = 18;
+            btnCancelarVenta.Text = "Cancelar venta";
+            btnCancelarVenta.UseVisualStyleBackColor = true;
+            btnCancelarVenta.Click += BtnCancelarVenta_Click;
+            //
+            // PanelContenido
+            //
+            PanelContenido.Controls.Add(PanelItems);
+            PanelContenido.Controls.Add(pnlEspacio);
+            PanelContenido.Controls.Add(PanelTop);
+            PanelContenido.Dock = DockStyle.Fill;
+            PanelContenido.Location = new Point(0, 76);
+            PanelContenido.Name = "PanelContenido";
+            PanelContenido.Padding = new Padding(24, 20, 24, 24);
+            PanelContenido.Size = new Size(800, 644);
+            PanelContenido.TabIndex = 1;
+            //
+            // PanelItems
+            //
+            PanelItems.BackColor = Color.White;
+            PanelItems.Controls.Add(dgvVenta);
+            PanelItems.Controls.Add(pnlItemsEncabezado);
+            PanelItems.Dock = DockStyle.Fill;
+            PanelItems.Location = new Point(24, 148);
+            PanelItems.Name = "PanelItems";
+            PanelItems.Padding = new Padding(16, 8, 16, 16);
+            PanelItems.Size = new Size(752, 472);
+            PanelItems.TabIndex = 2;
+            //
+            // dgvVenta
+            //
+            dgvVenta.AllowUserToAddRows = false;
+            dgvVenta.AllowUserToDeleteRows = false;
+            dgvVenta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvVenta.BackgroundColor = Color.White;
+            dgvVenta.Dock = DockStyle.Fill;
+            dgvVenta.MultiSelect = false;
+            dgvVenta.Name = "dgvVenta";
+            dgvVenta.RowHeadersVisible = false;
+            dgvVenta.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvVenta.TabIndex = 1;
+            //
+            // pnlItemsEncabezado
+            //
+            pnlItemsEncabezado.Controls.Add(lblItemsTitle);
+            pnlItemsEncabezado.Controls.Add(btnEliminarItem);
+            pnlItemsEncabezado.Dock = DockStyle.Top;
+            pnlItemsEncabezado.Location = new Point(16, 8);
+            pnlItemsEncabezado.Name = "pnlItemsEncabezado";
+            pnlItemsEncabezado.Size = new Size(720, 48);
+            pnlItemsEncabezado.TabIndex = 0;
+            //
+            // lblItemsTitle
+            //
+            lblItemsTitle.AutoSize = true;
+            lblItemsTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblItemsTitle.Location = new Point(0, 12);
+            lblItemsTitle.Name = "lblItemsTitle";
+            lblItemsTitle.TabIndex = 0;
+            lblItemsTitle.Text = "Artículos en la venta";
+            //
+            // btnEliminarItem
+            //
+            btnEliminarItem.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnEliminarItem.Font = new Font("Segoe UI", 9.75F);
+            btnEliminarItem.Location = new Point(570, 6);
+            btnEliminarItem.Name = "btnEliminarItem";
+            btnEliminarItem.Size = new Size(150, 34);
+            btnEliminarItem.TabIndex = 1;
+            btnEliminarItem.Text = "Quitar artículo";
+            btnEliminarItem.UseVisualStyleBackColor = true;
+            btnEliminarItem.Click += BtnEliminarItem_Click;
+            //
+            // pnlEspacio
+            //
+            pnlEspacio.Dock = DockStyle.Top;
+            pnlEspacio.Location = new Point(24, 132);
+            pnlEspacio.Name = "pnlEspacio";
+            pnlEspacio.Size = new Size(752, 16);
+            pnlEspacio.TabIndex = 1;
+            //
             // PanelTop
-            // 
-            PanelTop.BackColor = Color.GhostWhite;
-            PanelTop.Controls.Add(lblTipoPago);
-            PanelTop.Controls.Add(cmbTipoPago);
-            PanelTop.Controls.Add(lblCliente);
-            PanelTop.Controls.Add(cmbCliente);
+            //
+            PanelTop.BackColor = Color.White;
             PanelTop.Controls.Add(lblProducto);
             PanelTop.Controls.Add(cmbProducto);
+            PanelTop.Controls.Add(lblCantidad);
+            PanelTop.Controls.Add(numCantidad);
+            PanelTop.Controls.Add(btnAgregarVenta);
             PanelTop.Controls.Add(lblStockLabel);
             PanelTop.Controls.Add(lblStockDisp);
             PanelTop.Controls.Add(lblPrecioLabel);
             PanelTop.Controls.Add(lblPrecioU);
-            PanelTop.Controls.Add(lblCantidad);
-            PanelTop.Controls.Add(numCantidad);
-            PanelTop.Controls.Add(btnAgregarVenta);
             PanelTop.Dock = DockStyle.Top;
-            PanelTop.Location = new Point(0, 0);
+            PanelTop.Location = new Point(24, 20);
             PanelTop.Name = "PanelTop";
-            PanelTop.Size = new Size(900, 100);
+            PanelTop.Size = new Size(752, 112);
             PanelTop.TabIndex = 0;
-            // 
-            // lblTipoPago
-            // 
-            lblTipoPago.AutoSize = true;
-            lblTipoPago.ForeColor = Color.Black;
-            lblTipoPago.Location = new Point(295, 20);
-            lblTipoPago.Name = "lblTipoPago";
-            lblTipoPago.Size = new Size(64, 15);
-            lblTipoPago.TabIndex = 11;
-            lblTipoPago.Text = "Tipo Pago:";
-            lblTipoPago.Visible = false;
-            // 
-            // cmbTipoPago
-            // 
-            cmbTipoPago.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbTipoPago.Items.AddRange(new object[] { "Efectivo", "Crédito" });
-            cmbTipoPago.Location = new Point(365, 17);
-            cmbTipoPago.Name = "cmbTipoPago";
-            cmbTipoPago.Size = new Size(100, 23);
-            cmbTipoPago.TabIndex = 12;
-            cmbTipoPago.Visible = false;
-            cmbTipoPago.SelectedIndexChanged += CmbTipoPago_SelectedIndexChanged;
-            // 
-            // lblCliente
-            // 
-            lblCliente.AutoSize = true;
-            lblCliente.ForeColor = Color.Black;
-            lblCliente.Location = new Point(20, 20);
-            lblCliente.Name = "lblCliente";
-            lblCliente.Size = new Size(47, 15);
-            lblCliente.TabIndex = 0;
-            lblCliente.Text = "Cliente:";
-            // 
-            // cmbCliente
-            // 
-            cmbCliente.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCliente.Location = new Point(80, 17);
-            cmbCliente.Name = "cmbCliente";
-            cmbCliente.Size = new Size(200, 23);
-            cmbCliente.TabIndex = 1;
-            cmbCliente.SelectedIndexChanged += CmbCliente_SelectedIndexChanged;
-            // 
+            //
             // lblProducto
-            // 
+            //
             lblProducto.AutoSize = true;
-            lblProducto.ForeColor = Color.Black;
-            lblProducto.Location = new Point(475, 20);
+            lblProducto.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblProducto.Location = new Point(16, 12);
             lblProducto.Name = "lblProducto";
-            lblProducto.Size = new Size(59, 15);
-            lblProducto.TabIndex = 2;
-            lblProducto.Text = "Producto:";
-            // 
+            lblProducto.TabIndex = 0;
+            lblProducto.Text = "Producto o código de barras";
+            //
             // cmbProducto
-            // 
+            //
+            cmbProducto.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cmbProducto.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             cmbProducto.AutoCompleteSource = AutoCompleteSource.ListItems;
+            cmbProducto.Font = new Font("Segoe UI", 12F);
             cmbProducto.FormattingEnabled = true;
-            cmbProducto.Location = new Point(540, 17);
+            cmbProducto.Location = new Point(16, 36);
             cmbProducto.Name = "cmbProducto";
-            cmbProducto.Size = new Size(340, 23);
-            cmbProducto.TabIndex = 3;
+            cmbProducto.Size = new Size(430, 29);
+            cmbProducto.TabIndex = 1;
             cmbProducto.SelectedIndexChanged += CmbProducto_SelectedIndexChanged;
             cmbProducto.KeyUp += CmbProducto_KeyUp;
-            // 
-            // lblStockLabel
-            // 
-            lblStockLabel.AutoSize = true;
-            lblStockLabel.ForeColor = Color.Black;
-            lblStockLabel.Location = new Point(20, 60);
-            lblStockLabel.Name = "lblStockLabel";
-            lblStockLabel.Size = new Size(65, 15);
-            lblStockLabel.TabIndex = 4;
-            lblStockLabel.Text = "Stock Disp:";
-            // 
-            // lblStockDisp
-            // 
-            lblStockDisp.AutoSize = true;
-            lblStockDisp.ForeColor = Color.Black;
-            lblStockDisp.Location = new Point(90, 60);
-            lblStockDisp.Name = "lblStockDisp";
-            lblStockDisp.Size = new Size(12, 15);
-            lblStockDisp.TabIndex = 5;
-            lblStockDisp.Text = "-";
-            // 
-            // lblPrecioLabel
-            // 
-            lblPrecioLabel.AutoSize = true;
-            lblPrecioLabel.ForeColor = Color.Black;
-            lblPrecioLabel.Location = new Point(200, 60);
-            lblPrecioLabel.Name = "lblPrecioLabel";
-            lblPrecioLabel.Size = new Size(54, 15);
-            lblPrecioLabel.TabIndex = 6;
-            lblPrecioLabel.Text = "Precio U:";
-            // 
-            // lblPrecioU
-            // 
-            lblPrecioU.AutoSize = true;
-            lblPrecioU.ForeColor = Color.Black;
-            lblPrecioU.Location = new Point(260, 60);
-            lblPrecioU.Name = "lblPrecioU";
-            lblPrecioU.Size = new Size(12, 15);
-            lblPrecioU.TabIndex = 7;
-            lblPrecioU.Text = "-";
-            // 
+            //
             // lblCantidad
-            // 
+            //
+            lblCantidad.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCantidad.AutoSize = true;
-            lblCantidad.ForeColor = Color.Black;
-            lblCantidad.Location = new Point(345, 60);
+            lblCantidad.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblCantidad.Location = new Point(460, 12);
             lblCantidad.Name = "lblCantidad";
-            lblCantidad.Size = new Size(58, 15);
-            lblCantidad.TabIndex = 8;
-            lblCantidad.Text = "Cantidad:";
-            // 
+            lblCantidad.TabIndex = 2;
+            lblCantidad.Text = "Cantidad";
+            //
             // numCantidad
-            // 
-            numCantidad.Location = new Point(409, 57);
+            //
+            numCantidad.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            numCantidad.DecimalPlaces = 0;
+            numCantidad.Font = new Font("Segoe UI", 12F);
+            numCantidad.Location = new Point(460, 36);
+            numCantidad.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
             numCantidad.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numCantidad.Name = "numCantidad";
-            numCantidad.Size = new Size(80, 23);
-            numCantidad.TabIndex = 9;
+            numCantidad.Size = new Size(100, 29);
+            numCantidad.TabIndex = 3;
+            numCantidad.TextAlign = HorizontalAlignment.Right;
             numCantidad.Value = new decimal(new int[] { 1, 0, 0, 0 });
-            // 
+            //
             // btnAgregarVenta
-            // 
-            btnAgregarVenta.BackColor = Color.White;
-            btnAgregarVenta.ForeColor = Color.Black;
-            btnAgregarVenta.Location = new Point(509, 52);
+            //
+            btnAgregarVenta.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAgregarVenta.BackColor = Color.Teal;
+            btnAgregarVenta.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnAgregarVenta.ForeColor = Color.White;
+            btnAgregarVenta.Location = new Point(576, 34);
             btnAgregarVenta.Name = "btnAgregarVenta";
-            btnAgregarVenta.Size = new Size(120, 30);
-            btnAgregarVenta.TabIndex = 10;
-            btnAgregarVenta.Text = "Agregar a Venta";
+            btnAgregarVenta.Size = new Size(160, 34);
+            btnAgregarVenta.TabIndex = 4;
+            btnAgregarVenta.Text = "Agregar";
             btnAgregarVenta.UseVisualStyleBackColor = false;
             btnAgregarVenta.Click += BtnAgregarVenta_Click;
-            // 
-            // PanelMiddle
-            // 
-            PanelMiddle.Controls.Add(lblItemsTitle);
-            PanelMiddle.Controls.Add(dgvVenta);
-            PanelMiddle.Dock = DockStyle.Fill;
-            PanelMiddle.Location = new Point(0, 100);
-            PanelMiddle.Name = "PanelMiddle";
-            PanelMiddle.Padding = new Padding(20, 0, 20, 0);
-            PanelMiddle.Size = new Size(900, 250);
-            PanelMiddle.TabIndex = 1;
-            // 
-            // lblItemsTitle
-            // 
-            lblItemsTitle.AutoSize = true;
-            lblItemsTitle.ForeColor = Color.DimGray;
-            lblItemsTitle.Location = new Point(20, 5);
-            lblItemsTitle.Name = "lblItemsTitle";
-            lblItemsTitle.Size = new Size(121, 15);
-            lblItemsTitle.TabIndex = 0;
-            lblItemsTitle.Text = "Items en Venta Actual";
-            // 
-            // dgvVenta
-            // 
-            dgvVenta.AllowUserToAddRows = false;
-            dgvVenta.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgvVenta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvVenta.BackgroundColor = Color.White;
-            dgvVenta.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvVenta.Location = new Point(20, 25);
-            dgvVenta.Name = "dgvVenta";
-            dgvVenta.RowHeadersVisible = false;
-            dgvVenta.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvVenta.Size = new Size(860, 225);
-            dgvVenta.TabIndex = 1;
-            // 
-            // PanelBottom
-            // 
-            PanelBottom.Controls.Add(lblResumenTitle);
-            PanelBottom.Controls.Add(PanelResumen);
-            PanelBottom.Controls.Add(btnEliminarItem);
-            PanelBottom.Controls.Add(btnCancelarVenta);
-            PanelBottom.Controls.Add(btnConfirmarVenta);
-            PanelBottom.Dock = DockStyle.Bottom;
-            PanelBottom.Location = new Point(0, 350);
-            PanelBottom.Name = "PanelBottom";
-            PanelBottom.Size = new Size(900, 250);
-            PanelBottom.TabIndex = 2;
-            // 
-            // lblResumenTitle
-            // 
-            lblResumenTitle.AutoSize = true;
-            lblResumenTitle.ForeColor = Color.DimGray;
-            lblResumenTitle.Location = new Point(20, 5);
-            lblResumenTitle.Name = "lblResumenTitle";
-            lblResumenTitle.Size = new Size(95, 15);
-            lblResumenTitle.TabIndex = 0;
-            lblResumenTitle.Text = "Resumen y Pago";
-            // 
-            // PanelResumen
-            // 
-            PanelResumen.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            PanelResumen.BackColor = Color.GhostWhite;
-            PanelResumen.BorderStyle = BorderStyle.FixedSingle;
-            PanelResumen.Controls.Add(lblSubtotalLabel);
-            PanelResumen.Controls.Add(lblSubtotal);
-            PanelResumen.Controls.Add(lblMontoDescLabel);
-            PanelResumen.Controls.Add(lblMontoDesc);
-            PanelResumen.Controls.Add(lblTotalPagarLabel);
-            PanelResumen.Controls.Add(lblTotalPagar);
-            PanelResumen.Controls.Add(lblDineroRecibido);
-            PanelResumen.Controls.Add(txtDineroRecibido);
-            PanelResumen.Controls.Add(lblDescuento);
-            PanelResumen.Controls.Add(txtDescuento);
-            PanelResumen.Controls.Add(lblItbisTotalLabel);
-            PanelResumen.Controls.Add(lblItbisTotal);
-            PanelResumen.Controls.Add(lblCambioLabel);
-            PanelResumen.Controls.Add(lblCambio);
-            PanelResumen.Location = new Point(20, 25);
-            PanelResumen.Name = "PanelResumen";
-            PanelResumen.Size = new Size(860, 150);
-            PanelResumen.TabIndex = 1;
-            // 
-            // lblSubtotalLabel
-            // 
-            lblSubtotalLabel.AutoSize = true;
-            lblSubtotalLabel.Location = new Point(20, 20);
-            lblSubtotalLabel.Name = "lblSubtotalLabel";
-            lblSubtotalLabel.Size = new Size(114, 15);
-            lblSubtotalLabel.TabIndex = 0;
-            lblSubtotalLabel.Text = "Subtotal (con ITBIS):";
-            // 
-            // lblSubtotal
-            // 
-            lblSubtotal.AutoSize = true;
-            lblSubtotal.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblSubtotal.Location = new Point(200, 20);
-            lblSubtotal.Name = "lblSubtotal";
-            lblSubtotal.Size = new Size(29, 19);
-            lblSubtotal.TabIndex = 1;
-            lblSubtotal.Text = "0.0";
-            // 
-            // lblMontoDescLabel
-            // 
-            lblMontoDescLabel.AutoSize = true;
-            lblMontoDescLabel.Location = new Point(20, 50);
-            lblMontoDescLabel.Name = "lblMontoDescLabel";
-            lblMontoDescLabel.Size = new Size(74, 15);
-            lblMontoDescLabel.TabIndex = 2;
-            lblMontoDescLabel.Text = "Monto Desc:";
-            // 
-            // lblMontoDesc
-            // 
-            lblMontoDesc.AutoSize = true;
-            lblMontoDesc.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblMontoDesc.Location = new Point(200, 50);
-            lblMontoDesc.Name = "lblMontoDesc";
-            lblMontoDesc.Size = new Size(29, 19);
-            lblMontoDesc.TabIndex = 3;
-            lblMontoDesc.Text = "0.0";
-            // 
-            // lblTotalPagarLabel
-            // 
-            lblTotalPagarLabel.AutoSize = true;
-            lblTotalPagarLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblTotalPagarLabel.Location = new Point(20, 80);
-            lblTotalPagarLabel.Name = "lblTotalPagarLabel";
-            lblTotalPagarLabel.Size = new Size(131, 21);
-            lblTotalPagarLabel.TabIndex = 4;
-            lblTotalPagarLabel.Text = "TOTAL A PAGAR:";
-            // 
-            // lblTotalPagar
-            // 
-            lblTotalPagar.AutoSize = true;
-            lblTotalPagar.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblTotalPagar.Location = new Point(200, 80);
-            lblTotalPagar.Name = "lblTotalPagar";
-            lblTotalPagar.Size = new Size(32, 21);
-            lblTotalPagar.TabIndex = 5;
-            lblTotalPagar.Text = "0.0";
-            // 
-            // lblDineroRecibido
-            // 
-            lblDineroRecibido.AutoSize = true;
-            lblDineroRecibido.Location = new Point(20, 115);
-            lblDineroRecibido.Name = "lblDineroRecibido";
-            lblDineroRecibido.Size = new Size(94, 15);
-            lblDineroRecibido.TabIndex = 6;
-            lblDineroRecibido.Text = "Dinero Recibido:";
-            // 
-            // txtDineroRecibido
-            // 
-            txtDineroRecibido.Location = new Point(140, 110);
-            txtDineroRecibido.Name = "txtDineroRecibido";
-            txtDineroRecibido.Size = new Size(100, 23);
-            txtDineroRecibido.TabIndex = 10;
-            txtDineroRecibido.Text = "0.00";
-            txtDineroRecibido.TextAlign = HorizontalAlignment.Right;
-            txtDineroRecibido.TextChanged += TxtDineroRecibido_TextChanged;
-            // 
-            // lblDescuento
-            // 
-            lblDescuento.AutoSize = true;
-            lblDescuento.Location = new Point(450, 20);
-            lblDescuento.Name = "lblDescuento";
-            lblDescuento.Size = new Size(66, 15);
-            lblDescuento.TabIndex = 8;
-            lblDescuento.Text = "Descuento:";
-            // 
-            // txtDescuento
-            // 
-            txtDescuento.Location = new Point(549, 17);
-            txtDescuento.Name = "txtDescuento";
-            txtDescuento.Size = new Size(100, 23);
-            txtDescuento.TabIndex = 8;
-            txtDescuento.Text = "0.00";
-            txtDescuento.TextAlign = HorizontalAlignment.Right;
-            txtDescuento.TextChanged += TxtDescuento_TextChanged;
-            // 
-            // lblItbisTotalLabel
-            // 
-            lblItbisTotalLabel.AutoSize = true;
-            lblItbisTotalLabel.Location = new Point(450, 50);
-            lblItbisTotalLabel.Name = "lblItbisTotalLabel";
-            lblItbisTotalLabel.Size = new Size(97, 15);
-            lblItbisTotalLabel.TabIndex = 10;
-            lblItbisTotalLabel.Text = "ITBIS Total Venta:";
-            // 
-            // lblItbisTotal
-            // 
-            lblItbisTotal.AutoSize = true;
-            lblItbisTotal.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblItbisTotal.Location = new Point(620, 50);
-            lblItbisTotal.Name = "lblItbisTotal";
-            lblItbisTotal.Size = new Size(29, 19);
-            lblItbisTotal.TabIndex = 11;
-            lblItbisTotal.Text = "0.0";
-            // 
-            // lblCambioLabel
-            // 
-            lblCambioLabel.AutoSize = true;
-            lblCambioLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblCambioLabel.Location = new Point(450, 115);
-            lblCambioLabel.Name = "lblCambioLabel";
-            lblCambioLabel.Size = new Size(65, 19);
-            lblCambioLabel.TabIndex = 12;
-            lblCambioLabel.Text = "Cambio:";
-            // 
-            // lblCambio
-            // 
-            lblCambio.AutoSize = true;
-            lblCambio.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblCambio.Location = new Point(600, 115);
-            lblCambio.Name = "lblCambio";
-            lblCambio.Size = new Size(68, 19);
-            lblCambio.TabIndex = 13;
-            lblCambio.Text = "RD$ 0.00";
-            // 
-            // btnEliminarItem
-            // 
-            btnEliminarItem.BackColor = Color.LightCoral;
-            btnEliminarItem.ForeColor = Color.White;
-            btnEliminarItem.Location = new Point(20, 190);
-            btnEliminarItem.Name = "btnEliminarItem";
-            btnEliminarItem.Size = new Size(120, 35);
-            btnEliminarItem.TabIndex = 3;
-            btnEliminarItem.Text = "Eliminar Item";
-            btnEliminarItem.UseVisualStyleBackColor = false;
-            btnEliminarItem.Click += BtnEliminarItem_Click;
-            // 
-            // btnCancelarVenta
-            // 
-            btnCancelarVenta.BackColor = Color.White;
-            btnCancelarVenta.ForeColor = Color.Black;
-            btnCancelarVenta.Location = new Point(150, 190);
-            btnCancelarVenta.Name = "btnCancelarVenta";
-            btnCancelarVenta.Size = new Size(120, 35);
-            btnCancelarVenta.TabIndex = 4;
-            btnCancelarVenta.Text = "Cancelar Venta";
-            btnCancelarVenta.UseVisualStyleBackColor = false;
-            btnCancelarVenta.Click += BtnCancelarVenta_Click;
-            // 
-            // btnConfirmarVenta
-            // 
-            btnConfirmarVenta.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnConfirmarVenta.BackColor = Color.Teal;
-            btnConfirmarVenta.ForeColor = Color.White;
-            btnConfirmarVenta.Location = new Point(680, 190);
-            btnConfirmarVenta.Name = "btnConfirmarVenta";
-            btnConfirmarVenta.Size = new Size(200, 35);
-            btnConfirmarVenta.TabIndex = 5;
-            btnConfirmarVenta.Text = "Confirmar y Guardar Venta";
-            btnConfirmarVenta.UseVisualStyleBackColor = false;
-            btnConfirmarVenta.Click += BtnConfirmarVenta_Click;
-            // 
+            //
+            // lblStockLabel
+            //
+            lblStockLabel.AutoSize = true;
+            lblStockLabel.ForeColor = Color.DimGray;
+            lblStockLabel.Location = new Point(16, 80);
+            lblStockLabel.Name = "lblStockLabel";
+            lblStockLabel.TabIndex = 5;
+            lblStockLabel.Text = "Stock disponible:";
+            //
+            // lblStockDisp
+            //
+            lblStockDisp.AutoSize = true;
+            lblStockDisp.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblStockDisp.Location = new Point(120, 80);
+            lblStockDisp.Name = "lblStockDisp";
+            lblStockDisp.TabIndex = 6;
+            lblStockDisp.Text = "-";
+            //
+            // lblPrecioLabel
+            //
+            lblPrecioLabel.AutoSize = true;
+            lblPrecioLabel.ForeColor = Color.DimGray;
+            lblPrecioLabel.Location = new Point(220, 80);
+            lblPrecioLabel.Name = "lblPrecioLabel";
+            lblPrecioLabel.TabIndex = 7;
+            lblPrecioLabel.Text = "Precio:";
+            //
+            // lblPrecioU
+            //
+            lblPrecioU.AutoSize = true;
+            lblPrecioU.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblPrecioU.Location = new Point(268, 80);
+            lblPrecioU.Name = "lblPrecioU";
+            lblPrecioU.TabIndex = 8;
+            lblPrecioU.Text = "-";
+            //
             // VentaRapidaForm
-            // 
+            //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.GhostWhite;
-            ClientSize = new Size(900, 600);
-            Controls.Add(PanelMiddle);
-            Controls.Add(PanelBottom);
-            Controls.Add(PanelTop);
+            BackColor = Color.FromArgb(241, 245, 249);
+            ClientSize = new Size(1180, 720);
+            Controls.Add(PanelContenido);
+            Controls.Add(PanelResumen);
+            Controls.Add(encabezado);
+            KeyPreview = true;
+            MinimumSize = new Size(1000, 720);
             Name = "VentaRapidaForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Venta Rápida (POS)";
+            Text = "Venta rápida";
+            WindowState = FormWindowState.Maximized;
             Load += VentaRapidaForm_Load;
+            PanelResumen.ResumeLayout(false);
+            PanelResumen.PerformLayout();
+            pnlTotal.ResumeLayout(false);
+            pnlTotal.PerformLayout();
+            PanelContenido.ResumeLayout(false);
+            PanelItems.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvVenta).EndInit();
+            pnlItemsEncabezado.ResumeLayout(false);
+            pnlItemsEncabezado.PerformLayout();
             PanelTop.ResumeLayout(false);
             PanelTop.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numCantidad).EndInit();
-            PanelMiddle.ResumeLayout(false);
-            PanelMiddle.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvVenta).EndInit();
-            PanelBottom.ResumeLayout(false);
-            PanelBottom.PerformLayout();
-            PanelResumen.ResumeLayout(false);
-            PanelResumen.PerformLayout();
             ResumeLayout(false);
         }
 
+        #endregion
+
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
+        private System.Windows.Forms.Panel PanelContenido;
         private System.Windows.Forms.Panel PanelTop;
         private System.Windows.Forms.Label lblCliente;
         private System.Windows.Forms.ComboBox cmbCliente;
@@ -511,17 +573,18 @@ namespace GBPColmadoNet.UI.Forms.Ventas
         private System.Windows.Forms.NumericUpDown numCantidad;
         private System.Windows.Forms.Button btnAgregarVenta;
 
-        private System.Windows.Forms.Panel PanelMiddle;
+        private System.Windows.Forms.Panel pnlEspacio;
+        private System.Windows.Forms.Panel PanelItems;
+        private System.Windows.Forms.Panel pnlItemsEncabezado;
         private System.Windows.Forms.Label lblItemsTitle;
         private System.Windows.Forms.DataGridView dgvVenta;
 
-        private System.Windows.Forms.Panel PanelBottom;
-        private System.Windows.Forms.Label lblResumenTitle;
         private System.Windows.Forms.Panel PanelResumen;
         private System.Windows.Forms.Label lblSubtotalLabel;
         private System.Windows.Forms.Label lblSubtotal;
         private System.Windows.Forms.Label lblMontoDescLabel;
         private System.Windows.Forms.Label lblMontoDesc;
+        private System.Windows.Forms.Panel pnlTotal;
         private System.Windows.Forms.Label lblTotalPagarLabel;
         private System.Windows.Forms.Label lblTotalPagar;
         private System.Windows.Forms.Label lblDineroRecibido;
