@@ -184,7 +184,7 @@ namespace GBPColmadoNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)")
-                        .HasDefaultValue("Abierto");
+                        .HasDefaultValue("Abierta");
 
                     b.Property<DateTime>("FechaApertura")
                         .HasColumnType("datetime");

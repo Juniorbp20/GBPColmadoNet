@@ -9,6 +9,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GBPColmadoNet.UI.Services
 {
+    /// <summary>Valores de CierresCaja.Estado. Deben coincidir con el valor por defecto de la BD.</summary>
+    public static class EstadosCaja
+    {
+        public const string Abierta = "Abierta";
+        public const string Cerrada = "Cerrada";
+    }
+
     public class CierreCajaService(ColmadoContext context
     ) : IService<CierresCaja, int>
     {
@@ -71,12 +78,12 @@ namespace GBPColmadoNet.UI.Services
         {
             return await context.CierresCajas
                 .AsNoTracking()
-                .FirstOrDefaultAsync(c => c.UsuarioId == usuarioId && c.Estado == "Abierta");
+                .FirstOrDefaultAsync(c => c.UsuarioId == usuarioId && c.Estado == EstadosCaja.Abierta);
         }
 
         public async Task<bool> CerrarCajaAsync(CierresCaja cierre)
         {
-            cierre.Estado = "Cerrada";
+            cierre.Estado = EstadosCaja.Cerrada;
             cierre.FechaCierre = DateTime.Now;
             context.CierresCajas.Update(cierre);
             return await context.SaveChangesAsync() > 0;

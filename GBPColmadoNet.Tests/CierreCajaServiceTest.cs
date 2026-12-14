@@ -18,7 +18,7 @@ namespace GBPColmadoNet.Tests
             var dbName = TestDbContextFactory.NewDataBaseName();
             await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
             {
-                seedContext.CierresCajas.Add(CreateCierre(id: 1, montoInicial: 2000m, estado: "Abierto"));
+                seedContext.CierresCajas.Add(CreateCierre(id: 1, montoInicial: 2000m, estado: "Abierta"));
                 await seedContext.SaveChangesAsync();
             }
 
@@ -57,9 +57,9 @@ namespace GBPColmadoNet.Tests
             await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
             {
                 seedContext.CierresCajas.AddRange(
-                    CreateCierre(id: 1, estado: "Cerrado"),
-                    CreateCierre(id: 2, estado: "Abierto"),
-                    CreateCierre(id: 3, estado: "Cerrado")
+                    CreateCierre(id: 1, estado: "Cerrada"),
+                    CreateCierre(id: 2, estado: "Abierta"),
+                    CreateCierre(id: 3, estado: "Cerrada")
                 );
                 await seedContext.SaveChangesAsync();
             }
@@ -68,11 +68,11 @@ namespace GBPColmadoNet.Tests
             var service = new CierreCajaService(context);
 
             // Act
-            var result = await service.GetList(c => c.Estado == "Cerrado"); // Variable real: Estado
+            var result = await service.GetList(c => c.Estado == "Cerrada"); // Variable real: Estado
 
             // Assert
             Assert.Equal(2, result.Count);
-            Assert.All(result, c => Assert.Equal("Cerrado", c.Estado));
+            Assert.All(result, c => Assert.Equal("Cerrada", c.Estado));
         }
 
         [Fact]
@@ -101,14 +101,14 @@ namespace GBPColmadoNet.Tests
             var dbName = TestDbContextFactory.NewDataBaseName();
             await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
             {
-                seedContext.CierresCajas.Add(CreateCierre(id: 20, estado: "Abierto"));
+                seedContext.CierresCajas.Add(CreateCierre(id: 20, estado: "Abierta"));
                 await seedContext.SaveChangesAsync();
             }
 
             await using var context = TestDbContextFactory.CreateContext(dbName);
             var service = new CierreCajaService(context);
 
-            var updated = CreateCierre(id: 20, estado: "Cerrado");
+            var updated = CreateCierre(id: 20, estado: "Cerrada");
             updated.FechaCierre = DateTime.Now;
 
             // Act
@@ -118,7 +118,7 @@ namespace GBPColmadoNet.Tests
             Assert.True(result);
             var saved = await context.CierresCajas.FirstOrDefaultAsync(c => c.CierreId == 20);
             Assert.NotNull(saved);
-            Assert.Equal("Cerrado", saved!.Estado);
+            Assert.Equal("Cerrada", saved!.Estado);
             Assert.NotNull(saved.FechaCierre);
         }
 
@@ -129,7 +129,7 @@ namespace GBPColmadoNet.Tests
             var dbName = TestDbContextFactory.NewDataBaseName();
             await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
             {
-                seedContext.CierresCajas.Add(CreateCierre(id: 5, estado: "Abierto"));
+                seedContext.CierresCajas.Add(CreateCierre(id: 5, estado: "Abierta"));
                 await seedContext.SaveChangesAsync();
             }
 
@@ -150,7 +150,7 @@ namespace GBPColmadoNet.Tests
             var dbName = TestDbContextFactory.NewDataBaseName();
             await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
             {
-                seedContext.CierresCajas.Add(CreateCierre(id: 50, estado: "Abierto"));
+                seedContext.CierresCajas.Add(CreateCierre(id: 50, estado: "Abierta"));
                 await seedContext.SaveChangesAsync();
             }
 
@@ -166,7 +166,44 @@ namespace GBPColmadoNet.Tests
             Assert.Null(eliminado);
         }
 
-        private static CierresCaja CreateCierre(int id, string estado = "Abierto", decimal montoInicial = 1000m, decimal esperado = 1000m)
+        [Fact]
+        public async Task ObtenerCajaAbierta_SoloRetornaLaAbiertaDelUsuario()
+        {
+            // Arrange
+            var dbName = TestDbContextFactory.NewDataBaseName();
+            await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
+            {
+                var deOtroUsuario = CreateCierre(id: 3, estado: EstadosCaja.Abierta);
+                deOtroUsuario.UsuarioId = 2;
+                seedContext.CierresCajas.AddRange(
+                    CreateCierre(id: 1, estado: EstadosCaja.Cerrada),
+                    CreateCierre(id: 2, estado: EstadosCaja.Abierta),
+                    deOtroUsuario);
+                await seedContext.SaveChangesAsync();
+            }
+
+            await using var context = TestDbContextFactory.CreateContext(dbName);
+            var service = new CierreCajaService(context);
+
+            // Act
+            var result = await service.ObtenerCajaAbiertaAsync(usuarioId: 1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(2, result!.CierreId);
+        }
+
+        [Fact]
+        public void EstadoPorDefectoEnBD_CoincideConEstadoAbiertaDelCodigo()
+        {
+            using var context = TestDbContextFactory.CreateContext(TestDbContextFactory.NewDataBaseName());
+
+            var estado = context.Model.FindEntityType(typeof(CierresCaja))!.FindProperty(nameof(CierresCaja.Estado))!;
+
+            Assert.Equal(EstadosCaja.Abierta, estado.GetDefaultValue());
+        }
+
+        private static CierresCaja CreateCierre(int id, string estado = "Abierta", decimal montoInicial = 1000m, decimal esperado = 1000m)
         {
             return new CierresCaja
             {
