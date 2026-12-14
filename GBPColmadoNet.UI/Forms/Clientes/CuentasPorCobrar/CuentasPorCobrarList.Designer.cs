@@ -17,130 +17,170 @@
 
         private void InitializeComponent()
         {
-            this.lbTituloList = new System.Windows.Forms.Label();
-            this.cuentaDataGridView = new System.Windows.Forms.DataGridView();
-            this.btnCrearCuenta = new System.Windows.Forms.Button();
-            this.panelContent = new System.Windows.Forms.Panel();
-            this.panelHeader = new System.Windows.Forms.Panel();
-            this.btnAbonar = new System.Windows.Forms.Button();
-            this.txBuscarCuenta = new System.Windows.Forms.TextBox();
-            this.lbBuscar = new System.Windows.Forms.Label();
-            ((System.ComponentModel.ISupportInitialize)(this.cuentaDataGridView)).BeginInit();
-            this.panelContent.SuspendLayout();
-            this.panelHeader.SuspendLayout();
-            this.SuspendLayout();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            pnlHerramientas = new Panel();
+            flpAcciones = new FlowLayoutPanel();
+            btnCrearCuenta = new Button();
+            btnAbonar = new Button();
+            pnlBuscar = new Panel();
+            txBuscarCuenta = new TextBox();
+            pnlContenido = new Panel();
+            cuentaDataGridView = new DataGridView();
+            lblConteo = new Label();
+            pnlHerramientas.SuspendLayout();
+            flpAcciones.SuspendLayout();
+            pnlBuscar.SuspendLayout();
+            pnlContenido.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)cuentaDataGridView).BeginInit();
+            SuspendLayout();
             // 
-            // lbTituloList
+            // encabezado
             // 
-            this.lbTituloList.AutoSize = true;
-            this.lbTituloList.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
-            this.lbTituloList.Location = new System.Drawing.Point(12, 19);
-            this.lbTituloList.Name = "lbTituloList";
-            this.lbTituloList.Size = new System.Drawing.Size(218, 32);
-            this.lbTituloList.TabIndex = 0;
-            this.lbTituloList.Text = "Cuentas por Cobrar";
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(1100, 76);
+            encabezado.Subtitulo = "Fiados de los clientes y sus abonos.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Cuentas por cobrar";
             // 
-            // cuentaDataGridView
+            // pnlHerramientas
             // 
-            this.cuentaDataGridView.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.cuentaDataGridView.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.DisplayedCells;
-            this.cuentaDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.cuentaDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cuentaDataGridView.Location = new System.Drawing.Point(0, 0);
-            this.cuentaDataGridView.Name = "cuentaDataGridView";
-            this.cuentaDataGridView.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.cuentaDataGridView.Size = new System.Drawing.Size(800, 317);
-            this.cuentaDataGridView.TabIndex = 1;
-            this.cuentaDataGridView.DoubleClick += new System.EventHandler(this.cuentaDataGridView_DoubleClick);
+            pnlHerramientas.BackColor = Color.White;
+            pnlHerramientas.Controls.Add(flpAcciones);
+            pnlHerramientas.Controls.Add(pnlBuscar);
+            pnlHerramientas.Dock = DockStyle.Top;
+            pnlHerramientas.Location = new Point(0, 76);
+            pnlHerramientas.Name = "pnlHerramientas";
+            pnlHerramientas.Padding = new Padding(24, 14, 24, 14);
+            pnlHerramientas.Size = new Size(1100, 66);
+            pnlHerramientas.TabIndex = 1;
+            // 
+            // flpAcciones
+            // 
+            flpAcciones.Controls.Add(btnCrearCuenta);
+            flpAcciones.Controls.Add(btnAbonar);
+            flpAcciones.Dock = DockStyle.Fill;
+            flpAcciones.Location = new Point(24, 14);
+            flpAcciones.Name = "flpAcciones";
+            flpAcciones.Size = new Size(812, 38);
+            flpAcciones.TabIndex = 0;
+            flpAcciones.WrapContents = false;
             // 
             // btnCrearCuenta
             // 
-            this.btnCrearCuenta.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this.btnCrearCuenta.Location = new System.Drawing.Point(12, 62);
-            this.btnCrearCuenta.Name = "btnCrearCuenta";
-            this.btnCrearCuenta.Size = new System.Drawing.Size(110, 23);
-            this.btnCrearCuenta.TabIndex = 2;
-            this.btnCrearCuenta.Text = "Crear Cuenta";
-            this.btnCrearCuenta.UseVisualStyleBackColor = true;
-            this.btnCrearCuenta.Click += new System.EventHandler(this.btnCrearCuenta_Click);
-            // 
-            // panelContent
-            // 
-            this.panelContent.Controls.Add(this.cuentaDataGridView);
-            this.panelContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelContent.Location = new System.Drawing.Point(0, 133);
-            this.panelContent.Name = "panelContent";
-            this.panelContent.Size = new System.Drawing.Size(800, 317);
-            this.panelContent.TabIndex = 4;
-            // 
-            // panelHeader
-            // 
-            this.panelHeader.Controls.Add(this.btnAbonar);
-            this.panelHeader.Controls.Add(this.btnCrearCuenta);
-            this.panelHeader.Controls.Add(this.txBuscarCuenta);
-            this.panelHeader.Controls.Add(this.lbBuscar);
-            this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelHeader.Location = new System.Drawing.Point(0, 0);
-            this.panelHeader.Name = "panelHeader";
-            this.panelHeader.Size = new System.Drawing.Size(800, 133);
-            this.panelHeader.TabIndex = 5;
+            btnCrearCuenta.BackColor = Color.Teal;
+            btnCrearCuenta.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            btnCrearCuenta.ForeColor = Color.White;
+            btnCrearCuenta.Margin = new Padding(0, 0, 8, 0);
+            btnCrearCuenta.Name = "btnCrearCuenta";
+            btnCrearCuenta.Size = new Size(118, 36);
+            btnCrearCuenta.TabIndex = 0;
+            btnCrearCuenta.Text = "Nueva cuenta";
+            btnCrearCuenta.UseVisualStyleBackColor = false;
+            btnCrearCuenta.Click += btnCrearCuenta_Click;
             // 
             // btnAbonar
             // 
-            this.btnAbonar.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this.btnAbonar.Location = new System.Drawing.Point(128, 62);
-            this.btnAbonar.Name = "btnAbonar";
-            this.btnAbonar.Size = new System.Drawing.Size(75, 23);
-            this.btnAbonar.TabIndex = 0;
-            this.btnAbonar.Text = "Abonar";
-            this.btnAbonar.UseVisualStyleBackColor = true;
-            this.btnAbonar.Click += new System.EventHandler(this.btnAbonar_Click);
+            btnAbonar.Font = new Font("Segoe UI", 9.75F);
+            btnAbonar.Margin = new Padding(0, 0, 8, 0);
+            btnAbonar.Name = "btnAbonar";
+            btnAbonar.Size = new Size(139, 36);
+            btnAbonar.TabIndex = 1;
+            btnAbonar.Text = "Registrar abono";
+            btnAbonar.UseVisualStyleBackColor = true;
+            btnAbonar.Click += btnAbonar_Click;
+            // 
+            // pnlBuscar
+            // 
+            pnlBuscar.Controls.Add(txBuscarCuenta);
+            pnlBuscar.Dock = DockStyle.Right;
+            pnlBuscar.Location = new Point(836, 14);
+            pnlBuscar.Name = "pnlBuscar";
+            pnlBuscar.Size = new Size(240, 38);
+            pnlBuscar.TabIndex = 1;
             // 
             // txBuscarCuenta
             // 
-            this.txBuscarCuenta.Location = new System.Drawing.Point(625, 62);
-            this.txBuscarCuenta.Name = "txBuscarCuenta";
-            this.txBuscarCuenta.Size = new System.Drawing.Size(163, 23);
-            this.txBuscarCuenta.TabIndex = 2;
-            this.txBuscarCuenta.TextChanged += new System.EventHandler(this.txBuscarCuenta_TextChanged);
+            txBuscarCuenta.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txBuscarCuenta.Font = new Font("Segoe UI", 11F);
+            txBuscarCuenta.Location = new Point(0, 4);
+            txBuscarCuenta.Name = "txBuscarCuenta";
+            txBuscarCuenta.PlaceholderText = "Cliente o número";
+            txBuscarCuenta.Size = new Size(240, 27);
+            txBuscarCuenta.TabIndex = 0;
+            txBuscarCuenta.TextChanged += txBuscarCuenta_TextChanged;
             // 
-            // lbBuscar
+            // pnlContenido
             // 
-            this.lbBuscar.AutoSize = true;
-            this.lbBuscar.Location = new System.Drawing.Point(625, 44);
-            this.lbBuscar.Name = "lbBuscar";
-            this.lbBuscar.Size = new System.Drawing.Size(113, 15);
-            this.lbBuscar.TabIndex = 3;
-            this.lbBuscar.Text = "Buscar Cuenta";
+            pnlContenido.Controls.Add(cuentaDataGridView);
+            pnlContenido.Controls.Add(lblConteo);
+            pnlContenido.Dock = DockStyle.Fill;
+            pnlContenido.Location = new Point(0, 142);
+            pnlContenido.Name = "pnlContenido";
+            pnlContenido.Padding = new Padding(24, 20, 24, 8);
+            pnlContenido.Size = new Size(1100, 538);
+            pnlContenido.TabIndex = 2;
+            // 
+            // cuentaDataGridView
+            // 
+            cuentaDataGridView.AllowUserToAddRows = false;
+            cuentaDataGridView.AllowUserToDeleteRows = false;
+            cuentaDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            cuentaDataGridView.BackgroundColor = Color.White;
+            cuentaDataGridView.Dock = DockStyle.Fill;
+            cuentaDataGridView.Location = new Point(24, 20);
+            cuentaDataGridView.MultiSelect = false;
+            cuentaDataGridView.Name = "cuentaDataGridView";
+            cuentaDataGridView.ReadOnly = true;
+            cuentaDataGridView.RowHeadersVisible = false;
+            cuentaDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            cuentaDataGridView.Size = new Size(1052, 482);
+            cuentaDataGridView.TabIndex = 0;
+            // 
+            // lblConteo
+            // 
+            lblConteo.Dock = DockStyle.Bottom;
+            lblConteo.ForeColor = Color.DimGray;
+            lblConteo.Location = new Point(24, 502);
+            lblConteo.Name = "lblConteo";
+            lblConteo.Size = new Size(1052, 28);
+            lblConteo.TabIndex = 1;
+            lblConteo.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // CuentasPorCobrarList
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Controls.Add(this.lbTituloList);
-            this.Controls.Add(this.panelContent);
-            this.Controls.Add(this.panelHeader);
-            this.Name = "CuentasPorCobrarList";
-            this.Text = "Cuentas por Cobrar";
-            this.Load += new System.EventHandler(this.CuentasPorCobrarList_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.cuentaDataGridView)).EndInit();
-            this.panelContent.ResumeLayout(false);
-            this.panelHeader.ResumeLayout(false);
-            this.panelHeader.PerformLayout();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(241, 245, 249);
+            ClientSize = new Size(1100, 680);
+            Controls.Add(pnlContenido);
+            Controls.Add(pnlHerramientas);
+            Controls.Add(encabezado);
+            MinimumSize = new Size(900, 560);
+            Name = "CuentasPorCobrarList";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Cuentas por cobrar";
+            Load += CuentasPorCobrarList_Load;
+            pnlHerramientas.ResumeLayout(false);
+            flpAcciones.ResumeLayout(false);
+            pnlBuscar.ResumeLayout(false);
+            pnlBuscar.PerformLayout();
+            pnlContenido.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)cuentaDataGridView).EndInit();
+            ResumeLayout(false);
         }
 
         #endregion
 
-        private System.Windows.Forms.Label lbTituloList;
-        private System.Windows.Forms.DataGridView cuentaDataGridView;
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
+        private System.Windows.Forms.Panel pnlHerramientas;
+        private System.Windows.Forms.FlowLayoutPanel flpAcciones;
         private System.Windows.Forms.Button btnCrearCuenta;
-        private System.Windows.Forms.Panel panelContent;
-        private System.Windows.Forms.Panel panelHeader;
         private System.Windows.Forms.Button btnAbonar;
+        private System.Windows.Forms.Panel pnlBuscar;
         private System.Windows.Forms.TextBox txBuscarCuenta;
-        private System.Windows.Forms.Label lbBuscar;
+        private System.Windows.Forms.Panel pnlContenido;
+        private System.Windows.Forms.DataGridView cuentaDataGridView;
+        private System.Windows.Forms.Label lblConteo;
     }
 }

@@ -1,3 +1,4 @@
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading;
@@ -7,7 +8,7 @@ using ListarModel = GBPColmadoNet.Data.Models.Producto;
 namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
 {
 
-    public partial class ListarProductosList : Form
+    public partial class ListarProductosList : FormularioBase
     {
         private readonly ProductoService _service;
         // para la barra de busqueda
@@ -19,11 +20,30 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         {
             InitializeComponent();
             _service = service;
+
+            encabezado.Icono = Tema.Iconos.Paquete;
+            productoDataGridView.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(productoDataGridView,
+                new ColumnaTabla("ProductoId", "ID", 50),
+                new ColumnaTabla("CodigoBarras", "Código", 110),
+                new ColumnaTabla("Nombre", "Producto", 240),
+                new ColumnaTabla("PrecioCompra", "Costo", 85, "N2"),
+                new ColumnaTabla("PrecioVenta", "Precio", 85, "N2"),
+                new ColumnaTabla("Stock", "Stock", 75, "N2"),
+                new ColumnaTabla("TasaItbis", "ITBIS %", 70, "N0"));
+            productoDataGridView.CellFormatting += ResaltarStockCritico;
+            ColumnasTabla.MostrarConteo(productoDataGridView, lblConteo, "producto", "productos");
+            ColumnasTabla.AlActivarFila(productoDataGridView, () => btnModificar.PerformClick());
         }
 
-        private void lbTituloList_Click(object sender, EventArgs e)
+        // Mismo umbral que el panel principal: el stock bajo se ve en rojo.
+        private void ResaltarStockCritico(object? sender, DataGridViewCellFormattingEventArgs e)
         {
-
+            if (e.RowIndex < 0 || productoDataGridView.Columns[e.ColumnIndex].Name != "Stock") return;
+            if (productoDataGridView.Rows[e.RowIndex].DataBoundItem is ListarModel p && (p.Stock ?? 0) <= DashboardService.UmbralStockCritico)
+            {
+                e.CellStyle!.ForeColor = Tema.Rojo;
+                e.CellStyle.Font = new Font(Tema.FuenteTexto, 9.5F, FontStyle.Bold);
+            }
         }
 
         private async void ESList_Load(object sender, EventArgs e)
@@ -51,12 +71,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
 
         private void ConfigurarDiseñoGrid()
         {
-            productoDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
-            productoDataGridView.Dock = DockStyle.Fill;
-
-            if (productoDataGridView.Columns["Precio"] is DataGridViewTextBoxColumn colPrecio)
-                colPrecio.DefaultCellStyle.Format = "N2";
+            // Las columnas se configuran en DataBindingComplete (ver constructor).
         }
 
         private async void btnEntrada_Click(object sender, EventArgs e)
@@ -147,15 +162,17 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             _viendoInactivos = !_viendoInactivos;
             if (_viendoInactivos)
             {
-                btnToggleVista.Text = "Ver Activos";
+                btnToggleVista.Text = "Ver activos";
                 btnELiminar.Text = "Activar";
-                lbTituloList.Text = "Listar Productos Inactivos";
+                Estilos.Boton(btnELiminar, EstiloBoton.Secundario);
+                encabezado.Titulo = "Productos inactivos";
             }
             else
             {
-                btnToggleVista.Text = "Ver Inactivos";
+                btnToggleVista.Text = "Ver inactivos";
                 btnELiminar.Text = "Desactivar";
-                lbTituloList.Text = "Listar Productos";
+                Estilos.Boton(btnELiminar, EstiloBoton.Peligro);
+                encabezado.Titulo = "Productos";
             }
             await LoadDataAsync();
         }

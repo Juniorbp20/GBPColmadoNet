@@ -3,12 +3,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using GBPColmadoNet.Data.Models;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Proveedor
 {
-    public partial class ProveedorList : Form
+    public partial class ProveedorList : FormularioBase
     {
         private readonly ProveedorService _service;
         private CancellationTokenSource? _cancellationTokenSource;
@@ -18,6 +19,15 @@ namespace GBPColmadoNet.UI.Forms.Proveedor
         {
             InitializeComponent();
             _service = service;
+            encabezado.Icono = Tema.Iconos.Camion;
+            proveedorDataGridView.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(proveedorDataGridView,
+                new ColumnaTabla("ProveedorId", "ID", 50),
+                new ColumnaTabla("Nombre", "Nombre", 240),
+                new ColumnaTabla("Rnc", "RNC", 110),
+                new ColumnaTabla("Telefono", "Teléfono", 130),
+                new ColumnaTabla("FechaRegistro", "Registro", 100, "dd/MM/yyyy"));
+            ColumnasTabla.MostrarConteo(proveedorDataGridView, lblConteo, "proveedor", "proveedores");
+            ColumnasTabla.AlActivarFila(proveedorDataGridView, () => btnModificar.PerformClick());
         }
 
         private async void ProveedorList_Load(object sender, EventArgs e)

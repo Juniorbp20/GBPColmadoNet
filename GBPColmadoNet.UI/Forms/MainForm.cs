@@ -7,6 +7,7 @@ using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Forms.Historial.HProveedorList;
 using GBPColmadoNet.UI.Forms.Historial.HVentasForm;
 using GBPColmadoNet.UI.Forms.Inventario.Devoluciones;
+using GBPColmadoNet.UI.Forms.Proveedor;
 using GBPColmadoNet.UI.Forms.Ventas;
 using GBPColmadoNet.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -269,6 +270,8 @@ namespace GBPColmadoNet
             _menu.AgregarElemento(Iconos.Paquete, "Entradas y salidas", (_, _) => AbrirVentana<ListarProductosList>()).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Lista, "Productos", (_, _) => AbrirVentana<ListarProductosList>()).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Devolver, "Devoluciones", (_, _) => AbrirVentana<DevolucionesList>()).Mostrar = admin || almacen;
+            _menu.AgregarElemento(Iconos.Camion, "Proveedores", (_, _) =>
+                AbrirModal<ProveedorList>(RolesAlmacen, "No tiene permisos para gestionar proveedores.")).Mostrar = admin || almacen;
 
             _menu.AgregarSeccion("Clientes");
             _menu.AgregarElemento(Iconos.Personas, "Clientes", (_, _) =>
