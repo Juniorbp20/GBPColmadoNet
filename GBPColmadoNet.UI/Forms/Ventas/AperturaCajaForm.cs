@@ -24,7 +24,7 @@ namespace GBPColmadoNet.UI.Forms.Ventas
                     UsuarioId = SessionManager.CurrentUser!.UsuarioId,
                     FechaApertura = DateTime.Now,
                     MontoInicial = montoInicial,
-                    Estado = "Abierta"
+                    Estado = EstadosCaja.Abierta
                 };
 
                 btnAbrirCaja.Enabled = false;
