@@ -25,30 +25,63 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
             {
                 try
                 {
-                    using (var fs = new FileStream(logoPath, FileMode.Open, FileAccess.Read))
-                    {
-                        picLogo.Image = Image.FromStream(fs);
-                    }
+                    // Copia en memoria: así el archivo no queda bloqueado y se puede cambiar desde Configuración.
+                    using var fs = new FileStream(logoPath, FileMode.Open, FileAccess.Read);
+                    using var original = Image.FromStream(fs);
+                    _logo = new Bitmap(original);
                 }
                 catch { /* Ignorar si no se puede cargar */ }
             }
 
-            // Sin logo propio se dibuja el icono de tienda, para que el panel no quede vacío.
-            picLogo.Paint += PintarLogoPorDefecto;
+            // El logo se dibuja en círculo; sin logo propio, el icono de tienda para que el panel no quede vacío.
+            picLogo.Paint += PintarLogo;
+            Disposed += (_, _) => _logo?.Dispose();
         }
 
-        private void PintarLogoPorDefecto(object? sender, PaintEventArgs e)
-        {
-            if (picLogo.Image != null) return;
+        private Image? _logo;
 
+        private void PintarLogo(object? sender, PaintEventArgs e)
+        {
             var g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             var circulo = new Rectangle(0, 0, picLogo.Width - 1, picLogo.Height - 1);
+
+            if (_logo != null)
+            {
+                DibujarCircular(g, _logo, circulo);
+                return;
+            }
+
             using (var fondo = new SolidBrush(Color.FromArgb(40, Color.White)))
                 g.FillEllipse(fondo, circulo);
             using var fuente = new Font(Tema.FuenteIconos, picLogo.Height * 0.3f, GraphicsUnit.Pixel);
             TextRenderer.DrawText(g, Tema.Iconos.Tienda, fuente, circulo, Color.White,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+
+        /// <summary>
+        /// Dibuja la imagen recortada en círculo (rellena el círculo, como una foto de perfil) con borde
+        /// suavizado: se pinta con un TextureBrush porque recortar con SetClip deja el borde dentado.
+        /// </summary>
+        private static void DibujarCircular(Graphics g, Image imagen, Rectangle circulo)
+        {
+            // Escala para cubrir el círculo y centrar; lo que sobra del lado largo se recorta.
+            float escala = Math.Max((float)circulo.Width / imagen.Width, (float)circulo.Height / imagen.Height);
+            float ancho = imagen.Width * escala, alto = imagen.Height * escala;
+            float x = circulo.X + (circulo.Width - ancho) / 2f, y = circulo.Y + (circulo.Height - alto) / 2f;
+
+            using (var fondo = new SolidBrush(Color.White)) // por si el logo tiene transparencia
+                g.FillEllipse(fondo, circulo);
+            using (var pincel = new TextureBrush(imagen, System.Drawing.Drawing2D.WrapMode.Clamp))
+            {
+                pincel.TranslateTransform(x, y);
+                pincel.ScaleTransform(escala, escala);
+                g.FillEllipse(pincel, circulo);
+            }
+            using var borde = new Pen(Color.FromArgb(90, Color.White), Math.Max(2f, circulo.Width / 40f));
+            g.DrawEllipse(borde, circulo);
         }
 
         protected override void OnShown(EventArgs e)
