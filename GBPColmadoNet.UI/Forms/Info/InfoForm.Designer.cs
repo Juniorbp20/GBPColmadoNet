@@ -2,15 +2,8 @@
 {
     partial class InfoForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,140 +15,179 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            lbInfoSistem = new Label();
-            lbNombreSistema = new Label();
-            lbCreador = new Label();
-            lbProfesor = new Label();
-            lbVersion = new Label();
             label1 = new Label();
-            label2 = new Label();
-            label3 = new Label();
+            lbNombreSistema = new Label();
             label4 = new Label();
+            lbVersion = new Label();
+            label2 = new Label();
+            lbCreador = new Label();
+            label3 = new Label();
+            lbProfesor = new Label();
+            barraAcciones = new GBPColmadoNet.UI.Forms.Controles.BarraAcciones();
+            btnCerrar = new Button();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            barraAcciones.SuspendLayout();
             SuspendLayout();
-            // 
-            // lbInfoSistem
-            // 
-            lbInfoSistem.AutoSize = true;
-            lbInfoSistem.BackColor = SystemColors.Control;
-            lbInfoSistem.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lbInfoSistem.Location = new Point(60, 9);
-            lbInfoSistem.Name = "lbInfoSistem";
-            lbInfoSistem.Size = new Size(249, 30);
-            lbInfoSistem.TabIndex = 0;
-            lbInfoSistem.Text = "Informacion del sistema";
-            // 
-            // lbNombreSistema
-            // 
-            lbNombreSistema.AutoSize = true;
-            lbNombreSistema.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lbNombreSistema.Location = new Point(200, 60);
-            lbNombreSistema.Name = "lbNombreSistema";
-            lbNombreSistema.Size = new Size(0, 21);
-            lbNombreSistema.TabIndex = 1;
-            // 
-            // lbCreador
-            // 
-            lbCreador.AutoSize = true;
-            lbCreador.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lbCreador.Location = new Point(200, 100);
-            lbCreador.Name = "lbCreador";
-            lbCreador.Size = new Size(0, 21);
-            lbCreador.TabIndex = 3;
-            // 
-            // lbProfesor
-            // 
-            lbProfesor.AutoSize = true;
-            lbProfesor.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lbProfesor.Location = new Point(200, 140);
-            lbProfesor.Name = "lbProfesor";
-            lbProfesor.Size = new Size(0, 21);
-            lbProfesor.TabIndex = 5;
-            // 
-            // lbVersion
-            // 
-            lbVersion.AutoSize = true;
-            lbVersion.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lbVersion.Location = new Point(200, 180);
-            lbVersion.Name = "lbVersion";
-            lbVersion.Size = new Size(0, 21);
-            lbVersion.TabIndex = 7;
             // 
             // label1
             // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(31, 60);
+            label1.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            label1.ForeColor = Color.FromArgb(100, 116, 139);
+            label1.Location = new Point(24, 100);
             label1.Name = "label1";
-            label1.Size = new Size(169, 21);
+            label1.Size = new Size(140, 28);
             label1.TabIndex = 0;
-            label1.Text = "Nombre del Sistema:";
+            label1.Text = "Sistema";
+            label1.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // label2
+            // lbNombreSistema
             // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label2.Location = new Point(28, 100);
-            label2.Name = "label2";
-            label2.Size = new Size(166, 21);
-            label2.TabIndex = 2;
-            label2.Text = "Creador del Sistema:";
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label3.Location = new Point(28, 140);
-            label3.Name = "label3";
-            label3.Size = new Size(117, 21);
-            label3.TabIndex = 4;
-            label3.Text = "Profesor Guia:";
+            lbNombreSistema.Font = new Font("Segoe UI", 11F);
+            lbNombreSistema.ForeColor = Color.FromArgb(15, 23, 42);
+            lbNombreSistema.Location = new Point(164, 100);
+            lbNombreSistema.Name = "lbNombreSistema";
+            lbNombreSistema.Size = new Size(292, 28);
+            lbNombreSistema.TabIndex = 1;
+            lbNombreSistema.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // label4
             // 
-            label4.AutoSize = true;
-            label4.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label4.Location = new Point(28, 180);
+            label4.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            label4.ForeColor = Color.FromArgb(100, 116, 139);
+            label4.Location = new Point(24, 136);
             label4.Name = "label4";
-            label4.Size = new Size(71, 21);
-            label4.TabIndex = 6;
-            label4.Text = "Version:";
+            label4.Size = new Size(140, 28);
+            label4.TabIndex = 2;
+            label4.Text = "Versión";
+            label4.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lbVersion
+            // 
+            lbVersion.Font = new Font("Segoe UI", 11F);
+            lbVersion.ForeColor = Color.FromArgb(15, 23, 42);
+            lbVersion.Location = new Point(164, 136);
+            lbVersion.Name = "lbVersion";
+            lbVersion.Size = new Size(292, 28);
+            lbVersion.TabIndex = 3;
+            lbVersion.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // label2
+            // 
+            label2.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            label2.ForeColor = Color.FromArgb(100, 116, 139);
+            label2.Location = new Point(24, 172);
+            label2.Name = "label2";
+            label2.Size = new Size(140, 28);
+            label2.TabIndex = 4;
+            label2.Text = "Desarrollado por";
+            label2.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lbCreador
+            // 
+            lbCreador.Font = new Font("Segoe UI", 11F);
+            lbCreador.ForeColor = Color.FromArgb(15, 23, 42);
+            lbCreador.Location = new Point(164, 172);
+            lbCreador.Name = "lbCreador";
+            lbCreador.Size = new Size(292, 28);
+            lbCreador.TabIndex = 5;
+            lbCreador.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // label3
+            // 
+            label3.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            label3.ForeColor = Color.FromArgb(100, 116, 139);
+            label3.Location = new Point(24, 208);
+            label3.Name = "label3";
+            label3.Size = new Size(140, 28);
+            label3.TabIndex = 6;
+            label3.Text = "Profesor guía";
+            label3.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lbProfesor
+            // 
+            lbProfesor.Font = new Font("Segoe UI", 11F);
+            lbProfesor.ForeColor = Color.FromArgb(15, 23, 42);
+            lbProfesor.Location = new Point(164, 208);
+            lbProfesor.Name = "lbProfesor";
+            lbProfesor.Size = new Size(292, 28);
+            lbProfesor.TabIndex = 7;
+            lbProfesor.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // barraAcciones
+            // 
+            barraAcciones.Controls.Add(btnCerrar);
+            barraAcciones.Dock = DockStyle.Bottom;
+            barraAcciones.FlowDirection = FlowDirection.RightToLeft;
+            barraAcciones.Location = new Point(0, 256);
+            barraAcciones.Name = "barraAcciones";
+            barraAcciones.Padding = new Padding(16, 14, 16, 14);
+            barraAcciones.Size = new Size(480, 68);
+            barraAcciones.TabIndex = 90;
+            barraAcciones.WrapContents = false;
+            // 
+            // btnCerrar
+            // 
+            btnCerrar.BackColor = Color.Teal;
+            btnCerrar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCerrar.ForeColor = Color.White;
+            btnCerrar.DialogResult = DialogResult.Cancel;
+            btnCerrar.Name = "btnCerrar";
+            btnCerrar.Size = new Size(110, 40);
+            btnCerrar.TabIndex = 0;
+            btnCerrar.Text = "Cerrar";
+            btnCerrar.UseVisualStyleBackColor = false;
+            // 
+            // encabezado
+            // 
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(480, 76);
+            encabezado.Subtitulo = "Información de la aplicación.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Acerca del sistema";
             // 
             // InfoForm
             // 
+            AcceptButton = btnCerrar;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(537, 239);
-            Controls.Add(lbInfoSistem);
+            BackColor = Color.White;
+            CancelButton = btnCerrar;
+            ClientSize = new Size(480, 324);
             Controls.Add(label1);
             Controls.Add(lbNombreSistema);
+            Controls.Add(label4);
+            Controls.Add(lbVersion);
             Controls.Add(label2);
             Controls.Add(lbCreador);
             Controls.Add(label3);
             Controls.Add(lbProfesor);
-            Controls.Add(label4);
-            Controls.Add(lbVersion);
+            Controls.Add(barraAcciones);
+            Controls.Add(encabezado);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "InfoForm";
-            Text = "Informacion del sistema";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Acerca del sistema";
+            barraAcciones.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
-        private Label lbInfoSistem;
-        private Label lbNombreSistema;
-        private Label lbCreador;
-        private Label lbProfesor;
-        private Label lbVersion;
-        private Label label1;
-        private Label label2;
-        private Label label3;
-        private Label label4;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label lbNombreSistema;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label lbVersion;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lbCreador;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label lbProfesor;
+        private GBPColmadoNet.UI.Forms.Controles.BarraAcciones barraAcciones;
+        private System.Windows.Forms.Button btnCerrar;
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
     }
 }

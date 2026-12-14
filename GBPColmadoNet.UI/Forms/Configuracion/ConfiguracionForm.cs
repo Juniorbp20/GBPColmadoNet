@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Configuracion
 {
-    public partial class ConfiguracionForm : Form
+    public partial class ConfiguracionForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ConfiguracionService _configService;
         private ConfiguracionesNegocio? _configuracionActual;
@@ -19,6 +19,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         public ConfiguracionForm()
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Ajustes;
             _configService = Program.ServiceProvider.GetRequiredService<ConfiguracionService>();
         }
 

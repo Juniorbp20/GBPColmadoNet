@@ -9,7 +9,7 @@ using GBPColmadoNet.UI.Services;
 
 namespace GBPColmadoNet.UI.Forms.Ayuda
 {
-    public partial class InfoForm : Form
+    public partial class InfoForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ConfiguracionService _configuracionService;
 
@@ -17,6 +17,7 @@ namespace GBPColmadoNet.UI.Forms.Ayuda
         {
             _configuracionService = configuracionService;
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Info;
             CargarDatos();
         }
 
