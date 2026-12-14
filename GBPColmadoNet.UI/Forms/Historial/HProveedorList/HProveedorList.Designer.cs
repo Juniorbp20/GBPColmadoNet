@@ -17,54 +17,107 @@ namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
 
         private void InitializeComponent()
         {
-            panelTop = new Panel();
-            lblTitulo = new Label();
-            panelCentral = new Panel();
-            dgvHistorialProveedor = new DataGridView();
-            panelFiltros = new Panel();
-            btnLimpiar = new Button();
-            btnBuscar = new Button();
-            txtBusquedaProveedor = new TextBox();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            pnlHerramientas = new Panel();
+            flpFiltros = new FlowLayoutPanel();
             lblBuscar = new Label();
-            panelTop.SuspendLayout();
-            panelCentral.SuspendLayout();
+            txtBusquedaProveedor = new TextBox();
+            btnBuscar = new Button();
+            btnLimpiar = new Button();
+            pnlContenido = new Panel();
+            dgvHistorialProveedor = new DataGridView();
+            lblConteo = new Label();
+            pnlHerramientas.SuspendLayout();
+            flpFiltros.SuspendLayout();
+            pnlContenido.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvHistorialProveedor).BeginInit();
-            panelFiltros.SuspendLayout();
             SuspendLayout();
             // 
-            // panelTop
+            // encabezado
             // 
-            panelTop.BackColor = Color.Teal;
-            panelTop.Controls.Add(lblTitulo);
-            panelTop.Dock = DockStyle.Top;
-            panelTop.ForeColor = Color.Teal;
-            panelTop.Location = new Point(0, 0);
-            panelTop.Name = "panelTop";
-            panelTop.Size = new Size(900, 60);
-            panelTop.TabIndex = 0;
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(1100, 76);
+            encabezado.Subtitulo = "Productos de cada proveedor con sus precios y stock.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Historial de proveedores";
             // 
-            // lblTitulo
+            // pnlHerramientas
             // 
-            lblTitulo.AutoSize = true;
-            lblTitulo.BackColor = Color.Transparent;
-            lblTitulo.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblTitulo.ForeColor = Color.White;
-            lblTitulo.Location = new Point(20, 15);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(269, 30);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "Historial de Proveedores";
+            pnlHerramientas.BackColor = Color.White;
+            pnlHerramientas.Controls.Add(flpFiltros);
+            pnlHerramientas.Dock = DockStyle.Top;
+            pnlHerramientas.Location = new Point(0, 76);
+            pnlHerramientas.Name = "pnlHerramientas";
+            pnlHerramientas.Padding = new Padding(24, 14, 24, 14);
+            pnlHerramientas.Size = new Size(1100, 66);
+            pnlHerramientas.TabIndex = 1;
             // 
-            // panelCentral
+            // flpFiltros
             // 
-            panelCentral.Controls.Add(dgvHistorialProveedor);
-            panelCentral.Controls.Add(panelFiltros);
-            panelCentral.Dock = DockStyle.Fill;
-            panelCentral.Location = new Point(0, 60);
-            panelCentral.Name = "panelCentral";
-            panelCentral.Padding = new Padding(20);
-            panelCentral.Size = new Size(900, 490);
-            panelCentral.TabIndex = 1;
+            flpFiltros.Controls.Add(lblBuscar);
+            flpFiltros.Controls.Add(txtBusquedaProveedor);
+            flpFiltros.Controls.Add(btnBuscar);
+            flpFiltros.Controls.Add(btnLimpiar);
+            flpFiltros.Dock = DockStyle.Fill;
+            flpFiltros.Location = new Point(24, 14);
+            flpFiltros.Name = "flpFiltros";
+            flpFiltros.Size = new Size(1052, 38);
+            flpFiltros.TabIndex = 0;
+            flpFiltros.WrapContents = false;
+            // 
+            // lblBuscar
+            // 
+            lblBuscar.AutoSize = true;
+            lblBuscar.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblBuscar.Margin = new Padding(0, 9, 8, 0);
+            lblBuscar.Name = "lblBuscar";
+            lblBuscar.TabIndex = 0;
+            lblBuscar.Text = "Proveedor";
+            // 
+            // txtBusquedaProveedor
+            // 
+            txtBusquedaProveedor.Font = new Font("Segoe UI", 11F);
+            txtBusquedaProveedor.Margin = new Padding(0, 4, 16, 0);
+            txtBusquedaProveedor.Name = "txtBusquedaProveedor";
+            txtBusquedaProveedor.PlaceholderText = "Nombre o ID del proveedor";
+            txtBusquedaProveedor.Size = new Size(260, 27);
+            txtBusquedaProveedor.TabIndex = 1;
+            // 
+            // btnBuscar
+            // 
+            btnBuscar.BackColor = Color.Teal;
+            btnBuscar.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            btnBuscar.ForeColor = Color.White;
+            btnBuscar.Margin = new Padding(0, 0, 8, 0);
+            btnBuscar.Name = "btnBuscar";
+            btnBuscar.Size = new Size(92, 36);
+            btnBuscar.TabIndex = 2;
+            btnBuscar.Text = "Buscar";
+            btnBuscar.UseVisualStyleBackColor = false;
+            btnBuscar.Click += btnBuscar_Click;
+            // 
+            // btnLimpiar
+            // 
+            btnLimpiar.Font = new Font("Segoe UI", 9.75F);
+            btnLimpiar.Margin = new Padding(0, 0, 8, 0);
+            btnLimpiar.Name = "btnLimpiar";
+            btnLimpiar.Size = new Size(92, 36);
+            btnLimpiar.TabIndex = 3;
+            btnLimpiar.Text = "Limpiar";
+            btnLimpiar.UseVisualStyleBackColor = true;
+            btnLimpiar.Click += btnLimpiar_Click;
+            // 
+            // pnlContenido
+            // 
+            pnlContenido.Controls.Add(dgvHistorialProveedor);
+            pnlContenido.Controls.Add(lblConteo);
+            pnlContenido.Dock = DockStyle.Fill;
+            pnlContenido.Location = new Point(0, 142);
+            pnlContenido.Name = "pnlContenido";
+            pnlContenido.Padding = new Padding(24, 20, 24, 8);
+            pnlContenido.Size = new Size(1100, 538);
+            pnlContenido.TabIndex = 2;
             // 
             // dgvHistorialProveedor
             // 
@@ -72,108 +125,59 @@ namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
             dgvHistorialProveedor.AllowUserToDeleteRows = false;
             dgvHistorialProveedor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvHistorialProveedor.BackgroundColor = Color.White;
-            dgvHistorialProveedor.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvHistorialProveedor.Dock = DockStyle.Fill;
-            dgvHistorialProveedor.Location = new Point(20, 80);
+            dgvHistorialProveedor.Location = new Point(24, 20);
+            dgvHistorialProveedor.MultiSelect = false;
             dgvHistorialProveedor.Name = "dgvHistorialProveedor";
             dgvHistorialProveedor.ReadOnly = true;
             dgvHistorialProveedor.RowHeadersVisible = false;
             dgvHistorialProveedor.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvHistorialProveedor.Size = new Size(860, 390);
-            dgvHistorialProveedor.TabIndex = 1;
+            dgvHistorialProveedor.Size = new Size(1052, 482);
+            dgvHistorialProveedor.TabIndex = 0;
             // 
-            // panelFiltros
+            // lblConteo
             // 
-            panelFiltros.Controls.Add(btnLimpiar);
-            panelFiltros.Controls.Add(btnBuscar);
-            panelFiltros.Controls.Add(txtBusquedaProveedor);
-            panelFiltros.Controls.Add(lblBuscar);
-            panelFiltros.Dock = DockStyle.Top;
-            panelFiltros.Location = new Point(20, 20);
-            panelFiltros.Name = "panelFiltros";
-            panelFiltros.Size = new Size(860, 60);
-            panelFiltros.TabIndex = 0;
-            // 
-            // btnLimpiar
-            // 
-            btnLimpiar.BackColor = Color.Transparent;
-            btnLimpiar.FlatAppearance.BorderSize = 0;
-            btnLimpiar.FlatStyle = FlatStyle.System;
-            btnLimpiar.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnLimpiar.ForeColor = Color.Black;
-            btnLimpiar.Location = new Point(557, 12);
-            btnLimpiar.Name = "btnLimpiar";
-            btnLimpiar.Size = new Size(100, 30);
-            btnLimpiar.TabIndex = 4;
-            btnLimpiar.Text = "Limpiar";
-            btnLimpiar.UseVisualStyleBackColor = false;
-            btnLimpiar.Click += btnLimpiar_Click;
-            // 
-            // btnBuscar
-            // 
-            btnBuscar.BackColor = Color.Transparent;
-            btnBuscar.FlatAppearance.BorderSize = 0;
-            btnBuscar.FlatStyle = FlatStyle.System;
-            btnBuscar.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnBuscar.ForeColor = Color.White;
-            btnBuscar.Location = new Point(447, 12);
-            btnBuscar.Name = "btnBuscar";
-            btnBuscar.Size = new Size(100, 30);
-            btnBuscar.TabIndex = 2;
-            btnBuscar.Text = "Buscar";
-            btnBuscar.UseVisualStyleBackColor = false;
-            btnBuscar.Click += btnBuscar_Click;
-            // 
-            // txtBusquedaProveedor
-            // 
-            txtBusquedaProveedor.Font = new Font("Segoe UI", 10F);
-            txtBusquedaProveedor.Location = new Point(157, 14);
-            txtBusquedaProveedor.Name = "txtBusquedaProveedor";
-            txtBusquedaProveedor.Size = new Size(280, 25);
-            txtBusquedaProveedor.TabIndex = 1;
-            // 
-            // lblBuscar
-            // 
-            lblBuscar.AutoSize = true;
-            lblBuscar.Font = new Font("Segoe UI", 10F);
-            lblBuscar.Location = new Point(7, 17);
-            lblBuscar.Name = "lblBuscar";
-            lblBuscar.Size = new Size(144, 19);
-            lblBuscar.TabIndex = 0;
-            lblBuscar.Text = "Buscar por Proveedor:";
+            lblConteo.Dock = DockStyle.Bottom;
+            lblConteo.ForeColor = Color.DimGray;
+            lblConteo.Location = new Point(24, 502);
+            lblConteo.Name = "lblConteo";
+            lblConteo.Size = new Size(1052, 28);
+            lblConteo.TabIndex = 1;
+            lblConteo.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // HProveedorList
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(240, 240, 240);
-            ClientSize = new Size(900, 550);
-            Controls.Add(panelCentral);
-            Controls.Add(panelTop);
+            BackColor = Color.FromArgb(241, 245, 249);
+            ClientSize = new Size(1100, 680);
+            Controls.Add(pnlContenido);
+            Controls.Add(pnlHerramientas);
+            Controls.Add(encabezado);
+            MinimumSize = new Size(900, 560);
             Name = "HProveedorList";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Historial de Proveedores";
+            Text = "Historial de proveedores";
             Load += HProveedorList_Load;
-            panelTop.ResumeLayout(false);
-            panelTop.PerformLayout();
-            panelCentral.ResumeLayout(false);
+            pnlHerramientas.ResumeLayout(false);
+            flpFiltros.ResumeLayout(false);
+            flpFiltros.PerformLayout();
+            pnlContenido.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvHistorialProveedor).EndInit();
-            panelFiltros.ResumeLayout(false);
-            panelFiltros.PerformLayout();
             ResumeLayout(false);
-
         }
 
         #endregion
 
-        private System.Windows.Forms.Panel panelTop;
-        private System.Windows.Forms.Label lblTitulo;
-        private System.Windows.Forms.Panel panelCentral;
-        private System.Windows.Forms.DataGridView dgvHistorialProveedor;
-        private System.Windows.Forms.Panel panelFiltros;
-        private System.Windows.Forms.Button btnBuscar;
-        private System.Windows.Forms.TextBox txtBusquedaProveedor;
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
+        private System.Windows.Forms.Panel pnlHerramientas;
+        private System.Windows.Forms.FlowLayoutPanel flpFiltros;
         private System.Windows.Forms.Label lblBuscar;
+        private System.Windows.Forms.TextBox txtBusquedaProveedor;
+        private System.Windows.Forms.Button btnBuscar;
         private System.Windows.Forms.Button btnLimpiar;
+        private System.Windows.Forms.Panel pnlContenido;
+        private System.Windows.Forms.DataGridView dgvHistorialProveedor;
+        private System.Windows.Forms.Label lblConteo;
     }
 }

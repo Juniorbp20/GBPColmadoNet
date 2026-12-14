@@ -1,3 +1,4 @@
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using System;
 using System.Linq;
@@ -6,7 +7,7 @@ using System.Windows.Forms;
 
 namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
 {
-    public partial class HClienteList : Form
+    public partial class HClienteList : FormularioBase
     {
         private readonly VentasService _ventasService;
 
@@ -14,6 +15,23 @@ namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
         {
             InitializeComponent();
             _ventasService = ventasService;
+
+            encabezado.Icono = Tema.Iconos.Contacto;
+            // Enter en la búsqueda busca (sin AcceptButton, así Enter en la tabla no dispara Buscar).
+            txtBusquedaCliente.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.SuppressKeyPress = true;
+                btnBuscar.PerformClick();
+            };
+            dgvHistorialCliente.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(dgvHistorialCliente,
+                new ColumnaTabla("Fecha", "Fecha", 140, "dd/MM/yyyy hh:mm tt"),
+                new ColumnaTabla("Cliente", "Cliente", 170),
+                new ColumnaTabla("Producto", "Producto", 210),
+                new ColumnaTabla("Cantidad", "Cant.", 70, "N2"),
+                new ColumnaTabla("PrecioUnitario", "Precio", 90, "N2"),
+                new ColumnaTabla("SubTotal", "Subtotal", 100, "N2"));
+            ColumnasTabla.MostrarConteo(dgvHistorialCliente, lblConteo, "artículo vendido", "artículos vendidos");
         }
 
         private async void btnBuscar_Click(object sender, EventArgs e)
@@ -39,12 +57,13 @@ namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
             
             var detalleHistorial = ventas.SelectMany(v => v.VentasDetalles.Select(vd => new 
             {
-                Fecha = v.Fecha?.ToString("dd/MM/yyyy hh:mm tt") ?? "",
+                // Fecha como DateTime: ordenar el texto "dd/MM/yyyy" mezclaba los meses.
+                v.Fecha,
                 Cliente = v.Cliente?.Nombre ?? "Consumidor Final",
                 Producto = vd.Producto?.Nombre ?? "N/A",
                 Cantidad = vd.Cantidad,
-                PrecioUnitario = vd.PrecioUnitario.ToString("N2"),
-                SubTotal = (vd.Cantidad * vd.PrecioUnitario).ToString("N2")
+                vd.PrecioUnitario,
+                SubTotal = vd.Cantidad * vd.PrecioUnitario
             })).OrderByDescending(d => d.Fecha).ToList();
 
             dgvHistorialCliente.DataSource = detalleHistorial;
