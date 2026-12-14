@@ -183,15 +183,78 @@ namespace GBPColmadoNet.UI.Forms.Controles
                 case TextBox t:
                     t.BorderStyle = BorderStyle.FixedSingle;
                     if (!t.ReadOnly && EsColorSistema(t.BackColor, SystemColors.Window)) t.BackColor = Tarjeta;
+                    // Los montos (alineados a la derecha) se comportan como los campos numéricos.
+                    if (t.TextAlign == HorizontalAlignment.Right && !t.Multiline) ProtegerEntrada(t);
                     break;
                 case MaskedTextBox m:
                     m.BorderStyle = BorderStyle.FixedSingle;
                     break;
                 case NumericUpDown n:
                     n.BorderStyle = BorderStyle.FixedSingle;
+                    ProtegerEntrada(n);
+                    break;
+                case ComboBox c:
+                    ProtegerEntrada(c);
                     break;
             }
             if (EsColorTexto(campo.ForeColor)) campo.ForeColor = Texto;
+        }
+
+        private static readonly ConditionalWeakTable<Control, object> Protegidos = new();
+
+        /// <summary>
+        /// Evita cambiar cantidades sin querer:
+        /// - Números y montos: al entrar (con Tab o con clic) se selecciona todo el valor, así lo que
+        ///   se escribe lo reemplaza; antes el "0.00" quedaba y escribir 5 podía dar 50 o 0.005.
+        /// - Números y listas: la rueda del mouse ya no cambia el valor; solo desplaza la ventana.
+        ///   Con la lista desplegada la rueda sigue moviéndose por las opciones.
+        /// </summary>
+        public static void ProtegerEntrada(Control campo)
+        {
+            if (Protegidos.TryGetValue(campo, out _)) return;
+            Protegidos.Add(campo, new object());
+
+            if (campo is NumericUpDown or TextBox)
+            {
+                campo.Enter += (_, _) =>
+                {
+                    // Después del clic: si se selecciona dentro del Enter, el clic mueve el cursor y la deshace.
+                    if (campo.IsHandleCreated) campo.BeginInvoke(() => SeleccionarTodo(campo));
+                };
+            }
+
+            if (campo is NumericUpDown or ComboBox)
+            {
+                campo.MouseWheel += (_, e) =>
+                {
+                    if (campo is ComboBox { DroppedDown: true }) return;
+                    if (e is HandledMouseEventArgs h) h.Handled = true;
+                    // La rueda desplaza el contenedor con barra de desplazamiento, si lo hay.
+                    for (var padre = campo.Parent; padre != null; padre = padre.Parent)
+                    {
+                        if (padre is ScrollableControl { AutoScroll: true, VerticalScroll.Visible: true } sc)
+                        {
+                            int y = Math.Max(0, -sc.AutoScrollPosition.Y - e.Delta / 2);
+                            sc.AutoScrollPosition = new Point(-sc.AutoScrollPosition.X, y);
+                            break;
+                        }
+                    }
+                };
+            }
+        }
+
+        private static void SeleccionarTodo(Control campo)
+        {
+            if (!campo.Focused && !campo.ContainsFocus) return;
+            switch (campo)
+            {
+                case NumericUpDown n:
+                    n.Select(0, n.Text.Length);
+                    break;
+                case TextBox t:
+                    t.SelectAll();
+                    break;
+            }
         }
 
         public static void Etiqueta(Label etiqueta)
