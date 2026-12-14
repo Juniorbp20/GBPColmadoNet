@@ -122,6 +122,7 @@ static class Program
         services.AddTransient<ConfiguracionService>();
         services.AddTransient<DevolucionService>();
         services.AddTransient<PermisoService>();
+        services.AddTransient<DashboardService>();
 
 
     }
