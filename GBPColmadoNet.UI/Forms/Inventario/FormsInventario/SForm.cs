@@ -2,7 +2,7 @@ using GBPColmadoNet.UI.Services;
 
 namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
 {
-    public partial class SForm : Form
+    public partial class SForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ProductoService _service;
         private Data.Models.Producto? _productoActual;
@@ -10,6 +10,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         public SForm(ProductoService service)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Paquete;
             _service = service;
             BloquearCampos(false);
         }

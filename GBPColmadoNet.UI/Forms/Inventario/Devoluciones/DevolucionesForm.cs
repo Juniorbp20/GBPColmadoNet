@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
 {
-    public partial class DevolucionesForm : Form
+    public partial class DevolucionesForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly DevolucionService _devolucionService;
         private readonly VentasService _ventasService;
@@ -20,6 +20,13 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
         public DevolucionesForm()
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Devolver;
+            dgvProductosVenta.DataBindingComplete += (_, _) => GBPColmadoNet.UI.Forms.Controles.ColumnasTabla.Configurar(dgvProductosVenta,
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("ProductoId", "ID", 50),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Nombre", "Producto", 220),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Cantidad", "Cant.", 70, "N2"),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("PrecioUnitario", "Precio", 90, "N2"),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Total", "Total", 90, "N2"));
             _devolucionService = Program.ServiceProvider.GetRequiredService<DevolucionService>();
             _ventasService = Program.ServiceProvider.GetRequiredService<VentasService>();
             _productoService = Program.ServiceProvider.GetRequiredService<ProductoService>();

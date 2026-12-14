@@ -3,12 +3,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using GBPColmadoNet.Data.Models;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
 {
-    public partial class DevolucionesList : Form
+    public partial class DevolucionesList : FormularioBase
     {
         private readonly DevolucionService _service;
         private CancellationTokenSource? _cancellationTokenSource;
@@ -18,6 +19,18 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
         {
             InitializeComponent();
             _service = service;
+            encabezado.Icono = Tema.Iconos.Devolver;
+            devolucionDataGridView.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(devolucionDataGridView,
+                new ColumnaTabla("DevolucionId", "N.º", 50),
+                new ColumnaTabla("Venta", "Venta", 60),
+                new ColumnaTabla("Producto", "Producto", 190),
+                new ColumnaTabla("Cantidad", "Cant.", 60, "N0"),
+                new ColumnaTabla("Reembolso", "Reembolso", 90, "N2"),
+                new ColumnaTabla("Motivo", "Motivo", 180),
+                new ColumnaTabla("Estado", "Estado", 90),
+                new ColumnaTabla("Fecha", "Fecha", 120),
+                new ColumnaTabla("Usuario", "Usuario", 90));
+            ColumnasTabla.MostrarConteo(devolucionDataGridView, lblConteo, "devolución", "devoluciones");
         }
 
         private async void DevolucionesList_Load(object sender, EventArgs e)

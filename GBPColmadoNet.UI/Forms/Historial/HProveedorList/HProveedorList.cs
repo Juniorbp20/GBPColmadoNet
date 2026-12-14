@@ -1,3 +1,4 @@
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using System;
 using System.Linq;
@@ -6,7 +7,7 @@ using System.Windows.Forms;
 
 namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
 {
-    public partial class HProveedorList : Form
+    public partial class HProveedorList : FormularioBase
     {
         private readonly ProductoService _productoService;
 
@@ -14,6 +15,25 @@ namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
         {
             InitializeComponent();
             _productoService = productoService;
+
+            encabezado.Icono = Tema.Iconos.Camion;
+            // Enter en la búsqueda busca (sin AcceptButton, así Enter en la tabla no dispara Buscar).
+            txtBusquedaProveedor.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.SuppressKeyPress = true;
+                btnBuscar.PerformClick();
+            };
+            dgvHistorialProveedor.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(dgvHistorialProveedor,
+                new ColumnaTabla("ID", "ID", 50),
+                new ColumnaTabla("Codigo", "Código", 110),
+                new ColumnaTabla("Producto", "Producto", 200),
+                new ColumnaTabla("Proveedor", "Proveedor", 160),
+                new ColumnaTabla("Categoria", "Categoría", 120),
+                new ColumnaTabla("PrecioCompra", "Costo", 85, "N2"),
+                new ColumnaTabla("PrecioVenta", "Precio", 85, "N2"),
+                new ColumnaTabla("Stock", "Stock", 75, "N2"));
+            ColumnasTabla.MostrarConteo(dgvHistorialProveedor, lblConteo, "producto", "productos");
         }
 
         private async void btnBuscar_Click(object sender, EventArgs e)
@@ -44,9 +64,9 @@ namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
                 Producto = p.Nombre,
                 Proveedor = p.Proveedor?.Nombre ?? "N/A",
                 Categoria = p.Categoria?.Nombre ?? "N/A",
-                PrecioCompra = p.PrecioCompra.ToString("N2"),
-                PrecioVenta = p.PrecioVenta.ToString("N2"),
-                Stock = (p.Stock ?? 0m).ToString("N2")
+                p.PrecioCompra,
+                p.PrecioVenta,
+                Stock = p.Stock ?? 0m
             }).OrderBy(p => p.Producto).ToList();
 
             dgvHistorialProveedor.DataSource = detalleHistorial;

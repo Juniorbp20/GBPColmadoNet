@@ -2,12 +2,13 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Configuracion
 {
-    public partial class UsuarioListForm : Form
+    public partial class UsuarioListForm : FormularioBase
     {
         private readonly UsuarioServices _usuarioServices;
 
@@ -15,6 +16,15 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         {
             InitializeComponent();
             _usuarioServices = usuarioServices;
+            encabezado.Icono = Tema.Iconos.Contacto;
+            dgvUsuarios.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(dgvUsuarios,
+                new ColumnaTabla("UsuarioId", "ID", 50),
+                new ColumnaTabla("Username", "Usuario", 180),
+                new ColumnaTabla("Rol", "Rol", 120),
+                new ColumnaTabla("Estado", "Estado", 100),
+                new ColumnaTabla("FechaRegistro", "Registro", 110, "dd/MM/yyyy"));
+            ColumnasTabla.MostrarConteo(dgvUsuarios, lblConteo, "usuario", "usuarios");
+            ColumnasTabla.AlActivarFila(dgvUsuarios, () => btnModificar.PerformClick());
         }
 
         private async void UsuarioListForm_Load(object sender, EventArgs e)
@@ -37,14 +47,6 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
                     u.FechaRegistro
                 }).ToList();
 
-                if (dgvUsuarios.Columns.Count > 0)
-                {
-                    dgvUsuarios.Columns["UsuarioId"].HeaderText = "ID";
-                    dgvUsuarios.Columns["Username"].HeaderText = "Usuario";
-                    dgvUsuarios.Columns["Rol"].HeaderText = "Rol";
-                    dgvUsuarios.Columns["Estado"].HeaderText = "Estado";
-                    dgvUsuarios.Columns["FechaRegistro"].HeaderText = "Fecha Registro";
-                }
             }
             catch (Exception ex)
             {

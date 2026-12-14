@@ -17,140 +17,184 @@
 
         private void InitializeComponent()
         {
-            this.lbTituloList = new System.Windows.Forms.Label();
-            this.clienteDataGridView = new System.Windows.Forms.DataGridView();
-            this.btnCrearCliente = new System.Windows.Forms.Button();
-            this.panelContent = new System.Windows.Forms.Panel();
-            this.panelHeader = new System.Windows.Forms.Panel();
-            this.btnEliminar = new System.Windows.Forms.Button();
-            this.btnModificar = new System.Windows.Forms.Button();
-            this.txBuscarCliente = new System.Windows.Forms.TextBox();
-            this.lbBuscar = new System.Windows.Forms.Label();
-            ((System.ComponentModel.ISupportInitialize)(this.clienteDataGridView)).BeginInit();
-            this.panelContent.SuspendLayout();
-            this.panelHeader.SuspendLayout();
-            this.SuspendLayout();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            pnlHerramientas = new Panel();
+            flpAcciones = new FlowLayoutPanel();
+            btnCrearCliente = new Button();
+            btnModificar = new Button();
+            btnEliminar = new Button();
+            pnlBuscar = new Panel();
+            txBuscarCliente = new TextBox();
+            pnlContenido = new Panel();
+            clienteDataGridView = new DataGridView();
+            lblConteo = new Label();
+            pnlHerramientas.SuspendLayout();
+            flpAcciones.SuspendLayout();
+            pnlBuscar.SuspendLayout();
+            pnlContenido.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)clienteDataGridView).BeginInit();
+            SuspendLayout();
             // 
-            // lbTituloList
+            // encabezado
             // 
-            this.lbTituloList.AutoSize = true;
-            this.lbTituloList.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
-            this.lbTituloList.Location = new System.Drawing.Point(12, 19);
-            this.lbTituloList.Name = "lbTituloList";
-            this.lbTituloList.Size = new System.Drawing.Size(123, 32);
-            this.lbTituloList.TabIndex = 0;
-            this.lbTituloList.Text = "Listar Clientes";
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(1100, 76);
+            encabezado.Subtitulo = "Clientes registrados para ventas a crédito. Doble clic para modificar.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Clientes";
             // 
-            // clienteDataGridView
+            // pnlHerramientas
             // 
-            this.clienteDataGridView.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.clienteDataGridView.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.DisplayedCells;
-            this.clienteDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.clienteDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.clienteDataGridView.Location = new System.Drawing.Point(0, 0);
-            this.clienteDataGridView.Name = "clienteDataGridView";
-            this.clienteDataGridView.Size = new System.Drawing.Size(800, 317);
-            this.clienteDataGridView.TabIndex = 1;
+            pnlHerramientas.BackColor = Color.White;
+            pnlHerramientas.Controls.Add(flpAcciones);
+            pnlHerramientas.Controls.Add(pnlBuscar);
+            pnlHerramientas.Dock = DockStyle.Top;
+            pnlHerramientas.Location = new Point(0, 76);
+            pnlHerramientas.Name = "pnlHerramientas";
+            pnlHerramientas.Padding = new Padding(24, 14, 24, 14);
+            pnlHerramientas.Size = new Size(1100, 66);
+            pnlHerramientas.TabIndex = 1;
+            // 
+            // flpAcciones
+            // 
+            flpAcciones.Controls.Add(btnCrearCliente);
+            flpAcciones.Controls.Add(btnModificar);
+            flpAcciones.Controls.Add(btnEliminar);
+            flpAcciones.Dock = DockStyle.Fill;
+            flpAcciones.Location = new Point(24, 14);
+            flpAcciones.Name = "flpAcciones";
+            flpAcciones.Size = new Size(812, 38);
+            flpAcciones.TabIndex = 0;
+            flpAcciones.WrapContents = false;
             // 
             // btnCrearCliente
             // 
-            this.btnCrearCliente.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this.btnCrearCliente.Location = new System.Drawing.Point(12, 62);
-            this.btnCrearCliente.Name = "btnCrearCliente";
-            this.btnCrearCliente.Size = new System.Drawing.Size(95, 23);
-            this.btnCrearCliente.TabIndex = 2;
-            this.btnCrearCliente.Text = "Crear Cliente";
-            this.btnCrearCliente.UseVisualStyleBackColor = true;
-            this.btnCrearCliente.Click += new System.EventHandler(this.btnCrearCliente_Click);
-            // 
-            // panelContent
-            // 
-            this.panelContent.Controls.Add(this.clienteDataGridView);
-            this.panelContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelContent.Location = new System.Drawing.Point(0, 133);
-            this.panelContent.Name = "panelContent";
-            this.panelContent.Size = new System.Drawing.Size(800, 317);
-            this.panelContent.TabIndex = 4;
-            // 
-            // panelHeader
-            // 
-            this.panelHeader.Controls.Add(this.btnEliminar);
-            this.panelHeader.Controls.Add(this.btnModificar);
-            this.panelHeader.Controls.Add(this.btnCrearCliente);
-            this.panelHeader.Controls.Add(this.txBuscarCliente);
-            this.panelHeader.Controls.Add(this.lbBuscar);
-            this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelHeader.Location = new System.Drawing.Point(0, 0);
-            this.panelHeader.Name = "panelHeader";
-            this.panelHeader.Size = new System.Drawing.Size(800, 133);
-            this.panelHeader.TabIndex = 5;
-            // 
-            // btnEliminar
-            // 
-            this.btnEliminar.Location = new System.Drawing.Point(218, 62);
-            this.btnEliminar.Name = "btnEliminar";
-            this.btnEliminar.Size = new System.Drawing.Size(75, 23);
-            this.btnEliminar.TabIndex = 1;
-            this.btnEliminar.Text = "Eliminar";
-            this.btnEliminar.UseVisualStyleBackColor = true;
-            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
+            btnCrearCliente.BackColor = Color.Teal;
+            btnCrearCliente.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            btnCrearCliente.ForeColor = Color.White;
+            btnCrearCliente.Margin = new Padding(0, 0, 8, 0);
+            btnCrearCliente.Name = "btnCrearCliente";
+            btnCrearCliente.Size = new Size(125, 36);
+            btnCrearCliente.TabIndex = 0;
+            btnCrearCliente.Text = "Nuevo cliente";
+            btnCrearCliente.UseVisualStyleBackColor = false;
+            btnCrearCliente.Click += btnCrearCliente_Click;
             // 
             // btnModificar
             // 
-            this.btnModificar.Location = new System.Drawing.Point(114, 62);
-            this.btnModificar.Name = "btnModificar";
-            this.btnModificar.Size = new System.Drawing.Size(98, 23);
-            this.btnModificar.TabIndex = 0;
-            this.btnModificar.Text = "Modificar";
-            this.btnModificar.UseVisualStyleBackColor = true;
-            this.btnModificar.Click += new System.EventHandler(this.btnModificar_Click);
+            btnModificar.Font = new Font("Segoe UI", 9.75F);
+            btnModificar.Margin = new Padding(0, 0, 8, 0);
+            btnModificar.Name = "btnModificar";
+            btnModificar.Size = new Size(97, 36);
+            btnModificar.TabIndex = 1;
+            btnModificar.Text = "Modificar";
+            btnModificar.UseVisualStyleBackColor = true;
+            btnModificar.Click += btnModificar_Click;
+            // 
+            // btnEliminar
+            // 
+            btnEliminar.Font = new Font("Segoe UI", 9.75F);
+            btnEliminar.Margin = new Padding(0, 0, 8, 0);
+            btnEliminar.Name = "btnEliminar";
+            btnEliminar.Size = new Size(92, 36);
+            btnEliminar.TabIndex = 2;
+            btnEliminar.Text = "Eliminar";
+            btnEliminar.UseVisualStyleBackColor = true;
+            btnEliminar.Click += btnEliminar_Click;
+            // 
+            // pnlBuscar
+            // 
+            pnlBuscar.Controls.Add(txBuscarCliente);
+            pnlBuscar.Dock = DockStyle.Right;
+            pnlBuscar.Location = new Point(836, 14);
+            pnlBuscar.Name = "pnlBuscar";
+            pnlBuscar.Size = new Size(240, 38);
+            pnlBuscar.TabIndex = 1;
             // 
             // txBuscarCliente
             // 
-            this.txBuscarCliente.Location = new System.Drawing.Point(625, 62);
-            this.txBuscarCliente.Name = "txBuscarCliente";
-            this.txBuscarCliente.Size = new System.Drawing.Size(163, 23);
-            this.txBuscarCliente.TabIndex = 2;
-            this.txBuscarCliente.TextChanged += new System.EventHandler(this.txBuscarCliente_TextChanged);
+            txBuscarCliente.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txBuscarCliente.Font = new Font("Segoe UI", 11F);
+            txBuscarCliente.Location = new Point(0, 4);
+            txBuscarCliente.Name = "txBuscarCliente";
+            txBuscarCliente.PlaceholderText = "Buscar por nombre o ID";
+            txBuscarCliente.Size = new Size(240, 27);
+            txBuscarCliente.TabIndex = 0;
+            txBuscarCliente.TextChanged += txBuscarCliente_TextChanged;
             // 
-            // lbBuscar
+            // pnlContenido
             // 
-            this.lbBuscar.AutoSize = true;
-            this.lbBuscar.Location = new System.Drawing.Point(625, 44);
-            this.lbBuscar.Name = "lbBuscar";
-            this.lbBuscar.Size = new System.Drawing.Size(88, 15);
-            this.lbBuscar.TabIndex = 3;
-            this.lbBuscar.Text = "Buscar Cliente";
+            pnlContenido.Controls.Add(clienteDataGridView);
+            pnlContenido.Controls.Add(lblConteo);
+            pnlContenido.Dock = DockStyle.Fill;
+            pnlContenido.Location = new Point(0, 142);
+            pnlContenido.Name = "pnlContenido";
+            pnlContenido.Padding = new Padding(24, 20, 24, 8);
+            pnlContenido.Size = new Size(1100, 538);
+            pnlContenido.TabIndex = 2;
+            // 
+            // clienteDataGridView
+            // 
+            clienteDataGridView.AllowUserToAddRows = false;
+            clienteDataGridView.AllowUserToDeleteRows = false;
+            clienteDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            clienteDataGridView.BackgroundColor = Color.White;
+            clienteDataGridView.Dock = DockStyle.Fill;
+            clienteDataGridView.Location = new Point(24, 20);
+            clienteDataGridView.MultiSelect = false;
+            clienteDataGridView.Name = "clienteDataGridView";
+            clienteDataGridView.ReadOnly = true;
+            clienteDataGridView.RowHeadersVisible = false;
+            clienteDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            clienteDataGridView.Size = new Size(1052, 482);
+            clienteDataGridView.TabIndex = 0;
+            // 
+            // lblConteo
+            // 
+            lblConteo.Dock = DockStyle.Bottom;
+            lblConteo.ForeColor = Color.DimGray;
+            lblConteo.Location = new Point(24, 502);
+            lblConteo.Name = "lblConteo";
+            lblConteo.Size = new Size(1052, 28);
+            lblConteo.TabIndex = 1;
+            lblConteo.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // ClienteList
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Controls.Add(this.lbTituloList);
-            this.Controls.Add(this.panelContent);
-            this.Controls.Add(this.panelHeader);
-            this.Name = "ClienteList";
-            this.Text = "Clientes";
-            this.Load += new System.EventHandler(this.ClienteList_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.clienteDataGridView)).EndInit();
-            this.panelContent.ResumeLayout(false);
-            this.panelHeader.ResumeLayout(false);
-            this.panelHeader.PerformLayout();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(241, 245, 249);
+            ClientSize = new Size(1100, 680);
+            Controls.Add(pnlContenido);
+            Controls.Add(pnlHerramientas);
+            Controls.Add(encabezado);
+            MinimumSize = new Size(900, 560);
+            Name = "ClienteList";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Clientes";
+            Load += ClienteList_Load;
+            pnlHerramientas.ResumeLayout(false);
+            flpAcciones.ResumeLayout(false);
+            pnlBuscar.ResumeLayout(false);
+            pnlBuscar.PerformLayout();
+            pnlContenido.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)clienteDataGridView).EndInit();
+            ResumeLayout(false);
         }
 
         #endregion
 
-        private System.Windows.Forms.Label lbTituloList;
-        private System.Windows.Forms.DataGridView clienteDataGridView;
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
+        private System.Windows.Forms.Panel pnlHerramientas;
+        private System.Windows.Forms.FlowLayoutPanel flpAcciones;
         private System.Windows.Forms.Button btnCrearCliente;
-        private System.Windows.Forms.Panel panelContent;
-        private System.Windows.Forms.Panel panelHeader;
         private System.Windows.Forms.Button btnModificar;
         private System.Windows.Forms.Button btnEliminar;
+        private System.Windows.Forms.Panel pnlBuscar;
         private System.Windows.Forms.TextBox txBuscarCliente;
-        private System.Windows.Forms.Label lbBuscar;
+        private System.Windows.Forms.Panel pnlContenido;
+        private System.Windows.Forms.DataGridView clienteDataGridView;
+        private System.Windows.Forms.Label lblConteo;
     }
 }

@@ -8,7 +8,7 @@ using BCrypt.Net;
 
 namespace GBPColmadoNet.UI.Forms.Configuracion
 {
-    public partial class CrearUsuarioForm : Form
+    public partial class CrearUsuarioForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly UsuarioServices _usuarioServices;
         private readonly RoleService _roleService;
@@ -20,6 +20,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         public CrearUsuarioForm(UsuarioServices usuarioServices, RoleService roleService)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Contacto;
             _usuarioServices = usuarioServices;
             _roleService = roleService;
             this.Load += CrearUsuarioForm_Load;

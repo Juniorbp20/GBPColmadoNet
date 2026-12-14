@@ -13,389 +13,496 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
-            grpDatosNegocio = new GroupBox();
-            lblDescripcion = new Label();
-            txtDescripcion = new TextBox();
-            lblCorreo = new Label();
-            txtCorreo = new TextBox();
-            lblTelefono = new Label();
-            txtTelefono = new TextBox();
-            lblCiudad = new Label();
-            txtCiudadProvincia = new TextBox();
-            lblDireccion = new Label();
-            txtDireccion = new TextBox();
-            lblRnc = new Label();
-            txtRnc = new TextBox();
+            lblSeccionNegocio = new Label();
             lblNombreComercial = new Label();
             txtNombreComercial = new TextBox();
-            grpParametros = new GroupBox();
-            lblMensajeTicket = new Label();
-            txtMensajeTicket = new TextBox();
+            lblRnc = new Label();
+            txtRnc = new TextBox();
+            lblTelefono = new Label();
+            txtTelefono = new TextBox();
+            lblDireccion = new Label();
+            txtDireccion = new TextBox();
+            lblCiudad = new Label();
+            txtCiudadProvincia = new TextBox();
+            lblCorreo = new Label();
+            txtCorreo = new TextBox();
+            lblDescripcion = new Label();
+            txtDescripcion = new TextBox();
+            lblSeccionParametros = new Label();
             lblImpresora = new Label();
             cmbImpresora = new ComboBox();
             lblMargenGanancia = new Label();
             numMargenGanancia = new NumericUpDown();
-            grpUsuarios = new GroupBox();
-            btnCrearUsuario = new Button();
-            btnVerUsuarios = new Button();
-            btnGuardar = new Button();
-            btnCancelar = new Button();
-            grpLogo = new GroupBox();
+            lblMensajeTicket = new Label();
+            txtMensajeTicket = new TextBox();
+            lblSeccionLogo = new Label();
             picLogoPreview = new PictureBox();
             btnSeleccionarLogo = new Button();
+            lblSeccionUsuarios = new Label();
+            btnVerUsuarios = new Button();
+            btnCrearUsuario = new Button();
+            grpDatosNegocio = new Panel();
+            grpParametros = new Panel();
+            grpLogo = new Panel();
+            grpUsuarios = new Panel();
+            barraAcciones = new GBPColmadoNet.UI.Forms.Controles.BarraAcciones();
+            btnGuardar = new Button();
+            btnCancelar = new Button();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            ((System.ComponentModel.ISupportInitialize)numMargenGanancia).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)picLogoPreview).BeginInit();
             grpDatosNegocio.SuspendLayout();
             grpParametros.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)numMargenGanancia).BeginInit();
-            grpUsuarios.SuspendLayout();
             grpLogo.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)picLogoPreview).BeginInit();
+            grpUsuarios.SuspendLayout();
+            barraAcciones.SuspendLayout();
             SuspendLayout();
             // 
-            // grpDatosNegocio
+            // lblSeccionNegocio
             // 
-            grpDatosNegocio.Controls.Add(lblDescripcion);
-            grpDatosNegocio.Controls.Add(txtDescripcion);
-            grpDatosNegocio.Controls.Add(lblCorreo);
-            grpDatosNegocio.Controls.Add(txtCorreo);
-            grpDatosNegocio.Controls.Add(lblTelefono);
-            grpDatosNegocio.Controls.Add(txtTelefono);
-            grpDatosNegocio.Controls.Add(lblCiudad);
-            grpDatosNegocio.Controls.Add(txtCiudadProvincia);
-            grpDatosNegocio.Controls.Add(lblDireccion);
-            grpDatosNegocio.Controls.Add(txtDireccion);
-            grpDatosNegocio.Controls.Add(lblRnc);
-            grpDatosNegocio.Controls.Add(txtRnc);
-            grpDatosNegocio.Controls.Add(lblNombreComercial);
-            grpDatosNegocio.Controls.Add(txtNombreComercial);
-            grpDatosNegocio.Location = new Point(20, 20);
-            grpDatosNegocio.Name = "grpDatosNegocio";
-            grpDatosNegocio.Size = new Size(600, 280);
-            grpDatosNegocio.TabIndex = 0;
-            grpDatosNegocio.TabStop = false;
-            grpDatosNegocio.Text = "Datos del Negocio";
-            // 
-            // lblDescripcion
-            // 
-            lblDescripcion.AutoSize = true;
-            lblDescripcion.Location = new Point(20, 240);
-            lblDescripcion.Name = "lblDescripcion";
-            lblDescripcion.Size = new Size(102, 15);
-            lblDescripcion.TabIndex = 12;
-            lblDescripcion.Text = "Descripción corta:";
-            // 
-            // txtDescripcion
-            // 
-            txtDescripcion.Location = new Point(160, 237);
-            txtDescripcion.Name = "txtDescripcion";
-            txtDescripcion.Size = new Size(420, 23);
-            txtDescripcion.TabIndex = 13;
-            // 
-            // lblCorreo
-            // 
-            lblCorreo.AutoSize = true;
-            lblCorreo.Location = new Point(20, 205);
-            lblCorreo.Name = "lblCorreo";
-            lblCorreo.Size = new Size(108, 15);
-            lblCorreo.TabIndex = 10;
-            lblCorreo.Text = "Correo electrónico:";
-            // 
-            // txtCorreo
-            // 
-            txtCorreo.Location = new Point(160, 202);
-            txtCorreo.Name = "txtCorreo";
-            txtCorreo.Size = new Size(420, 23);
-            txtCorreo.TabIndex = 11;
-            // 
-            // lblTelefono
-            // 
-            lblTelefono.AutoSize = true;
-            lblTelefono.Location = new Point(20, 170);
-            lblTelefono.Name = "lblTelefono";
-            lblTelefono.Size = new Size(56, 15);
-            lblTelefono.TabIndex = 8;
-            lblTelefono.Text = "Teléfono:";
-            // 
-            // txtTelefono
-            // 
-            txtTelefono.Location = new Point(160, 167);
-            txtTelefono.Name = "txtTelefono";
-            txtTelefono.Size = new Size(420, 23);
-            txtTelefono.TabIndex = 9;
-            // 
-            // lblCiudad
-            // 
-            lblCiudad.AutoSize = true;
-            lblCiudad.Location = new Point(20, 135);
-            lblCiudad.Name = "lblCiudad";
-            lblCiudad.Size = new Size(108, 15);
-            lblCiudad.TabIndex = 6;
-            lblCiudad.Text = "Ciudad / Provincia:";
-            // 
-            // txtCiudadProvincia
-            // 
-            txtCiudadProvincia.Location = new Point(160, 132);
-            txtCiudadProvincia.Name = "txtCiudadProvincia";
-            txtCiudadProvincia.Size = new Size(420, 23);
-            txtCiudadProvincia.TabIndex = 7;
-            // 
-            // lblDireccion
-            // 
-            lblDireccion.AutoSize = true;
-            lblDireccion.Location = new Point(20, 100);
-            lblDireccion.Name = "lblDireccion";
-            lblDireccion.Size = new Size(60, 15);
-            lblDireccion.TabIndex = 4;
-            lblDireccion.Text = "Dirección:";
-            // 
-            // txtDireccion
-            // 
-            txtDireccion.Location = new Point(160, 97);
-            txtDireccion.Name = "txtDireccion";
-            txtDireccion.Size = new Size(420, 23);
-            txtDireccion.TabIndex = 5;
-            // 
-            // lblRnc
-            // 
-            lblRnc.AutoSize = true;
-            lblRnc.Location = new Point(20, 65);
-            lblRnc.Name = "lblRnc";
-            lblRnc.Size = new Size(34, 15);
-            lblRnc.TabIndex = 2;
-            lblRnc.Text = "RNC:";
-            // 
-            // txtRnc
-            // 
-            txtRnc.Location = new Point(160, 62);
-            txtRnc.Name = "txtRnc";
-            txtRnc.Size = new Size(420, 23);
-            txtRnc.TabIndex = 3;
+            lblSeccionNegocio.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblSeccionNegocio.ForeColor = Color.FromArgb(13, 148, 136);
+            lblSeccionNegocio.Location = new Point(0, 0);
+            lblSeccionNegocio.Name = "lblSeccionNegocio";
+            lblSeccionNegocio.Size = new Size(536, 24);
+            lblSeccionNegocio.TabIndex = 0;
+            lblSeccionNegocio.Text = "Datos del negocio";
             // 
             // lblNombreComercial
             // 
             lblNombreComercial.AutoSize = true;
-            lblNombreComercial.Location = new Point(20, 30);
+            lblNombreComercial.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblNombreComercial.ForeColor = Color.FromArgb(15, 23, 42);
+            lblNombreComercial.Location = new Point(-2, 34);
             lblNombreComercial.Name = "lblNombreComercial";
-            lblNombreComercial.Size = new Size(111, 15);
-            lblNombreComercial.TabIndex = 0;
-            lblNombreComercial.Text = "Nombre Comercial:";
+            lblNombreComercial.TabIndex = 1;
+            lblNombreComercial.Text = "Nombre comercial";
             // 
             // txtNombreComercial
             // 
-            txtNombreComercial.Location = new Point(160, 27);
+            txtNombreComercial.Font = new Font("Segoe UI", 10F);
+            txtNombreComercial.Location = new Point(0, 56);
             txtNombreComercial.Name = "txtNombreComercial";
-            txtNombreComercial.Size = new Size(420, 23);
-            txtNombreComercial.TabIndex = 1;
+            txtNombreComercial.Size = new Size(536, 27);
+            txtNombreComercial.TabIndex = 2;
             // 
-            // grpParametros
+            // lblRnc
             // 
-            grpParametros.Controls.Add(lblMensajeTicket);
-            grpParametros.Controls.Add(txtMensajeTicket);
-            grpParametros.Controls.Add(lblImpresora);
-            grpParametros.Controls.Add(cmbImpresora);
-            grpParametros.Controls.Add(lblMargenGanancia);
-            grpParametros.Controls.Add(numMargenGanancia);
-            grpParametros.Location = new Point(20, 320);
-            grpParametros.Name = "grpParametros";
-            grpParametros.Size = new Size(600, 140);
-            grpParametros.TabIndex = 1;
-            grpParametros.TabStop = false;
-            grpParametros.Text = "Parámetros del Sistema";
+            lblRnc.AutoSize = true;
+            lblRnc.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblRnc.ForeColor = Color.FromArgb(15, 23, 42);
+            lblRnc.Location = new Point(-2, 97);
+            lblRnc.Name = "lblRnc";
+            lblRnc.TabIndex = 3;
+            lblRnc.Text = "RNC";
             // 
-            // lblMensajeTicket
+            // txtRnc
             // 
-            lblMensajeTicket.AutoSize = true;
-            lblMensajeTicket.Location = new Point(20, 65);
-            lblMensajeTicket.Name = "lblMensajeTicket";
-            lblMensajeTicket.Size = new Size(89, 15);
-            lblMensajeTicket.TabIndex = 2;
-            lblMensajeTicket.Text = "Mensaje Ticket:";
+            txtRnc.Font = new Font("Segoe UI", 10F);
+            txtRnc.Location = new Point(0, 119);
+            txtRnc.Name = "txtRnc";
+            txtRnc.Size = new Size(260, 27);
+            txtRnc.TabIndex = 4;
             // 
-            // txtMensajeTicket
+            // lblTelefono
             // 
-            txtMensajeTicket.Location = new Point(160, 62);
-            txtMensajeTicket.Name = "txtMensajeTicket";
-            txtMensajeTicket.Size = new Size(420, 23);
-            txtMensajeTicket.TabIndex = 3;
+            lblTelefono.AutoSize = true;
+            lblTelefono.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblTelefono.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTelefono.Location = new Point(274, 97);
+            lblTelefono.Name = "lblTelefono";
+            lblTelefono.TabIndex = 5;
+            lblTelefono.Text = "Teléfono";
+            // 
+            // txtTelefono
+            // 
+            txtTelefono.Font = new Font("Segoe UI", 10F);
+            txtTelefono.Location = new Point(276, 119);
+            txtTelefono.Name = "txtTelefono";
+            txtTelefono.Size = new Size(260, 27);
+            txtTelefono.TabIndex = 6;
+            // 
+            // lblDireccion
+            // 
+            lblDireccion.AutoSize = true;
+            lblDireccion.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblDireccion.ForeColor = Color.FromArgb(15, 23, 42);
+            lblDireccion.Location = new Point(-2, 160);
+            lblDireccion.Name = "lblDireccion";
+            lblDireccion.TabIndex = 7;
+            lblDireccion.Text = "Dirección";
+            // 
+            // txtDireccion
+            // 
+            txtDireccion.Font = new Font("Segoe UI", 10F);
+            txtDireccion.Location = new Point(0, 182);
+            txtDireccion.Name = "txtDireccion";
+            txtDireccion.Size = new Size(536, 27);
+            txtDireccion.TabIndex = 8;
+            // 
+            // lblCiudad
+            // 
+            lblCiudad.AutoSize = true;
+            lblCiudad.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblCiudad.ForeColor = Color.FromArgb(15, 23, 42);
+            lblCiudad.Location = new Point(-2, 223);
+            lblCiudad.Name = "lblCiudad";
+            lblCiudad.TabIndex = 9;
+            lblCiudad.Text = "Ciudad / provincia";
+            // 
+            // txtCiudadProvincia
+            // 
+            txtCiudadProvincia.Font = new Font("Segoe UI", 10F);
+            txtCiudadProvincia.Location = new Point(0, 245);
+            txtCiudadProvincia.Name = "txtCiudadProvincia";
+            txtCiudadProvincia.Size = new Size(260, 27);
+            txtCiudadProvincia.TabIndex = 10;
+            // 
+            // lblCorreo
+            // 
+            lblCorreo.AutoSize = true;
+            lblCorreo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblCorreo.ForeColor = Color.FromArgb(15, 23, 42);
+            lblCorreo.Location = new Point(274, 223);
+            lblCorreo.Name = "lblCorreo";
+            lblCorreo.TabIndex = 11;
+            lblCorreo.Text = "Correo electrónico";
+            // 
+            // txtCorreo
+            // 
+            txtCorreo.Font = new Font("Segoe UI", 10F);
+            txtCorreo.Location = new Point(276, 245);
+            txtCorreo.Name = "txtCorreo";
+            txtCorreo.Size = new Size(260, 27);
+            txtCorreo.TabIndex = 12;
+            // 
+            // lblDescripcion
+            // 
+            lblDescripcion.AutoSize = true;
+            lblDescripcion.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblDescripcion.ForeColor = Color.FromArgb(15, 23, 42);
+            lblDescripcion.Location = new Point(-2, 286);
+            lblDescripcion.Name = "lblDescripcion";
+            lblDescripcion.TabIndex = 13;
+            lblDescripcion.Text = "Descripción corta";
+            // 
+            // txtDescripcion
+            // 
+            txtDescripcion.Font = new Font("Segoe UI", 10F);
+            txtDescripcion.Location = new Point(0, 308);
+            txtDescripcion.Name = "txtDescripcion";
+            txtDescripcion.Size = new Size(536, 27);
+            txtDescripcion.TabIndex = 14;
+            // 
+            // lblSeccionParametros
+            // 
+            lblSeccionParametros.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblSeccionParametros.ForeColor = Color.FromArgb(13, 148, 136);
+            lblSeccionParametros.Location = new Point(0, 0);
+            lblSeccionParametros.Name = "lblSeccionParametros";
+            lblSeccionParametros.Size = new Size(536, 24);
+            lblSeccionParametros.TabIndex = 0;
+            lblSeccionParametros.Text = "Ticket e impresión";
             // 
             // lblImpresora
             // 
             lblImpresora.AutoSize = true;
-            lblImpresora.Location = new Point(20, 30);
+            lblImpresora.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblImpresora.ForeColor = Color.FromArgb(15, 23, 42);
+            lblImpresora.Location = new Point(-2, 34);
             lblImpresora.Name = "lblImpresora";
-            lblImpresora.Size = new Size(128, 15);
-            lblImpresora.TabIndex = 0;
-            lblImpresora.Text = "Impresora por Defecto:";
+            lblImpresora.TabIndex = 1;
+            lblImpresora.Text = "Impresora por defecto";
             // 
             // cmbImpresora
             // 
             cmbImpresora.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbImpresora.Font = new Font("Segoe UI", 10F);
             cmbImpresora.FormattingEnabled = true;
-            cmbImpresora.Location = new Point(160, 27);
+            cmbImpresora.Location = new Point(0, 56);
             cmbImpresora.Name = "cmbImpresora";
-            cmbImpresora.Size = new Size(420, 23);
-            cmbImpresora.TabIndex = 1;
+            cmbImpresora.Size = new Size(260, 27);
+            cmbImpresora.TabIndex = 2;
             // 
             // lblMargenGanancia
             // 
             lblMargenGanancia.AutoSize = true;
-            lblMargenGanancia.Location = new Point(20, 100);
+            lblMargenGanancia.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblMargenGanancia.ForeColor = Color.FromArgb(15, 23, 42);
+            lblMargenGanancia.Location = new Point(274, 34);
             lblMargenGanancia.Name = "lblMargenGanancia";
-            lblMargenGanancia.Size = new Size(132, 15);
-            lblMargenGanancia.TabIndex = 4;
-            lblMargenGanancia.Text = "Margen de Ganancia %:";
+            lblMargenGanancia.TabIndex = 3;
+            lblMargenGanancia.Text = "Margen de ganancia (%)";
             // 
             // numMargenGanancia
             // 
             numMargenGanancia.DecimalPlaces = 2;
-            numMargenGanancia.Location = new Point(160, 97);
+            numMargenGanancia.Font = new Font("Segoe UI", 10F);
+            numMargenGanancia.Location = new Point(276, 56);
             numMargenGanancia.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numMargenGanancia.Name = "numMargenGanancia";
-            numMargenGanancia.Size = new Size(120, 23);
-            numMargenGanancia.TabIndex = 5;
+            numMargenGanancia.Size = new Size(260, 27);
+            numMargenGanancia.TabIndex = 4;
+            numMargenGanancia.TextAlign = HorizontalAlignment.Right;
             // 
-            // grpUsuarios
+            // lblMensajeTicket
             // 
-            grpUsuarios.Controls.Add(btnCrearUsuario);
-            grpUsuarios.Controls.Add(btnVerUsuarios);
-            grpUsuarios.Location = new Point(20, 470);
-            grpUsuarios.Name = "grpUsuarios";
-            grpUsuarios.Size = new Size(600, 65);
-            grpUsuarios.TabIndex = 2;
-            grpUsuarios.TabStop = false;
-            grpUsuarios.Text = "Gestión de Usuarios";
+            lblMensajeTicket.AutoSize = true;
+            lblMensajeTicket.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblMensajeTicket.ForeColor = Color.FromArgb(15, 23, 42);
+            lblMensajeTicket.Location = new Point(-2, 97);
+            lblMensajeTicket.Name = "lblMensajeTicket";
+            lblMensajeTicket.TabIndex = 5;
+            lblMensajeTicket.Text = "Mensaje al pie del ticket";
             // 
-            // btnCrearUsuario
+            // txtMensajeTicket
             // 
-            btnCrearUsuario.Location = new Point(20, 25);
-            btnCrearUsuario.Name = "btnCrearUsuario";
-            btnCrearUsuario.Size = new Size(200, 30);
-            btnCrearUsuario.TabIndex = 0;
-            btnCrearUsuario.Text = "Crear Nuevo Usuario";
-            btnCrearUsuario.UseVisualStyleBackColor = true;
-            btnCrearUsuario.Click += btnCrearUsuario_Click_1;
+            txtMensajeTicket.Font = new Font("Segoe UI", 10F);
+            txtMensajeTicket.Location = new Point(0, 119);
+            txtMensajeTicket.Name = "txtMensajeTicket";
+            txtMensajeTicket.PlaceholderText = "¡Gracias por su compra!";
+            txtMensajeTicket.Size = new Size(536, 27);
+            txtMensajeTicket.TabIndex = 6;
+            // 
+            // lblSeccionLogo
+            // 
+            lblSeccionLogo.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblSeccionLogo.ForeColor = Color.FromArgb(13, 148, 136);
+            lblSeccionLogo.Location = new Point(0, 0);
+            lblSeccionLogo.Name = "lblSeccionLogo";
+            lblSeccionLogo.Size = new Size(252, 24);
+            lblSeccionLogo.TabIndex = 0;
+            lblSeccionLogo.Text = "Logo";
+            // 
+            // picLogoPreview
+            // 
+            picLogoPreview.BackColor = Color.FromArgb(241, 245, 249);
+            picLogoPreview.Location = new Point(0, 34);
+            picLogoPreview.Name = "picLogoPreview";
+            picLogoPreview.Size = new Size(252, 160);
+            picLogoPreview.SizeMode = PictureBoxSizeMode.Zoom;
+            picLogoPreview.TabIndex = 1;
+            picLogoPreview.TabStop = false;
+            // 
+            // btnSeleccionarLogo
+            // 
+            btnSeleccionarLogo.Font = new Font("Segoe UI", 9.75F);
+            btnSeleccionarLogo.Location = new Point(0, 204);
+            btnSeleccionarLogo.Name = "btnSeleccionarLogo";
+            btnSeleccionarLogo.Size = new Size(252, 36);
+            btnSeleccionarLogo.TabIndex = 2;
+            btnSeleccionarLogo.Text = "Cambiar logo…";
+            btnSeleccionarLogo.UseVisualStyleBackColor = true;
+            btnSeleccionarLogo.Click += btnSeleccionarLogo_Click;
+            // 
+            // lblSeccionUsuarios
+            // 
+            lblSeccionUsuarios.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblSeccionUsuarios.ForeColor = Color.FromArgb(13, 148, 136);
+            lblSeccionUsuarios.Location = new Point(0, 0);
+            lblSeccionUsuarios.Name = "lblSeccionUsuarios";
+            lblSeccionUsuarios.Size = new Size(252, 24);
+            lblSeccionUsuarios.TabIndex = 0;
+            lblSeccionUsuarios.Text = "Usuarios";
             // 
             // btnVerUsuarios
             // 
-            btnVerUsuarios.Location = new Point(240, 25);
+            btnVerUsuarios.Font = new Font("Segoe UI", 9.75F);
+            btnVerUsuarios.Location = new Point(0, 34);
             btnVerUsuarios.Name = "btnVerUsuarios";
-            btnVerUsuarios.Size = new Size(200, 30);
+            btnVerUsuarios.Size = new Size(252, 36);
             btnVerUsuarios.TabIndex = 1;
-            btnVerUsuarios.Text = "Ver / Gestionar Usuarios";
+            btnVerUsuarios.Text = "Ver y gestionar usuarios";
             btnVerUsuarios.UseVisualStyleBackColor = true;
             btnVerUsuarios.Click += btnVerUsuarios_Click;
+            // 
+            // btnCrearUsuario
+            // 
+            btnCrearUsuario.Font = new Font("Segoe UI", 9.75F);
+            btnCrearUsuario.Location = new Point(0, 78);
+            btnCrearUsuario.Name = "btnCrearUsuario";
+            btnCrearUsuario.Size = new Size(252, 36);
+            btnCrearUsuario.TabIndex = 2;
+            btnCrearUsuario.Text = "Nuevo usuario";
+            btnCrearUsuario.UseVisualStyleBackColor = true;
+            btnCrearUsuario.Click += btnCrearUsuario_Click_1;
+            // 
+            // grpDatosNegocio
+            // 
+            grpDatosNegocio.Controls.Add(lblSeccionNegocio);
+            grpDatosNegocio.Controls.Add(lblNombreComercial);
+            grpDatosNegocio.Controls.Add(txtNombreComercial);
+            grpDatosNegocio.Controls.Add(lblRnc);
+            grpDatosNegocio.Controls.Add(txtRnc);
+            grpDatosNegocio.Controls.Add(lblTelefono);
+            grpDatosNegocio.Controls.Add(txtTelefono);
+            grpDatosNegocio.Controls.Add(lblDireccion);
+            grpDatosNegocio.Controls.Add(txtDireccion);
+            grpDatosNegocio.Controls.Add(lblCiudad);
+            grpDatosNegocio.Controls.Add(txtCiudadProvincia);
+            grpDatosNegocio.Controls.Add(lblCorreo);
+            grpDatosNegocio.Controls.Add(txtCorreo);
+            grpDatosNegocio.Controls.Add(lblDescripcion);
+            grpDatosNegocio.Controls.Add(txtDescripcion);
+            grpDatosNegocio.Location = new Point(24, 94);
+            grpDatosNegocio.Name = "grpDatosNegocio";
+            grpDatosNegocio.Size = new Size(536, 349);
+            grpDatosNegocio.TabIndex = 1;
+            // 
+            // grpParametros
+            // 
+            grpParametros.Controls.Add(lblSeccionParametros);
+            grpParametros.Controls.Add(lblImpresora);
+            grpParametros.Controls.Add(cmbImpresora);
+            grpParametros.Controls.Add(lblMargenGanancia);
+            grpParametros.Controls.Add(numMargenGanancia);
+            grpParametros.Controls.Add(lblMensajeTicket);
+            grpParametros.Controls.Add(txtMensajeTicket);
+            grpParametros.Location = new Point(24, 453);
+            grpParametros.Name = "grpParametros";
+            grpParametros.Size = new Size(536, 160);
+            grpParametros.TabIndex = 2;
+            // 
+            // grpLogo
+            // 
+            grpLogo.Controls.Add(lblSeccionLogo);
+            grpLogo.Controls.Add(picLogoPreview);
+            grpLogo.Controls.Add(btnSeleccionarLogo);
+            grpLogo.Location = new Point(584, 94);
+            grpLogo.Name = "grpLogo";
+            grpLogo.Size = new Size(252, 250);
+            grpLogo.TabIndex = 3;
+            // 
+            // grpUsuarios
+            // 
+            grpUsuarios.Controls.Add(lblSeccionUsuarios);
+            grpUsuarios.Controls.Add(btnVerUsuarios);
+            grpUsuarios.Controls.Add(btnCrearUsuario);
+            grpUsuarios.Location = new Point(584, 354);
+            grpUsuarios.Name = "grpUsuarios";
+            grpUsuarios.Size = new Size(252, 120);
+            grpUsuarios.TabIndex = 4;
+            // 
+            // barraAcciones
+            // 
+            barraAcciones.Controls.Add(btnGuardar);
+            barraAcciones.Controls.Add(btnCancelar);
+            barraAcciones.Dock = DockStyle.Bottom;
+            barraAcciones.FlowDirection = FlowDirection.RightToLeft;
+            barraAcciones.Location = new Point(0, 621);
+            barraAcciones.Name = "barraAcciones";
+            barraAcciones.Padding = new Padding(16, 14, 16, 14);
+            barraAcciones.Size = new Size(860, 68);
+            barraAcciones.TabIndex = 90;
+            barraAcciones.WrapContents = false;
             // 
             // btnGuardar
             // 
             btnGuardar.BackColor = Color.Teal;
+            btnGuardar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnGuardar.ForeColor = Color.White;
-            btnGuardar.Location = new Point(700, 550);
             btnGuardar.Name = "btnGuardar";
-            btnGuardar.Size = new Size(120, 35);
-            btnGuardar.TabIndex = 3;
+            btnGuardar.Size = new Size(110, 40);
+            btnGuardar.TabIndex = 0;
             btnGuardar.Text = "Guardar";
             btnGuardar.UseVisualStyleBackColor = false;
             btnGuardar.Click += btnGuardar_Click;
             // 
             // btnCancelar
             // 
-            btnCancelar.BackColor = Color.Silver;
-            btnCancelar.FlatStyle = FlatStyle.System;
-            btnCancelar.Location = new Point(560, 550);
+            btnCancelar.Font = new Font("Segoe UI", 10F);
             btnCancelar.Name = "btnCancelar";
-            btnCancelar.Size = new Size(120, 35);
-            btnCancelar.TabIndex = 4;
+            btnCancelar.Size = new Size(110, 40);
+            btnCancelar.TabIndex = 1;
             btnCancelar.Text = "Cancelar";
-            btnCancelar.UseVisualStyleBackColor = false;
+            btnCancelar.UseVisualStyleBackColor = true;
             btnCancelar.Click += btnCancelar_Click;
             // 
-            // grpLogo
+            // encabezado
             // 
-            grpLogo.Controls.Add(picLogoPreview);
-            grpLogo.Controls.Add(btnSeleccionarLogo);
-            grpLogo.Location = new Point(640, 20);
-            grpLogo.Name = "grpLogo";
-            grpLogo.Size = new Size(180, 280);
-            grpLogo.TabIndex = 5;
-            grpLogo.TabStop = false;
-            grpLogo.Text = "Logo del Sistema";
-            // 
-            // picLogoPreview
-            // 
-            picLogoPreview.BorderStyle = BorderStyle.FixedSingle;
-            picLogoPreview.Location = new Point(20, 30);
-            picLogoPreview.Name = "picLogoPreview";
-            picLogoPreview.Size = new Size(140, 140);
-            picLogoPreview.SizeMode = PictureBoxSizeMode.Zoom;
-            picLogoPreview.TabIndex = 0;
-            picLogoPreview.TabStop = false;
-            // 
-            // btnSeleccionarLogo
-            // 
-            btnSeleccionarLogo.Location = new Point(20, 190);
-            btnSeleccionarLogo.Name = "btnSeleccionarLogo";
-            btnSeleccionarLogo.Size = new Size(140, 30);
-            btnSeleccionarLogo.TabIndex = 1;
-            btnSeleccionarLogo.Text = "Cambiar Logo";
-            btnSeleccionarLogo.UseVisualStyleBackColor = true;
-            btnSeleccionarLogo.Click += btnSeleccionarLogo_Click;
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(860, 76);
+            encabezado.Subtitulo = "Datos del negocio, ticket, impresora y usuarios.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Configuración";
             // 
             // ConfiguracionForm
             // 
+            AcceptButton = btnGuardar;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(850, 600);
-            Controls.Add(grpLogo);
-            Controls.Add(btnCancelar);
-            Controls.Add(btnGuardar);
+            BackColor = Color.White;
+            CancelButton = btnCancelar;
+            ClientSize = new Size(860, 689);
             Controls.Add(grpUsuarios);
+            Controls.Add(grpLogo);
             Controls.Add(grpParametros);
             Controls.Add(grpDatosNegocio);
+            Controls.Add(barraAcciones);
+            Controls.Add(encabezado);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "ConfiguracionForm";
-            StartPosition = FormStartPosition.CenterScreen;
-            Text = "Configuración del Sistema";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Configuración del sistema";
             Load += ConfiguracionForm_Load;
+            ((System.ComponentModel.ISupportInitialize)numMargenGanancia).EndInit();
+            ((System.ComponentModel.ISupportInitialize)picLogoPreview).EndInit();
             grpDatosNegocio.ResumeLayout(false);
             grpDatosNegocio.PerformLayout();
             grpParametros.ResumeLayout(false);
             grpParametros.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)numMargenGanancia).EndInit();
-            grpUsuarios.ResumeLayout(false);
             grpLogo.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)picLogoPreview).EndInit();
+            grpLogo.PerformLayout();
+            grpUsuarios.ResumeLayout(false);
+            grpUsuarios.PerformLayout();
+            barraAcciones.ResumeLayout(false);
             ResumeLayout(false);
         }
 
-        private System.Windows.Forms.GroupBox grpDatosNegocio;
-        private System.Windows.Forms.Label lblDescripcion;
-        private System.Windows.Forms.TextBox txtDescripcion;
-        private System.Windows.Forms.Label lblCorreo;
-        private System.Windows.Forms.TextBox txtCorreo;
-        private System.Windows.Forms.Label lblTelefono;
-        private System.Windows.Forms.TextBox txtTelefono;
-        private System.Windows.Forms.Label lblCiudad;
-        private System.Windows.Forms.TextBox txtCiudadProvincia;
-        private System.Windows.Forms.Label lblDireccion;
-        private System.Windows.Forms.TextBox txtDireccion;
-        private System.Windows.Forms.Label lblRnc;
-        private System.Windows.Forms.TextBox txtRnc;
+        #endregion
+
+        private System.Windows.Forms.Label lblSeccionNegocio;
         private System.Windows.Forms.Label lblNombreComercial;
         private System.Windows.Forms.TextBox txtNombreComercial;
-        private System.Windows.Forms.GroupBox grpParametros;
-        private System.Windows.Forms.Label lblMensajeTicket;
-        private System.Windows.Forms.TextBox txtMensajeTicket;
+        private System.Windows.Forms.Label lblRnc;
+        private System.Windows.Forms.TextBox txtRnc;
+        private System.Windows.Forms.Label lblTelefono;
+        private System.Windows.Forms.TextBox txtTelefono;
+        private System.Windows.Forms.Label lblDireccion;
+        private System.Windows.Forms.TextBox txtDireccion;
+        private System.Windows.Forms.Label lblCiudad;
+        private System.Windows.Forms.TextBox txtCiudadProvincia;
+        private System.Windows.Forms.Label lblCorreo;
+        private System.Windows.Forms.TextBox txtCorreo;
+        private System.Windows.Forms.Label lblDescripcion;
+        private System.Windows.Forms.TextBox txtDescripcion;
+        private System.Windows.Forms.Label lblSeccionParametros;
         private System.Windows.Forms.Label lblImpresora;
         private System.Windows.Forms.ComboBox cmbImpresora;
         private System.Windows.Forms.Label lblMargenGanancia;
         private System.Windows.Forms.NumericUpDown numMargenGanancia;
-        private System.Windows.Forms.GroupBox grpUsuarios;
-        private System.Windows.Forms.Button btnCrearUsuario;
-        private System.Windows.Forms.Button btnVerUsuarios;
-        private System.Windows.Forms.Button btnGuardar;
-        private System.Windows.Forms.Button btnCancelar;
-        private System.Windows.Forms.GroupBox grpLogo;
+        private System.Windows.Forms.Label lblMensajeTicket;
+        private System.Windows.Forms.TextBox txtMensajeTicket;
+        private System.Windows.Forms.Label lblSeccionLogo;
         private System.Windows.Forms.PictureBox picLogoPreview;
         private System.Windows.Forms.Button btnSeleccionarLogo;
+        private System.Windows.Forms.Label lblSeccionUsuarios;
+        private System.Windows.Forms.Button btnVerUsuarios;
+        private System.Windows.Forms.Button btnCrearUsuario;
+        private System.Windows.Forms.Panel grpDatosNegocio;
+        private System.Windows.Forms.Panel grpParametros;
+        private System.Windows.Forms.Panel grpLogo;
+        private System.Windows.Forms.Panel grpUsuarios;
+        private GBPColmadoNet.UI.Forms.Controles.BarraAcciones barraAcciones;
+        private System.Windows.Forms.Button btnGuardar;
+        private System.Windows.Forms.Button btnCancelar;
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
     }
 }

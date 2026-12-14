@@ -3,12 +3,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using GBPColmadoNet.Data.Models;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
 {
-    public partial class CuentasPorCobrarList : Form
+    public partial class CuentasPorCobrarList : FormularioBase
     {
         private readonly CuentasPorCobrarService _service;
         private CancellationTokenSource? _cancellationTokenSource;
@@ -19,6 +20,20 @@ namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
             InitializeComponent();
             _service = service;
             cuentaDataGridView.CellFormatting += CuentaDataGridView_CellFormatting;
+
+            encabezado.Icono = Tema.Iconos.Tarjeta;
+            cuentaDataGridView.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(cuentaDataGridView,
+                new ColumnaTabla("Id", "N.º", 50),
+                new ColumnaTabla("Cliente", "Cliente", 180),
+                new ColumnaTabla("Venta", "Venta", 120),
+                new ColumnaTabla("MontoDeuda", "Deuda", 90, "N2"),
+                new ColumnaTabla("MontoAbonado", "Abonado", 90, "N2"),
+                new ColumnaTabla("BalancePendiente", "Pendiente", 90, "N2"),
+                new ColumnaTabla("Estado", "Estado", 80),
+                new ColumnaTabla("FechaRegistro", "Registro", 90, "dd/MM/yyyy"),
+                new ColumnaTabla("FechaVencimiento", "Vence", 90, "dd/MM/yyyy"));
+            ColumnasTabla.MostrarConteo(cuentaDataGridView, lblConteo, "cuenta", "cuentas");
+            ColumnasTabla.AlActivarFila(cuentaDataGridView, () => btnAbonar.PerformClick());
         }
 
         private void CuentaDataGridView_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -59,37 +74,7 @@ namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
                 cuentaDataGridView.DataSource = null;
                 cuentaDataGridView.DataSource = cuentas;
 
-                if (cuentaDataGridView.Columns["Cliente"] is DataGridViewTextBoxColumn colCliente)
-                {
-                    colCliente.HeaderText = "Cliente";
-                }
-                if (cuentaDataGridView.Columns["MontoDeuda"] is DataGridViewTextBoxColumn colMontoDeuda)
-                {
-                    colMontoDeuda.DefaultCellStyle.Format = "N2";
-                }
-                if (cuentaDataGridView.Columns["MontoAbonado"] is DataGridViewTextBoxColumn colMontoAbonado)
-                {
-                    colMontoAbonado.DefaultCellStyle.Format = "N2";
-                }
-                if (cuentaDataGridView.Columns["BalancePendiente"] is DataGridViewTextBoxColumn colBalancePendiente)
-                {
-                    colBalancePendiente.DefaultCellStyle.Format = "N2";
-                }
-                if (cuentaDataGridView.Columns["FechaRegistro"] is DataGridViewTextBoxColumn colFechaRegistro)
-                {
-                    colFechaRegistro.DefaultCellStyle.Format = "dd/MM/yyyy";
-                }
-                if (cuentaDataGridView.Columns["FechaVencimiento"] is DataGridViewTextBoxColumn colFechaVencimiento)
-                {
-                    colFechaVencimiento.DefaultCellStyle.Format = "dd/MM/yyyy";
-                }
-
-                string[] colsToHide = { "ClienteId", "VentaId", "FechaModificacion", "Abonos" };
-                foreach (var colName in colsToHide)
-                {
-                    if (cuentaDataGridView.Columns[colName] is DataGridViewColumn col)
-                        col.Visible = false;
-                }
+                // Columnas: ver DataBindingComplete en el constructor.
             }
             catch (Exception ex)
             {

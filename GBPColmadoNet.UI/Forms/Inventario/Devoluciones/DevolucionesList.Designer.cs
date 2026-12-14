@@ -17,117 +17,156 @@
 
         private void InitializeComponent()
         {
-            lbTituloList = new Label();
-            devolucionDataGridView = new DataGridView();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            pnlHerramientas = new Panel();
+            flpAcciones = new FlowLayoutPanel();
             btnRegistrarDevolucion = new Button();
-            panelContent = new Panel();
-            panelHeader = new Panel();
+            pnlBuscar = new Panel();
             txBuscarDevolucion = new TextBox();
-            lbBuscar = new Label();
+            pnlContenido = new Panel();
+            devolucionDataGridView = new DataGridView();
+            lblConteo = new Label();
+            pnlHerramientas.SuspendLayout();
+            flpAcciones.SuspendLayout();
+            pnlBuscar.SuspendLayout();
+            pnlContenido.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)devolucionDataGridView).BeginInit();
-            panelContent.SuspendLayout();
-            panelHeader.SuspendLayout();
             SuspendLayout();
             // 
-            // lbTituloList
+            // encabezado
             // 
-            lbTituloList.AutoSize = true;
-            lbTituloList.BackColor = SystemColors.Control;
-            lbTituloList.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lbTituloList.ForeColor = Color.Black;
-            lbTituloList.Location = new Point(12, 19);
-            lbTituloList.Name = "lbTituloList";
-            lbTituloList.Size = new Size(237, 32);
-            lbTituloList.TabIndex = 0;
-            lbTituloList.Text = "Listar Devoluciones";
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(1100, 76);
+            encabezado.Subtitulo = "Devoluciones registradas de ventas.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Devoluciones";
             // 
-            // devolucionDataGridView
+            // pnlHerramientas
             // 
-            devolucionDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            devolucionDataGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCells;
-            devolucionDataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            devolucionDataGridView.Dock = DockStyle.Fill;
-            devolucionDataGridView.Location = new Point(0, 0);
-            devolucionDataGridView.Name = "devolucionDataGridView";
-            devolucionDataGridView.Size = new Size(800, 350);
-            devolucionDataGridView.TabIndex = 1;
+            pnlHerramientas.BackColor = Color.White;
+            pnlHerramientas.Controls.Add(flpAcciones);
+            pnlHerramientas.Controls.Add(pnlBuscar);
+            pnlHerramientas.Dock = DockStyle.Top;
+            pnlHerramientas.Location = new Point(0, 76);
+            pnlHerramientas.Name = "pnlHerramientas";
+            pnlHerramientas.Padding = new Padding(24, 14, 24, 14);
+            pnlHerramientas.Size = new Size(1100, 66);
+            pnlHerramientas.TabIndex = 1;
+            // 
+            // flpAcciones
+            // 
+            flpAcciones.Controls.Add(btnRegistrarDevolucion);
+            flpAcciones.Dock = DockStyle.Fill;
+            flpAcciones.Location = new Point(24, 14);
+            flpAcciones.Name = "flpAcciones";
+            flpAcciones.Size = new Size(812, 38);
+            flpAcciones.TabIndex = 0;
+            flpAcciones.WrapContents = false;
             // 
             // btnRegistrarDevolucion
             // 
-            btnRegistrarDevolucion.FlatStyle = FlatStyle.System;
-            btnRegistrarDevolucion.Location = new Point(12, 62);
+            btnRegistrarDevolucion.BackColor = Color.Teal;
+            btnRegistrarDevolucion.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            btnRegistrarDevolucion.ForeColor = Color.White;
+            btnRegistrarDevolucion.Margin = new Padding(0, 0, 8, 0);
             btnRegistrarDevolucion.Name = "btnRegistrarDevolucion";
-            btnRegistrarDevolucion.Size = new Size(140, 23);
-            btnRegistrarDevolucion.TabIndex = 2;
-            btnRegistrarDevolucion.Text = "Registrar Devolución";
-            btnRegistrarDevolucion.UseVisualStyleBackColor = true;
+            btnRegistrarDevolucion.Size = new Size(174, 36);
+            btnRegistrarDevolucion.TabIndex = 0;
+            btnRegistrarDevolucion.Text = "Registrar devolución";
+            btnRegistrarDevolucion.UseVisualStyleBackColor = false;
             btnRegistrarDevolucion.Click += btnRegistrarDevolucion_Click;
             // 
-            // panelContent
+            // pnlBuscar
             // 
-            panelContent.Controls.Add(devolucionDataGridView);
-            panelContent.Dock = DockStyle.Fill;
-            panelContent.Location = new Point(0, 100);
-            panelContent.Name = "panelContent";
-            panelContent.Size = new Size(800, 350);
-            panelContent.TabIndex = 4;
-            // 
-            // panelHeader
-            // 
-            panelHeader.BackColor = SystemColors.Control;
-            panelHeader.Controls.Add(btnRegistrarDevolucion);
-            panelHeader.Controls.Add(txBuscarDevolucion);
-            panelHeader.Controls.Add(lbBuscar);
-            panelHeader.Dock = DockStyle.Top;
-            panelHeader.Location = new Point(0, 0);
-            panelHeader.Name = "panelHeader";
-            panelHeader.Size = new Size(800, 100);
-            panelHeader.TabIndex = 5;
+            pnlBuscar.Controls.Add(txBuscarDevolucion);
+            pnlBuscar.Dock = DockStyle.Right;
+            pnlBuscar.Location = new Point(836, 14);
+            pnlBuscar.Name = "pnlBuscar";
+            pnlBuscar.Size = new Size(240, 38);
+            pnlBuscar.TabIndex = 1;
             // 
             // txBuscarDevolucion
             // 
-            txBuscarDevolucion.Location = new Point(625, 62);
+            txBuscarDevolucion.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txBuscarDevolucion.Font = new Font("Segoe UI", 11F);
+            txBuscarDevolucion.Location = new Point(0, 4);
             txBuscarDevolucion.Name = "txBuscarDevolucion";
-            txBuscarDevolucion.Size = new Size(163, 23);
-            txBuscarDevolucion.TabIndex = 2;
+            txBuscarDevolucion.PlaceholderText = "Producto, motivo o venta";
+            txBuscarDevolucion.Size = new Size(240, 27);
+            txBuscarDevolucion.TabIndex = 0;
             txBuscarDevolucion.TextChanged += txBuscarDevolucion_TextChanged;
             // 
-            // lbBuscar
+            // pnlContenido
             // 
-            lbBuscar.AutoSize = true;
-            lbBuscar.Location = new Point(625, 44);
-            lbBuscar.Name = "lbBuscar";
-            lbBuscar.Size = new Size(105, 15);
-            lbBuscar.TabIndex = 3;
-            lbBuscar.Text = "Buscar Devolución";
+            pnlContenido.Controls.Add(devolucionDataGridView);
+            pnlContenido.Controls.Add(lblConteo);
+            pnlContenido.Dock = DockStyle.Fill;
+            pnlContenido.Location = new Point(0, 142);
+            pnlContenido.Name = "pnlContenido";
+            pnlContenido.Padding = new Padding(24, 20, 24, 8);
+            pnlContenido.Size = new Size(1100, 538);
+            pnlContenido.TabIndex = 2;
+            // 
+            // devolucionDataGridView
+            // 
+            devolucionDataGridView.AllowUserToAddRows = false;
+            devolucionDataGridView.AllowUserToDeleteRows = false;
+            devolucionDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            devolucionDataGridView.BackgroundColor = Color.White;
+            devolucionDataGridView.Dock = DockStyle.Fill;
+            devolucionDataGridView.Location = new Point(24, 20);
+            devolucionDataGridView.MultiSelect = false;
+            devolucionDataGridView.Name = "devolucionDataGridView";
+            devolucionDataGridView.ReadOnly = true;
+            devolucionDataGridView.RowHeadersVisible = false;
+            devolucionDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            devolucionDataGridView.Size = new Size(1052, 482);
+            devolucionDataGridView.TabIndex = 0;
+            // 
+            // lblConteo
+            // 
+            lblConteo.Dock = DockStyle.Bottom;
+            lblConteo.ForeColor = Color.DimGray;
+            lblConteo.Location = new Point(24, 502);
+            lblConteo.Name = "lblConteo";
+            lblConteo.Size = new Size(1052, 28);
+            lblConteo.TabIndex = 1;
+            lblConteo.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // DevolucionesList
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
-            Controls.Add(lbTituloList);
-            Controls.Add(panelContent);
-            Controls.Add(panelHeader);
+            BackColor = Color.FromArgb(241, 245, 249);
+            ClientSize = new Size(1100, 680);
+            Controls.Add(pnlContenido);
+            Controls.Add(pnlHerramientas);
+            Controls.Add(encabezado);
+            MinimumSize = new Size(900, 560);
             Name = "DevolucionesList";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Devoluciones";
             Load += DevolucionesList_Load;
+            pnlHerramientas.ResumeLayout(false);
+            flpAcciones.ResumeLayout(false);
+            pnlBuscar.ResumeLayout(false);
+            pnlBuscar.PerformLayout();
+            pnlContenido.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)devolucionDataGridView).EndInit();
-            panelContent.ResumeLayout(false);
-            panelHeader.ResumeLayout(false);
-            panelHeader.PerformLayout();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
-        private System.Windows.Forms.Label lbTituloList;
-        private System.Windows.Forms.DataGridView devolucionDataGridView;
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
+        private System.Windows.Forms.Panel pnlHerramientas;
+        private System.Windows.Forms.FlowLayoutPanel flpAcciones;
         private System.Windows.Forms.Button btnRegistrarDevolucion;
-        private System.Windows.Forms.Panel panelContent;
-        private System.Windows.Forms.Panel panelHeader;
+        private System.Windows.Forms.Panel pnlBuscar;
         private System.Windows.Forms.TextBox txBuscarDevolucion;
-        private System.Windows.Forms.Label lbBuscar;
+        private System.Windows.Forms.Panel pnlContenido;
+        private System.Windows.Forms.DataGridView devolucionDataGridView;
+        private System.Windows.Forms.Label lblConteo;
     }
 }

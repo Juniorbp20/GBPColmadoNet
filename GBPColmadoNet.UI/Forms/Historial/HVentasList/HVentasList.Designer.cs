@@ -17,58 +17,176 @@ namespace GBPColmadoNet.UI.Forms.Historial.HVentasForm
 
         private void InitializeComponent()
         {
-            panelTop = new Panel();
-            lblTitulo = new Label();
-            panelCentral = new Panel();
-            dgvVentas = new DataGridView();
-            panelFiltros = new Panel();
-            btnLimpiar = new Button();
-            btnBuscar = new Button();
-            txtCliente = new TextBox();
-            lblCliente = new Label();
-            dtpHasta = new DateTimePicker();
-            lblHasta = new Label();
-            dtpDesde = new DateTimePicker();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            pnlHerramientas = new Panel();
+            flpFiltros = new FlowLayoutPanel();
             lblDesde = new Label();
+            dtpDesde = new DateTimePicker();
+            lblHasta = new Label();
+            dtpHasta = new DateTimePicker();
+            lblCliente = new Label();
+            txtCliente = new TextBox();
+            btnBuscar = new Button();
+            btnLimpiar = new Button();
             btnReimprimir = new Button();
-            panelTop.SuspendLayout();
-            panelCentral.SuspendLayout();
+            pnlDerecha = new Panel();
+            pnlContenido = new Panel();
+            dgvVentas = new DataGridView();
+            lblConteo = new Label();
+            pnlHerramientas.SuspendLayout();
+            flpFiltros.SuspendLayout();
+            pnlDerecha.SuspendLayout();
+            pnlContenido.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvVentas).BeginInit();
-            panelFiltros.SuspendLayout();
             SuspendLayout();
             // 
-            // panelTop
+            // encabezado
             // 
-            panelTop.BackColor = Color.Teal;
-            panelTop.Controls.Add(lblTitulo);
-            panelTop.Dock = DockStyle.Top;
-            panelTop.Location = new Point(0, 0);
-            panelTop.Name = "panelTop";
-            panelTop.Size = new Size(950, 60);
-            panelTop.TabIndex = 0;
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(1100, 76);
+            encabezado.Subtitulo = "Ventas por rango de fechas y cliente. Doble clic para reimprimir la factura.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Historial de ventas";
             // 
-            // lblTitulo
+            // pnlHerramientas
             // 
-            lblTitulo.AutoSize = true;
-            lblTitulo.BackColor = Color.Transparent;
-            lblTitulo.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblTitulo.ForeColor = Color.White;
-            lblTitulo.Location = new Point(20, 15);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(209, 30);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "Historial de Ventas";
+            pnlHerramientas.BackColor = Color.White;
+            pnlHerramientas.Controls.Add(flpFiltros);
+            pnlHerramientas.Controls.Add(pnlDerecha);
+            pnlHerramientas.Dock = DockStyle.Top;
+            pnlHerramientas.Location = new Point(0, 76);
+            pnlHerramientas.Name = "pnlHerramientas";
+            pnlHerramientas.Padding = new Padding(24, 14, 24, 14);
+            pnlHerramientas.Size = new Size(1100, 66);
+            pnlHerramientas.TabIndex = 1;
             // 
-            // panelCentral
+            // flpFiltros
             // 
-            panelCentral.Controls.Add(dgvVentas);
-            panelCentral.Controls.Add(panelFiltros);
-            panelCentral.Dock = DockStyle.Fill;
-            panelCentral.Location = new Point(0, 60);
-            panelCentral.Name = "panelCentral";
-            panelCentral.Padding = new Padding(20);
-            panelCentral.Size = new Size(950, 490);
-            panelCentral.TabIndex = 1;
+            flpFiltros.Controls.Add(lblDesde);
+            flpFiltros.Controls.Add(dtpDesde);
+            flpFiltros.Controls.Add(lblHasta);
+            flpFiltros.Controls.Add(dtpHasta);
+            flpFiltros.Controls.Add(lblCliente);
+            flpFiltros.Controls.Add(txtCliente);
+            flpFiltros.Controls.Add(btnBuscar);
+            flpFiltros.Controls.Add(btnLimpiar);
+            flpFiltros.Dock = DockStyle.Fill;
+            flpFiltros.Location = new Point(24, 14);
+            flpFiltros.Name = "flpFiltros";
+            flpFiltros.Size = new Size(872, 38);
+            flpFiltros.TabIndex = 0;
+            flpFiltros.WrapContents = false;
+            // 
+            // lblDesde
+            // 
+            lblDesde.AutoSize = true;
+            lblDesde.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblDesde.Margin = new Padding(0, 9, 8, 0);
+            lblDesde.Name = "lblDesde";
+            lblDesde.TabIndex = 0;
+            lblDesde.Text = "Desde";
+            // 
+            // dtpDesde
+            // 
+            dtpDesde.Font = new Font("Segoe UI", 10F);
+            dtpDesde.Format = DateTimePickerFormat.Short;
+            dtpDesde.Margin = new Padding(0, 4, 16, 0);
+            dtpDesde.Name = "dtpDesde";
+            dtpDesde.Size = new Size(115, 25);
+            dtpDesde.TabIndex = 1;
+            // 
+            // lblHasta
+            // 
+            lblHasta.AutoSize = true;
+            lblHasta.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblHasta.Margin = new Padding(0, 9, 8, 0);
+            lblHasta.Name = "lblHasta";
+            lblHasta.TabIndex = 2;
+            lblHasta.Text = "Hasta";
+            // 
+            // dtpHasta
+            // 
+            dtpHasta.Font = new Font("Segoe UI", 10F);
+            dtpHasta.Format = DateTimePickerFormat.Short;
+            dtpHasta.Margin = new Padding(0, 4, 16, 0);
+            dtpHasta.Name = "dtpHasta";
+            dtpHasta.Size = new Size(115, 25);
+            dtpHasta.TabIndex = 3;
+            // 
+            // lblCliente
+            // 
+            lblCliente.AutoSize = true;
+            lblCliente.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblCliente.Margin = new Padding(0, 9, 8, 0);
+            lblCliente.Name = "lblCliente";
+            lblCliente.TabIndex = 4;
+            lblCliente.Text = "Cliente";
+            // 
+            // txtCliente
+            // 
+            txtCliente.Font = new Font("Segoe UI", 11F);
+            txtCliente.Margin = new Padding(0, 4, 16, 0);
+            txtCliente.Name = "txtCliente";
+            txtCliente.PlaceholderText = "Nombre del cliente";
+            txtCliente.Size = new Size(150, 27);
+            txtCliente.TabIndex = 5;
+            // 
+            // btnBuscar
+            // 
+            btnBuscar.BackColor = Color.Teal;
+            btnBuscar.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            btnBuscar.ForeColor = Color.White;
+            btnBuscar.Margin = new Padding(0, 0, 8, 0);
+            btnBuscar.Name = "btnBuscar";
+            btnBuscar.Size = new Size(92, 36);
+            btnBuscar.TabIndex = 6;
+            btnBuscar.Text = "Buscar";
+            btnBuscar.UseVisualStyleBackColor = false;
+            btnBuscar.Click += btnBuscar_Click;
+            // 
+            // btnLimpiar
+            // 
+            btnLimpiar.Font = new Font("Segoe UI", 9.75F);
+            btnLimpiar.Margin = new Padding(0, 0, 8, 0);
+            btnLimpiar.Name = "btnLimpiar";
+            btnLimpiar.Size = new Size(92, 36);
+            btnLimpiar.TabIndex = 7;
+            btnLimpiar.Text = "Limpiar";
+            btnLimpiar.UseVisualStyleBackColor = true;
+            btnLimpiar.Click += btnLimpiar_Click;
+            // 
+            // btnReimprimir
+            // 
+            btnReimprimir.Font = new Font("Segoe UI", 9.75F);
+            btnReimprimir.Dock = DockStyle.Right;
+            btnReimprimir.Location = new Point(8, 0);
+            btnReimprimir.Name = "btnReimprimir";
+            btnReimprimir.Size = new Size(172, 36);
+            btnReimprimir.TabIndex = 8;
+            btnReimprimir.Text = "Reimprimir factura";
+            btnReimprimir.UseVisualStyleBackColor = true;
+            btnReimprimir.Click += btnReimprimir_Click;
+            // 
+            // pnlDerecha
+            // 
+            pnlDerecha.Controls.Add(btnReimprimir);
+            pnlDerecha.Dock = DockStyle.Right;
+            pnlDerecha.Location = new Point(896, 14);
+            pnlDerecha.Name = "pnlDerecha";
+            pnlDerecha.Size = new Size(180, 38);
+            pnlDerecha.TabIndex = 1;
+            // 
+            // pnlContenido
+            // 
+            pnlContenido.Controls.Add(dgvVentas);
+            pnlContenido.Controls.Add(lblConteo);
+            pnlContenido.Dock = DockStyle.Fill;
+            pnlContenido.Location = new Point(0, 142);
+            pnlContenido.Name = "pnlContenido";
+            pnlContenido.Padding = new Padding(24, 20, 24, 8);
+            pnlContenido.Size = new Size(1100, 538);
+            pnlContenido.TabIndex = 2;
             // 
             // dgvVentas
             // 
@@ -76,159 +194,54 @@ namespace GBPColmadoNet.UI.Forms.Historial.HVentasForm
             dgvVentas.AllowUserToDeleteRows = false;
             dgvVentas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvVentas.BackgroundColor = Color.White;
-            dgvVentas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvVentas.Dock = DockStyle.Fill;
-            dgvVentas.Location = new Point(20, 80);
+            dgvVentas.Location = new Point(24, 20);
+            dgvVentas.MultiSelect = false;
             dgvVentas.Name = "dgvVentas";
             dgvVentas.ReadOnly = true;
             dgvVentas.RowHeadersVisible = false;
             dgvVentas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvVentas.Size = new Size(910, 390);
-            dgvVentas.TabIndex = 1;
+            dgvVentas.Size = new Size(1052, 482);
+            dgvVentas.TabIndex = 0;
             // 
-            // panelFiltros
+            // lblConteo
             // 
-            panelFiltros.Controls.Add(btnReimprimir);
-            panelFiltros.Controls.Add(btnLimpiar);
-            panelFiltros.Controls.Add(btnBuscar);
-            panelFiltros.Controls.Add(txtCliente);
-            panelFiltros.Controls.Add(lblCliente);
-            panelFiltros.Controls.Add(dtpHasta);
-            panelFiltros.Controls.Add(lblHasta);
-            panelFiltros.Controls.Add(dtpDesde);
-            panelFiltros.Controls.Add(lblDesde);
-            panelFiltros.Dock = DockStyle.Top;
-            panelFiltros.Location = new Point(20, 20);
-            panelFiltros.Name = "panelFiltros";
-            panelFiltros.Size = new Size(910, 60);
-            panelFiltros.TabIndex = 0;
-            // 
-            // btnLimpiar
-            // 
-            btnLimpiar.BackColor = Color.Transparent;
-            btnLimpiar.FlatAppearance.BorderSize = 0;
-            btnLimpiar.FlatStyle = FlatStyle.System;
-            btnLimpiar.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnLimpiar.ForeColor = Color.Black;
-            btnLimpiar.Location = new Point(689, 15);
-            btnLimpiar.Name = "btnLimpiar";
-            btnLimpiar.Size = new Size(69, 30);
-            btnLimpiar.TabIndex = 7;
-            btnLimpiar.Text = "Limpiar";
-            btnLimpiar.UseVisualStyleBackColor = false;
-            btnLimpiar.Click += btnLimpiar_Click;
-            // 
-            // btnBuscar
-            // 
-            btnBuscar.BackColor = Color.Transparent;
-            btnBuscar.FlatAppearance.BorderSize = 0;
-            btnBuscar.FlatStyle = FlatStyle.System;
-            btnBuscar.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnBuscar.ForeColor = Color.White;
-            btnBuscar.Location = new Point(597, 16);
-            btnBuscar.Name = "btnBuscar";
-            btnBuscar.Size = new Size(74, 30);
-            btnBuscar.TabIndex = 6;
-            btnBuscar.Text = "Buscar";
-            btnBuscar.UseVisualStyleBackColor = false;
-            btnBuscar.Click += btnBuscar_Click;
-            // 
-            // txtCliente
-            // 
-            txtCliente.Font = new Font("Segoe UI", 10F);
-            txtCliente.Location = new Point(402, 16);
-            txtCliente.Name = "txtCliente";
-            txtCliente.Size = new Size(180, 25);
-            txtCliente.TabIndex = 5;
-            // 
-            // lblCliente
-            // 
-            lblCliente.AutoSize = true;
-            lblCliente.Font = new Font("Segoe UI", 10F);
-            lblCliente.Location = new Point(342, 17);
-            lblCliente.Name = "lblCliente";
-            lblCliente.Size = new Size(54, 19);
-            lblCliente.TabIndex = 4;
-            lblCliente.Text = "Cliente:";
-            // 
-            // dtpHasta
-            // 
-            dtpHasta.Font = new Font("Segoe UI", 10F);
-            dtpHasta.Format = DateTimePickerFormat.Short;
-            dtpHasta.Location = new Point(226, 14);
-            dtpHasta.Name = "dtpHasta";
-            dtpHasta.Size = new Size(110, 25);
-            dtpHasta.TabIndex = 3;
-            // 
-            // lblHasta
-            // 
-            lblHasta.AutoSize = true;
-            lblHasta.Font = new Font("Segoe UI", 10F);
-            lblHasta.Location = new Point(173, 17);
-            lblHasta.Name = "lblHasta";
-            lblHasta.Size = new Size(47, 19);
-            lblHasta.TabIndex = 2;
-            lblHasta.Text = "Hasta:";
-            lblHasta.Click += lblHasta_Click;
-            // 
-            // dtpDesde
-            // 
-            dtpDesde.Font = new Font("Segoe UI", 10F);
-            dtpDesde.Format = DateTimePickerFormat.Short;
-            dtpDesde.Location = new Point(57, 14);
-            dtpDesde.Name = "dtpDesde";
-            dtpDesde.Size = new Size(110, 25);
-            dtpDesde.TabIndex = 1;
-            // 
-            // lblDesde
-            // 
-            lblDesde.AutoSize = true;
-            lblDesde.Font = new Font("Segoe UI", 10F);
-            lblDesde.Location = new Point(1, 17);
-            lblDesde.Name = "lblDesde";
-            lblDesde.Size = new Size(50, 19);
-            lblDesde.TabIndex = 0;
-            lblDesde.Text = "Desde:";
-            // 
-            // btnReimprimir
-            // 
-            btnReimprimir.Location = new Point(775, 17);
-            btnReimprimir.Name = "btnReimprimir";
-            btnReimprimir.Size = new Size(132, 29);
-            btnReimprimir.TabIndex = 8;
-            btnReimprimir.Text = "Reimprimir Factura";
-            btnReimprimir.UseVisualStyleBackColor = true;
-            btnReimprimir.Click += btnReimprimir_Click;
+            lblConteo.Dock = DockStyle.Bottom;
+            lblConteo.ForeColor = Color.DimGray;
+            lblConteo.Location = new Point(24, 502);
+            lblConteo.Name = "lblConteo";
+            lblConteo.Size = new Size(1052, 28);
+            lblConteo.TabIndex = 1;
+            lblConteo.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // HVentasList
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(240, 240, 240);
-            ClientSize = new Size(950, 550);
-            Controls.Add(panelCentral);
-            Controls.Add(panelTop);
+            BackColor = Color.FromArgb(241, 245, 249);
+            ClientSize = new Size(1100, 680);
+            Controls.Add(pnlContenido);
+            Controls.Add(pnlHerramientas);
+            Controls.Add(encabezado);
+            MinimumSize = new Size(1060, 560);
             Name = "HVentasList";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Historial de Ventas";
+            Text = "Historial de ventas";
             Load += HVentasList_Load;
-            panelTop.ResumeLayout(false);
-            panelTop.PerformLayout();
-            panelCentral.ResumeLayout(false);
+            pnlHerramientas.ResumeLayout(false);
+            flpFiltros.ResumeLayout(false);
+            flpFiltros.PerformLayout();
+            pnlDerecha.ResumeLayout(false);
+            pnlContenido.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvVentas).EndInit();
-            panelFiltros.ResumeLayout(false);
-            panelFiltros.PerformLayout();
             ResumeLayout(false);
-
         }
 
         #endregion
 
-        private System.Windows.Forms.Panel panelTop;
-        private System.Windows.Forms.Label lblTitulo;
-        private System.Windows.Forms.Panel panelCentral;
-        private System.Windows.Forms.DataGridView dgvVentas;
-        private System.Windows.Forms.Panel panelFiltros;
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
+        private System.Windows.Forms.Panel pnlHerramientas;
+        private System.Windows.Forms.FlowLayoutPanel flpFiltros;
         private System.Windows.Forms.Label lblDesde;
         private System.Windows.Forms.DateTimePicker dtpDesde;
         private System.Windows.Forms.Label lblHasta;
@@ -237,6 +250,10 @@ namespace GBPColmadoNet.UI.Forms.Historial.HVentasForm
         private System.Windows.Forms.TextBox txtCliente;
         private System.Windows.Forms.Button btnBuscar;
         private System.Windows.Forms.Button btnLimpiar;
-        private Button btnReimprimir;
+        private System.Windows.Forms.Button btnReimprimir;
+        private System.Windows.Forms.Panel pnlDerecha;
+        private System.Windows.Forms.Panel pnlContenido;
+        private System.Windows.Forms.DataGridView dgvVentas;
+        private System.Windows.Forms.Label lblConteo;
     }
 }

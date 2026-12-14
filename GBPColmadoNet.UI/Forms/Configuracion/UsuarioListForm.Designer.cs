@@ -13,55 +13,113 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
-            panelTop = new Panel();
-            lblTitulo = new Label();
-            panelCentral = new Panel();
-            dgvUsuarios = new DataGridView();
-            panelBotones = new Panel();
-            btnVolver = new Button();
-            btnActualizar = new Button();
-            btnEliminar = new Button();
+            encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
+            pnlHerramientas = new Panel();
+            flpAcciones = new FlowLayoutPanel();
             btnModificar = new Button();
-            panelTop.SuspendLayout();
-            panelCentral.SuspendLayout();
+            btnEliminar = new Button();
+            btnActualizar = new Button();
+            btnVolver = new Button();
+            pnlContenido = new Panel();
+            dgvUsuarios = new DataGridView();
+            lblConteo = new Label();
+            pnlHerramientas.SuspendLayout();
+            flpAcciones.SuspendLayout();
+            pnlContenido.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvUsuarios).BeginInit();
-            panelBotones.SuspendLayout();
             SuspendLayout();
             // 
-            // panelTop
+            // encabezado
             // 
-            panelTop.BackColor = Color.Teal;
-            panelTop.Controls.Add(lblTitulo);
-            panelTop.Dock = DockStyle.Top;
-            panelTop.ForeColor = Color.White;
-            panelTop.Location = new Point(0, 0);
-            panelTop.Name = "panelTop";
-            panelTop.Size = new Size(784, 60);
-            panelTop.TabIndex = 0;
+            encabezado.Location = new Point(0, 0);
+            encabezado.Name = "encabezado";
+            encabezado.Size = new Size(1100, 76);
+            encabezado.Subtitulo = "Usuarios con acceso al sistema. Doble clic para modificar.";
+            encabezado.TabIndex = 0;
+            encabezado.Titulo = "Usuarios";
             // 
-            // lblTitulo
+            // pnlHerramientas
             // 
-            lblTitulo.AutoSize = true;
-            lblTitulo.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblTitulo.ForeColor = Color.Transparent;
-            lblTitulo.Location = new Point(20, 15);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(219, 30);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "Gestión de Usuarios";
+            pnlHerramientas.BackColor = Color.White;
+            pnlHerramientas.Controls.Add(flpAcciones);
+            pnlHerramientas.Dock = DockStyle.Top;
+            pnlHerramientas.Location = new Point(0, 76);
+            pnlHerramientas.Name = "pnlHerramientas";
+            pnlHerramientas.Padding = new Padding(24, 14, 24, 14);
+            pnlHerramientas.Size = new Size(1100, 66);
+            pnlHerramientas.TabIndex = 1;
             // 
-            // panelCentral
+            // flpAcciones
             // 
-            panelCentral.Controls.Add(dgvUsuarios);
-            panelCentral.Controls.Add(panelBotones);
-            panelCentral.Dock = DockStyle.Fill;
-            panelCentral.Location = new Point(0, 60);
-            panelCentral.Name = "panelCentral";
-            panelCentral.Padding = new Padding(20);
-            panelCentral.Size = new Size(784, 401);
-            panelCentral.TabIndex = 1;
+            flpAcciones.Controls.Add(btnModificar);
+            flpAcciones.Controls.Add(btnEliminar);
+            flpAcciones.Controls.Add(btnActualizar);
+            flpAcciones.Controls.Add(btnVolver);
+            flpAcciones.Dock = DockStyle.Fill;
+            flpAcciones.Location = new Point(24, 14);
+            flpAcciones.Name = "flpAcciones";
+            flpAcciones.Size = new Size(1052, 38);
+            flpAcciones.TabIndex = 0;
+            flpAcciones.WrapContents = false;
+            // 
+            // btnModificar
+            // 
+            btnModificar.Font = new Font("Segoe UI", 9.75F);
+            btnModificar.Margin = new Padding(0, 0, 8, 0);
+            btnModificar.Name = "btnModificar";
+            btnModificar.Size = new Size(97, 36);
+            btnModificar.TabIndex = 0;
+            btnModificar.Text = "Modificar";
+            btnModificar.UseVisualStyleBackColor = true;
+            btnModificar.Click += btnModificar_Click;
+            // 
+            // btnEliminar
+            // 
+            btnEliminar.Font = new Font("Segoe UI", 9.75F);
+            btnEliminar.Margin = new Padding(0, 0, 8, 0);
+            btnEliminar.Name = "btnEliminar";
+            btnEliminar.Size = new Size(92, 36);
+            btnEliminar.TabIndex = 1;
+            btnEliminar.Text = "Eliminar";
+            btnEliminar.UseVisualStyleBackColor = true;
+            btnEliminar.Click += btnEliminar_Click;
+            // 
+            // btnActualizar
+            // 
+            btnActualizar.Font = new Font("Segoe UI", 9.75F);
+            btnActualizar.Margin = new Padding(0, 0, 8, 0);
+            btnActualizar.Name = "btnActualizar";
+            btnActualizar.Size = new Size(97, 36);
+            btnActualizar.TabIndex = 2;
+            btnActualizar.Text = "Refrescar";
+            btnActualizar.UseVisualStyleBackColor = true;
+            btnActualizar.Click += btnActualizar_Click;
+            // 
+            // btnVolver
+            // 
+            btnVolver.Font = new Font("Segoe UI", 9.75F);
+            btnVolver.Margin = new Padding(0, 0, 8, 0);
+            btnVolver.Name = "btnVolver";
+            btnVolver.Size = new Size(92, 36);
+            btnVolver.TabIndex = 3;
+            btnVolver.Text = "Cerrar";
+            btnVolver.UseVisualStyleBackColor = true;
+            btnVolver.Click += btnVolver_Click;
+            // 
+            // pnlContenido
+            // 
+            pnlContenido.Controls.Add(dgvUsuarios);
+            pnlContenido.Controls.Add(lblConteo);
+            pnlContenido.Dock = DockStyle.Fill;
+            pnlContenido.Location = new Point(0, 142);
+            pnlContenido.Name = "pnlContenido";
+            pnlContenido.Padding = new Padding(24, 20, 24, 8);
+            pnlContenido.Size = new Size(1100, 538);
+            pnlContenido.TabIndex = 2;
             // 
             // dgvUsuarios
             // 
@@ -69,113 +127,58 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             dgvUsuarios.AllowUserToDeleteRows = false;
             dgvUsuarios.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvUsuarios.BackgroundColor = Color.White;
-            dgvUsuarios.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvUsuarios.Dock = DockStyle.Fill;
-            dgvUsuarios.Location = new Point(20, 20);
+            dgvUsuarios.Location = new Point(24, 20);
             dgvUsuarios.MultiSelect = false;
             dgvUsuarios.Name = "dgvUsuarios";
             dgvUsuarios.ReadOnly = true;
             dgvUsuarios.RowHeadersVisible = false;
             dgvUsuarios.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvUsuarios.Size = new Size(744, 301);
+            dgvUsuarios.Size = new Size(1052, 482);
             dgvUsuarios.TabIndex = 0;
             // 
-            // panelBotones
+            // lblConteo
             // 
-            panelBotones.BackColor = SystemColors.Control;
-            panelBotones.Controls.Add(btnVolver);
-            panelBotones.Controls.Add(btnActualizar);
-            panelBotones.Controls.Add(btnEliminar);
-            panelBotones.Controls.Add(btnModificar);
-            panelBotones.Dock = DockStyle.Bottom;
-            panelBotones.Location = new Point(20, 321);
-            panelBotones.Name = "panelBotones";
-            panelBotones.Size = new Size(744, 60);
-            panelBotones.TabIndex = 1;
-            // 
-            // btnVolver
-            // 
-            btnVolver.BackColor = Color.Silver;
-            btnVolver.FlatAppearance.BorderSize = 0;
-            btnVolver.FlatStyle = FlatStyle.System;
-            btnVolver.ForeColor = Color.Black;
-            btnVolver.Location = new Point(630, 15);
-            btnVolver.Name = "btnVolver";
-            btnVolver.Size = new Size(100, 35);
-            btnVolver.TabIndex = 3;
-            btnVolver.Text = "Volver";
-            btnVolver.UseVisualStyleBackColor = false;
-            btnVolver.Click += btnVolver_Click;
-            // 
-            // btnActualizar
-            // 
-            btnActualizar.BackColor = Color.Teal;
-            btnActualizar.FlatAppearance.BorderSize = 0;
-            btnActualizar.FlatStyle = FlatStyle.System;
-            btnActualizar.ForeColor = Color.White;
-            btnActualizar.Location = new Point(233, 15);
-            btnActualizar.Name = "btnActualizar";
-            btnActualizar.Size = new Size(100, 35);
-            btnActualizar.TabIndex = 2;
-            btnActualizar.Text = "Refrescar";
-            btnActualizar.UseVisualStyleBackColor = false;
-            btnActualizar.Click += btnActualizar_Click;
-            // 
-            // btnEliminar
-            // 
-            btnEliminar.BackColor = Color.IndianRed;
-            btnEliminar.FlatAppearance.BorderSize = 0;
-            btnEliminar.ForeColor = Color.White;
-            btnEliminar.Location = new Point(123, 15);
-            btnEliminar.Name = "btnEliminar";
-            btnEliminar.Size = new Size(100, 35);
-            btnEliminar.TabIndex = 1;
-            btnEliminar.Text = "Eliminar";
-            btnEliminar.UseVisualStyleBackColor = false;
-            btnEliminar.Click += btnEliminar_Click;
-            // 
-            // btnModificar
-            // 
-            btnModificar.BackColor = Color.White;
-            btnModificar.FlatAppearance.BorderSize = 0;
-            btnModificar.FlatStyle = FlatStyle.System;
-            btnModificar.ForeColor = Color.Black;
-            btnModificar.Location = new Point(13, 15);
-            btnModificar.Name = "btnModificar";
-            btnModificar.Size = new Size(100, 35);
-            btnModificar.TabIndex = 0;
-            btnModificar.Text = "Modificar";
-            btnModificar.UseVisualStyleBackColor = false;
-            btnModificar.Click += btnModificar_Click;
+            lblConteo.Dock = DockStyle.Bottom;
+            lblConteo.ForeColor = Color.DimGray;
+            lblConteo.Location = new Point(24, 502);
+            lblConteo.Name = "lblConteo";
+            lblConteo.Size = new Size(1052, 28);
+            lblConteo.TabIndex = 1;
+            lblConteo.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // UsuarioListForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(784, 461);
-            Controls.Add(panelCentral);
-            Controls.Add(panelTop);
+            BackColor = Color.FromArgb(241, 245, 249);
+            ClientSize = new Size(1100, 680);
+            Controls.Add(pnlContenido);
+            Controls.Add(pnlHerramientas);
+            Controls.Add(encabezado);
+            MinimumSize = new Size(900, 560);
             Name = "UsuarioListForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Lista de Usuarios";
+            Text = "Usuarios";
             Load += UsuarioListForm_Load;
-            panelTop.ResumeLayout(false);
-            panelTop.PerformLayout();
-            panelCentral.ResumeLayout(false);
+            pnlHerramientas.ResumeLayout(false);
+            flpAcciones.ResumeLayout(false);
+            pnlContenido.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvUsuarios).EndInit();
-            panelBotones.ResumeLayout(false);
             ResumeLayout(false);
-
         }
 
-        private System.Windows.Forms.Panel panelTop;
-        private System.Windows.Forms.Label lblTitulo;
-        private System.Windows.Forms.Panel panelCentral;
-        private System.Windows.Forms.DataGridView dgvUsuarios;
-        private System.Windows.Forms.Panel panelBotones;
+        #endregion
+
+        private GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario encabezado;
+        private System.Windows.Forms.Panel pnlHerramientas;
+        private System.Windows.Forms.FlowLayoutPanel flpAcciones;
         private System.Windows.Forms.Button btnModificar;
         private System.Windows.Forms.Button btnEliminar;
         private System.Windows.Forms.Button btnActualizar;
         private System.Windows.Forms.Button btnVolver;
+        private System.Windows.Forms.Panel pnlContenido;
+        private System.Windows.Forms.DataGridView dgvUsuarios;
+        private System.Windows.Forms.Label lblConteo;
     }
 }

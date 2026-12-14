@@ -5,7 +5,7 @@ using GBPColmadoNet.UI.Services;
 
 namespace GBPColmadoNet.UI.Forms.Proveedor
 {
-    public partial class ProveedorForm : Form
+    public partial class ProveedorForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ProveedorService _proveedorService;
         private Proveedore? _proveedorActual;
@@ -13,17 +13,18 @@ namespace GBPColmadoNet.UI.Forms.Proveedor
         public ProveedorForm(ProveedorService proveedorService, Proveedore? proveedor = null)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Camion;
             _proveedorService = proveedorService;
             _proveedorActual = proveedor;
 
             if (_proveedorActual != null)
             {
-                lblTitulo.Text = "Editar Proveedor";
+                encabezado.Titulo = "Editar Proveedor";
                 CargarDatos();
             }
             else
             {
-                lblTitulo.Text = "Nuevo Proveedor";
+                encabezado.Titulo = "Nuevo Proveedor";
             }
         }
 

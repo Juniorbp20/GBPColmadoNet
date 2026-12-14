@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms
 {
-    public partial class CrearProductoForm : Form
+    public partial class CrearProductoForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ProductoService _productoService;
         private readonly CategoriaService _categoriaService;
@@ -25,6 +25,7 @@ namespace GBPColmadoNet.UI.Forms
             ConfiguracionService configuracionService)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Paquete;
             _productoService = productoService;
             _categoriaService = categoriaService;
             _proveedorService = proveedorService;

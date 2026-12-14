@@ -3,12 +3,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using GBPColmadoNet.Data.Models;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GBPColmadoNet.UI.Forms.Clientes
 {
-    public partial class ClienteList : Form
+    public partial class ClienteList : FormularioBase
     {
         private readonly ClienteService _service;
         private CancellationTokenSource? _cancellationTokenSource;
@@ -18,6 +19,15 @@ namespace GBPColmadoNet.UI.Forms.Clientes
         {
             InitializeComponent();
             _service = service;
+            encabezado.Icono = Tema.Iconos.Personas;
+            clienteDataGridView.DataBindingComplete += (_, _) => ColumnasTabla.Configurar(clienteDataGridView,
+                new ColumnaTabla("ClienteId", "ID", 50),
+                new ColumnaTabla("Nombre", "Nombre", 240),
+                new ColumnaTabla("Telefono", "Teléfono", 130),
+                new ColumnaTabla("Activo", "Activo", 60),
+                new ColumnaTabla("FechaRegistro", "Registro", 100, "dd/MM/yyyy"));
+            ColumnasTabla.MostrarConteo(clienteDataGridView, lblConteo, "cliente", "clientes");
+            ColumnasTabla.AlActivarFila(clienteDataGridView, () => btnModificar.PerformClick());
         }
 
         private async void ClienteList_Load(object sender, EventArgs e)

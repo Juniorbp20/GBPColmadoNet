@@ -3,7 +3,7 @@ using GBPColmadoNet.UI.Services;
 
 namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
 {
-    public partial class CuentasPorCobrarForm : Form
+    public partial class CuentasPorCobrarForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly CuentasPorCobrarService _service;
         private List<Cliente>? _clientes;
@@ -14,9 +14,15 @@ namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
         public CuentasPorCobrarForm(CuentasPorCobrarService service)
         {
             InitializeComponent();
+            encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Tarjeta;
+            dgvAbonos.DataBindingComplete += (_, _) => GBPColmadoNet.UI.Forms.Controles.ColumnasTabla.Configurar(dgvAbonos,
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("AbonoId", "N.º", 50),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Fecha", "Fecha", 140, "dd/MM/yyyy HH:mm"),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Monto", "Monto", 100, "N2"),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Usuario", "Usuario", 110));
             _service = service;
             _esModoEditar = false;
-            lblTitulo.Text = "Nueva Cuenta por Cobrar";
+            encabezado.Titulo = "Nueva Cuenta por Cobrar";
             dtpFechaVencimiento.Value = DateTime.Now.AddDays(15);
         }
 
@@ -24,7 +30,7 @@ namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
         {
             _cuentaActual = cuenta;
             _esModoEditar = true;
-            lblTitulo.Text = "Cuenta por Cobrar";
+            encabezado.Titulo = "Cuenta por Cobrar";
         }
 
         private async void CuentasPorCobrarForm_Load(object? sender, EventArgs e)
