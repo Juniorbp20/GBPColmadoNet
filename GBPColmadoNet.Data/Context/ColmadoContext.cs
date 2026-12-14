@@ -54,7 +54,12 @@ public partial class ColmadoContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=.\\SQLEXPRESS;Database=GBPColmadoDB;Trusted_Connection=True;TrustServerCertificate=True;");
+    {
+        // Solo se usa cuando nadie configuró el contexto (p. ej. las herramientas de EF).
+        // La app lo configura desde App.config y las pruebas con InMemory.
+        if (!optionsBuilder.IsConfigured)
+            optionsBuilder.UseSqlServer("Server=.\\SQLEXPRESS;Database=GBPColmadoDB;Trusted_Connection=True;TrustServerCertificate=True;");
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -124,7 +129,7 @@ public partial class ColmadoContext : DbContext
                 .HasColumnType("decimal(19, 2)");
             entity.Property(e => e.Estado)
                 .HasMaxLength(20)
-                .HasDefaultValue("Abierto");
+                .HasDefaultValue("Abierta");
             entity.Property(e => e.FechaApertura).HasColumnType("datetime");
             entity.Property(e => e.FechaCierre).HasColumnType("datetime");
             entity.Property(e => e.MontoFinalEsperado).HasColumnType("decimal(18, 2)");

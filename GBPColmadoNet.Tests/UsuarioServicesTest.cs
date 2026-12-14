@@ -57,6 +57,7 @@ namespace GBPColmadoNet.Tests
             Assert.Equal("caja_principal", saved!.Username);
         }
 
+        [Fact]
         public async Task Buscar_CuandoExisteUsuario_RetornaEntidad()
         {
             // Arrange

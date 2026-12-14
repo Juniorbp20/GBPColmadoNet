@@ -152,8 +152,14 @@ static class Program
         var permisoService = new PermisoService(contexto);
         try
         {
-            Task.Run(() => permisoService.InicializarPermisos()).Wait();
+            Task.Run(() => permisoService.InicializarPermisos()).GetAwaiter().GetResult();
         }
-        catch { }
+        catch (Exception ex)
+        {
+            // No impide usar la aplicación, pero hay que saber que los roles no se crearon.
+            MessageBox.Show(
+                $"No se pudieron inicializar los roles y permisos.\n\n{ex.Message}",
+                "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 }

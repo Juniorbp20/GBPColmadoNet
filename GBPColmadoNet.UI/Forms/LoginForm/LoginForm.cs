@@ -47,7 +47,8 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
         private async void btnIngresar_Click(object sender, EventArgs e)
         {
             string username = txtUsuario.Text.Trim();
-            string password = txtContrasena.Text.Trim();
+            // Sin Trim(): CrearUsuarioForm guarda la contraseña tal cual, espacios incluidos.
+            string password = txtContrasena.Text;
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
