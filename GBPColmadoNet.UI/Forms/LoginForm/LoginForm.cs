@@ -2,11 +2,12 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 
 namespace GBPColmadoNet.UI.Forms.LoginForm
 {
-    public partial class LoginForm : Form
+    public partial class LoginForm : FormularioBase
     {
         private readonly UsuarioServices _usuarioServices;
         private readonly ConfiguracionService _configuracionService;
@@ -31,6 +32,29 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
                 }
                 catch { /* Ignorar si no se puede cargar */ }
             }
+
+            // Sin logo propio se dibuja el icono de tienda, para que el panel no quede vacío.
+            picLogo.Paint += PintarLogoPorDefecto;
+        }
+
+        private void PintarLogoPorDefecto(object? sender, PaintEventArgs e)
+        {
+            if (picLogo.Image != null) return;
+
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var circulo = new Rectangle(0, 0, picLogo.Width - 1, picLogo.Height - 1);
+            using (var fondo = new SolidBrush(Color.FromArgb(40, Color.White)))
+                g.FillEllipse(fondo, circulo);
+            using var fuente = new Font(Tema.FuenteIconos, picLogo.Height * 0.3f, GraphicsUnit.Pixel);
+            TextRenderer.DrawText(g, Tema.Iconos.Tienda, fuente, circulo, Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            txtUsuario.Focus();
         }
 
         protected override async void OnLoad(EventArgs e)
@@ -39,8 +63,8 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
             var config = await _configuracionService.ObtenerConfiguracionAsync();
             if (config != null && !string.IsNullOrWhiteSpace(config.NombreComercial))
             {
-                lblTitulo.Text = config.NombreComercial;
-                this.Text = $"Bienvenido a {config.NombreComercial}";
+                lblMarca.Text = config.NombreComercial;
+                this.Text = $"Iniciar sesión · {config.NombreComercial}";
             }
         }
 
@@ -115,9 +139,20 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
             lblMensaje.Text = $"Demasiados intentos. Espere {_tiempoRestante} segundos.";
         }
 
-        private void LoginForm_Load(object sender, EventArgs e)
+        private void chkMostrar_CheckedChanged(object? sender, EventArgs e)
         {
+            txtContrasena.UseSystemPasswordChar = !chkMostrar.Checked;
+        }
 
+        private void txtContrasena_KeyUp(object? sender, KeyEventArgs e) => ActualizarAvisoMayusculas();
+
+        private void txtContrasena_Enter(object? sender, EventArgs e) => ActualizarAvisoMayusculas();
+
+        private void txtContrasena_Leave(object? sender, EventArgs e) => lblBloqMayus.Visible = false;
+
+        private void ActualizarAvisoMayusculas()
+        {
+            lblBloqMayus.Visible = Control.IsKeyLocked(Keys.CapsLock);
         }
     }
 }
