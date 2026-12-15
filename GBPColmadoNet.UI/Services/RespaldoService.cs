@@ -53,12 +53,13 @@ namespace GBPColmadoNet.UI.Services
         private string NombreBaseDatos() =>
             context.Database.IsRelational() ? context.Database.GetDbConnection().Database : "GBPColmadoDB";
 
-        public async Task<ResultadoRespaldo> RespaldarAsync()
+        /// <param name="carpetaDestino">Carpeta donde guardar; null usa la de la configuración.</param>
+        public async Task<ResultadoRespaldo> RespaldarAsync(string? carpetaDestino = null)
         {
             if (!context.Database.IsRelational())
                 return ResultadoRespaldo.Fallo("Esta base de datos no admite respaldos.");
 
-            string carpeta = await ObtenerCarpetaAsync();
+            string carpeta = carpetaDestino ?? await ObtenerCarpetaAsync();
             string bd = NombreBaseDatos();
 
             var servidor = await context.Database
