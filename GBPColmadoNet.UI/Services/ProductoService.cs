@@ -205,6 +205,23 @@ namespace GBPColmadoNet.UI.Services
                 throw new ArgumentException($"\"{producto.Nombre}\" se vende por {producto.UnidadVenta.ToLower()}: la cantidad debe ser entera.", nameof(cantidad));
 
             AsignarPorRecibir(producto, cantidad);
+            // El administrador confirmó la cantidad (aunque sea la misma): almacén puede contar de nuevo.
+            producto.ConteosFallidos = 0;
+            producto.UltimoConteoFallido = null;
+            producto.FechaModificacion = DateTime.Now;
+            await context.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>
+        /// Activa o desactiva un producto cambiando solo ese dato. Guardar el producto completo leído en la
+        /// lista podía devolver el stock a un valor viejo o borrar los conteos fallidos de una entrada bloqueada.
+        /// </summary>
+        public async Task<bool> CambiarActivoAsync(int productoId, bool activo)
+        {
+            var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
+            if (producto == null) return false;
+            producto.Activo = activo;
             producto.FechaModificacion = DateTime.Now;
             await context.SaveChangesAsync();
             return true;

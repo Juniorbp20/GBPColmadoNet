@@ -149,9 +149,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         {
             try
             {
-                entidad.Activo = _viendoInactivos;
-                entidad.FechaModificacion = DateTime.Now;
-                var success = await _service.Modificar(entidad);
+                // Solo cambia el estado: no se guarda el resto del producto leído en la lista (podría estar viejo).
+                var success = await _service.CambiarActivoAsync(entidad.ProductoId, _viendoInactivos);
 
                 if (success)
                 {
