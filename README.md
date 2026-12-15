@@ -105,17 +105,21 @@ GBPColmadoNet/
 # Instalación
 1. Instale **SQL Server Express** y el **SDK de .NET 10**.
 2. Revise la cadena de conexión en `GBPColmadoNet.UI/App.config` (por defecto `Server=.\SQLEXPRESS;Database=GBPColmadoDB;Trusted_Connection=True`).
-3. Cree o actualice la base de datos. Repita este paso cada vez que baje una versión nueva, porque la aplicación no lo hace sola:
+3. Ejecute la aplicación:
+
+```powershell
+dotnet run --project GBPColmadoNet.UI
+```
+
+Al abrir, la aplicación crea la base de datos si no existe y aplica los cambios que traiga cada versión nueva. Si la base ya tiene datos, antes guarda un respaldo en `C:\GBPColmado\Respaldos`. Si no puede conectarse a SQL Server, lo avisa y deja reintentar.
+
+Si prefiere hacerlo a mano, sigue funcionando:
 
 ```powershell
 dotnet ef database update --project GBPColmadoNet.Data --startup-project GBPColmadoNet.Data
 ```
 
-4. Ejecute la aplicación:
-
-```powershell
-dotnet run --project GBPColmadoNet.UI
-```
+El logo del negocio se guarda en `C:\GBPColmado\SystemLogo.png` y se copia junto a cada respaldo.
 
 # Pruebas
 El proyecto `GBPColmadoNet.Tests` tiene 234 pruebas automáticas (xUnit, con una base de datos en memoria) que cubren los servicios: ventas, venta por peso, inventario y kardex, conteo a ciegas, paquetes, stock mínimo, importación y exportación, fiados y abonos, respaldos, panel principal y reportes. Para correrlas:

@@ -53,12 +53,13 @@ namespace GBPColmadoNet.UI.Services
         private string NombreBaseDatos() =>
             context.Database.IsRelational() ? context.Database.GetDbConnection().Database : "GBPColmadoDB";
 
-        public async Task<ResultadoRespaldo> RespaldarAsync()
+        /// <param name="carpetaDestino">Carpeta donde guardar; null usa la de la configuración.</param>
+        public async Task<ResultadoRespaldo> RespaldarAsync(string? carpetaDestino = null)
         {
             if (!context.Database.IsRelational())
                 return ResultadoRespaldo.Fallo("Esta base de datos no admite respaldos.");
 
-            string carpeta = await ObtenerCarpetaAsync();
+            string carpeta = carpetaDestino ?? await ObtenerCarpetaAsync();
             string bd = NombreBaseDatos();
 
             var servidor = await context.Database
@@ -103,6 +104,7 @@ namespace GBPColmadoNet.UI.Services
             }
 
             BorrarAntiguos(carpeta, bd);
+            CopiarLogo(GBPColmadoNet.UI.Forms.Controles.LogoNegocio.Ruta, carpeta);
             return ResultadoRespaldo.Ok(archivo);
         }
 
@@ -152,6 +154,17 @@ namespace GBPColmadoNet.UI.Services
             {
                 return [];
             }
+        }
+
+        /// <summary>
+        /// El logo no está en la base de datos: se copia junto a los respaldos (siempre el más reciente)
+        /// para no perderlo si se reinstala el equipo. Sin errores: el respaldo de la base ya está hecho.
+        /// </summary>
+        public static void CopiarLogo(string logo, string carpeta)
+        {
+            if (!File.Exists(logo)) return;
+            try { File.Copy(logo, Path.Combine(carpeta, Path.GetFileName(logo)), true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
         public static void BorrarAntiguos(string carpeta, string bd)
