@@ -89,7 +89,38 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             await LoadDataAsync();
         }
 
-        private async void btnAbrirPaquete_Click(object sender, EventArgs e)
+        /// <summary>Acciones menos frecuentes: abrir paquete e importar/exportar el inventario.</summary>
+        private void btnMas_Click(object sender, EventArgs e)
+        {
+            var menu = new ContextMenuStrip { Font = btnMas.Font, ShowImageMargin = false };
+            menu.Items.Add("Abrir paquete...", null, async (_, _) => await AbrirPaqueteAsync());
+            menu.Items.Add(new ToolStripSeparator());
+            var importar = menu.Items.Add("Importar desde Excel o CSV...", null, async (_, _) =>
+            {
+                var form = Program.ServiceProvider.GetRequiredService<ImportarInventarioForm>();
+                if (form.ShowDialog(this) == DialogResult.OK) await LoadDataAsync();
+            });
+            importar.Enabled = SessionManager.EsAdmin;
+            if (!importar.Enabled) importar.ToolTipText = "Solo el administrador puede importar.";
+            menu.Items.Add("Exportar inventario...", null, async (_, _) =>
+            {
+                try
+                {
+                    var filas = await Program.ServiceProvider.GetRequiredService<InventarioArchivoService>().FilasInventarioAsync();
+                    ArchivoUI.Exportar(this, "Inventario", "Inventario", InventarioArchivoService.Encabezados, filas);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"No se pudo exportar: {ex.GetBaseException().Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("Descargar plantilla para importar...", null, (_, _) => ArchivoUI.GuardarPlantilla(this));
+            menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
+            menu.Show(btnMas, new Point(0, btnMas.Height));
+        }
+
+        private async Task AbrirPaqueteAsync()
         {
             if (productoDataGridView.CurrentRow?.DataBoundItem is not ListarModel entidad)
             {

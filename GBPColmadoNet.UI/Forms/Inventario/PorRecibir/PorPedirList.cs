@@ -130,6 +130,19 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
 
         private async void btnRefrescar_Click(object sender, EventArgs e) => await CargarAsync();
 
+        private void btnExportar_Click(object sender, EventArgs e)
+        {
+            if (porPedirDataGridView.DataSource is not List<Fila> filas || filas.Count == 0)
+            {
+                MessageBox.Show("No hay productos por pedir para exportar.", "Exportar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            // La lista visible (con el filtro aplicado), lista para enviar al proveedor.
+            ArchivoUI.Exportar(this, "Por pedir", "Por pedir",
+                ["Proveedor", "Código", "Producto", "Se vende por", "Stock", "Mínimo", "Pedir"],
+                filas.Select(f => new object?[] { f.Proveedor, f.Codigo, f.Producto, f.SeVendePor, f.Stock, f.Minimo, f.Sugerido }));
+        }
+
         private async void txBuscar_TextChanged(object sender, EventArgs e) => await CargarAsync();
     }
 }

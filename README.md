@@ -46,12 +46,20 @@ GBPColmadoNet/
 
 **Reportes:** QuestPDF para tickets y reportes de cierre.
 
+**Excel:** ClosedXML para importar y exportar el inventario (no necesita Office instalado).
+
 **Pruebas:** xUnit para pruebas unitarias de todos los servicios.
 
 # Funcionalidades Clave
 **Usuarios y roles:** inicio de sesión con tres roles. **Administrador** ve y configura todo; **Cajero** vende, cobra fiados y cuadra la caja; **Almacén** registra la mercancía que entra y sale.
 
 **Productos y unidad de venta:** cada producto se vende de una sola forma: por **unidad**, por **paquete** (indicando cuántas unidades trae), por **libra** u **onza**. El precio y el stock están en esa unidad. Si un artículo se vende suelto y en paquete, son dos productos.
+
+**Importar y exportar el inventario:** en Productos, el botón **Importar / Exportar** carga productos desde Excel (.xlsx) o texto (.csv, .txt) y guarda el inventario en esos mismos formatos. Incluye una plantilla de Excel con instrucciones.
+- Antes de importar se muestra una vista previa con cada fila: si se crea, se actualiza o tiene errores (y por qué). Las filas con errores no se importan.
+- Las columnas pueden estar en cualquier orden y con nombres comunes (Código, Descripción, Precio, Existencia...). Son obligatorias Código, Nombre y Precio de venta.
+- Las categorías y proveedores que no existan se crean solos. El stock de los productos nuevos entra como saldo inicial en el historial. Si el código ya existe, se actualizan sus datos, pero no su stock.
+- Solo el administrador puede importar. La lista **Por pedir** también se puede exportar para enviarla al proveedor.
 
 **Abrir paquete:** un paquete puede vincularse a su producto suelto (el paquete de 12 galletas con la galleta suelta). Al abrirlo se resta un paquete y se suman sus unidades al suelto. Venta rápida lo ofrece sola cuando no alcanzan las unidades sueltas.
 
