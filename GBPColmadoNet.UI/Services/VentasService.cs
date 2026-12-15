@@ -150,9 +150,6 @@ namespace GBPColmadoNet.UI.Services
                         $"Stock insuficiente para \"{producto.Nombre}\". Disponible: {disponible:N2}, solicitado: {cantidad:N2}.");
             }
 
-            foreach (var (productoId, cantidad) in cantidadesPorProducto)
-                productos[productoId].Stock = (productos[productoId].Stock ?? 0) - cantidad;
-
             var ahora = DateTime.Now;
             var venta = new Venta
             {
@@ -173,6 +170,10 @@ namespace GBPColmadoNet.UI.Services
                     TasaItbis = linea.TasaItbis
                 });
             }
+
+            // Descontar el stock dejando cada movimiento en el historial, ligado a esta venta.
+            foreach (var (productoId, cantidad) in cantidadesPorProducto)
+                Kardex.Mover(context, productos[productoId], -cantidad, TiposMovimiento.Venta, solicitud.UsuarioId, venta);
 
             decimal cambio = 0;
             if (esCredito)

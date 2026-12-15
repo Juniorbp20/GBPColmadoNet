@@ -284,6 +284,8 @@ namespace GBPColmadoNet
 
             _menu.AgregarSeccion("Historial");
             _menu.AgregarElemento(Iconos.Historial, "Ventas", (_, _) => AbrirModal<HVentasList>()).Mostrar = admin || almacen || cajero;
+            _menu.AgregarElemento(Iconos.Paquete, "Movimientos de inventario", (_, _) =>
+                AbrirModal<GBPColmadoNet.UI.Forms.Historial.HMovimientosList.HMovimientosList>(RolesAlmacen, "No tiene permisos para ver los movimientos de inventario.")).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Contacto, "Clientes", (_, _) => AbrirModal<HClienteList>()).Mostrar = admin || almacen || cajero;
             _menu.AgregarElemento(Iconos.Camion, "Proveedores", (_, _) =>
                 AbrirModal<HProveedorList>(RolesAlmacen, "No tiene permisos para ver historial de proveedores.")).Mostrar = admin || almacen;
