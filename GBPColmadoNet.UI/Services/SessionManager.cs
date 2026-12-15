@@ -25,5 +25,8 @@ namespace GBPColmadoNet.UI.Services
         }
 
         public static string? CurrentRole => CurrentUser?.Rol;
+
+        /// <summary>Solo el administrador define la cantidad de mercancía por recibir.</summary>
+        public static bool EsAdmin => CurrentUser?.Rol == "Admin";
     }
 }

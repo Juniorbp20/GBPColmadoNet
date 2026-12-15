@@ -40,6 +40,7 @@
             numericUpDownStock = new NumericUpDown();
             lbProveedor = new Label();
             CboxProveedor = new ComboBox();
+            lbAvisoStock = new Label();
             barraAcciones = new GBPColmadoNet.UI.Forms.Controles.BarraAcciones();
             btnGuardar = new Button();
             btnLimpiarFormulario = new Button();
@@ -244,7 +245,7 @@
             lbStock.Location = new Point(22, 391);
             lbStock.Name = "lbStock";
             lbStock.TabIndex = 18;
-            lbStock.Text = "Stock inicial";
+            lbStock.Text = "Cantidad esperada";
             // 
             // numericUpDownStock
             // 
@@ -276,6 +277,16 @@
             CboxProveedor.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             CboxProveedor.AutoCompleteSource = AutoCompleteSource.ListItems;
             // 
+            // lbAvisoStock
+            // 
+            lbAvisoStock.ForeColor = Color.DimGray;
+            lbAvisoStock.TextAlign = ContentAlignment.MiddleLeft;
+            lbAvisoStock.Location = new Point(24, 454);
+            lbAvisoStock.Name = "lbAvisoStock";
+            lbAvisoStock.Size = new Size(712, 20);
+            lbAvisoStock.TabIndex = 22;
+            lbAvisoStock.Text = "El stock empieza en 0. La cantidad esperada se suma cuando almacén registre la entrada exacta.";
+            // 
             // barraAcciones
             // 
             barraAcciones.Controls.Add(btnGuardar);
@@ -283,11 +294,11 @@
             barraAcciones.Controls.Add(btnCerrar);
             barraAcciones.Dock = DockStyle.Bottom;
             barraAcciones.FlowDirection = FlowDirection.RightToLeft;
-            barraAcciones.Location = new Point(0, 458);
+            barraAcciones.Location = new Point(0, 492);
             barraAcciones.Name = "barraAcciones";
             barraAcciones.Padding = new Padding(16, 14, 16, 14);
             barraAcciones.Size = new Size(760, 68);
-            barraAcciones.TabIndex = 22;
+            barraAcciones.TabIndex = 23;
             barraAcciones.WrapContents = false;
             // 
             // btnGuardar
@@ -341,7 +352,8 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCerrar;
-            ClientSize = new Size(760, 526);
+            ClientSize = new Size(760, 560);
+            Controls.Add(lbAvisoStock);
             Controls.Add(CboxProveedor);
             Controls.Add(lbProveedor);
             Controls.Add(numericUpDownStock);
@@ -405,6 +417,7 @@
         private System.Windows.Forms.NumericUpDown numericUpDownStock;
         private System.Windows.Forms.Label lbProveedor;
         private System.Windows.Forms.ComboBox CboxProveedor;
+        private System.Windows.Forms.Label lbAvisoStock;
         private GBPColmadoNet.UI.Forms.Controles.BarraAcciones barraAcciones;
         private System.Windows.Forms.Button btnGuardar;
         private System.Windows.Forms.Button btnLimpiarFormulario;

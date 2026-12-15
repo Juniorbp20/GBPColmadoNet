@@ -38,6 +38,13 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             btnLimpiarFormulario.Click += btnLimpiarFormulario_Click;
             txCodigoBarras.KeyDown += txCodigoBarras_KeyDown;
 
+            // Almacén recibe a ciegas: no ve ni cambia la cantidad por recibir.
+            if (!SessionManager.EsAdmin)
+            {
+                lbPorRecibir.Visible = false;
+                numericPorRecibir.Visible = false;
+            }
+
             this.Load += async (s, e) => await CargarCombosYDatos();
         }
 
@@ -124,6 +131,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             numericUpDownPrecioCompra.Value = _producto.PrecioCompra;
             numericUpDownPrecioVenta.Value = _producto.PrecioVenta;
             numericUpDownStock.Value = _producto.Stock ?? 0;
+            numericPorRecibir.Value = _producto.CantidadPorRecibir;
 
             if (_producto.TasaItbis == 18) RbtnItbis18.Checked = true;
             else if (_producto.TasaItbis == 10) RbtnItbis10.Checked = true;
@@ -171,14 +179,14 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                 _producto.Nombre = txNombreProducto.Text.Trim();
                 _producto.PrecioCompra = numericUpDownPrecioCompra.Value;
                 _producto.PrecioVenta = numericUpDownPrecioVenta.Value;
-                _producto.Stock = numericUpDownStock.Value;
                 _producto.TasaItbis = tasa;
                 _producto.CategoriaId = categoriaId;
                 _producto.ProveedorId = proveedorId;
                 _producto.Activo = chkActivo.Checked;
-                _producto.FechaModificacion = DateTime.Now;
 
-                await _productoService.Guardar(_producto);
+                // El stock no se edita aquí: solo cambia con entradas, salidas, ventas y devoluciones.
+                await _productoService.ModificarDatosAsync(_producto,
+                    SessionManager.EsAdmin ? numericPorRecibir.Value : null);
 
                 MessageBox.Show("Producto actualizado correctamente.", "Éxito",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);

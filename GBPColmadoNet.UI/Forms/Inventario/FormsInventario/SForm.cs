@@ -33,7 +33,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             {
                 if (string.IsNullOrWhiteSpace(criterio)) return;
 
-                var resultados = await _service.GetList(p =>
+                var resultados = await _service.GetListWithDetails(p =>
                     p.CodigoBarras == criterio ||
                     p.Nombre.Contains(criterio));
 

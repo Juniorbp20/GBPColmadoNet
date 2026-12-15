@@ -101,6 +101,8 @@ static class Program
         services.AddTransient<CuadreForm>();
         services.AddTransient<VentaRapidaForm>();
         services.AddTransient<EForm>();
+        services.AddTransient<GBPColmadoNet.UI.Forms.Inventario.PorRecibir.PorRecibirList>();
+        services.AddTransient<GBPColmadoNet.UI.Forms.Inventario.PorRecibir.PorRecibirForm>();
         services.AddTransient<ModificarInventarioForm>();
         services.AddTransient<SForm>();
         services.AddTransient<InfoForm>();
