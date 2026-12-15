@@ -104,6 +104,7 @@ namespace GBPColmadoNet.UI.Services
             }
 
             BorrarAntiguos(carpeta, bd);
+            CopiarLogo(GBPColmadoNet.UI.Forms.Controles.LogoNegocio.Ruta, carpeta);
             return ResultadoRespaldo.Ok(archivo);
         }
 
@@ -153,6 +154,17 @@ namespace GBPColmadoNet.UI.Services
             {
                 return [];
             }
+        }
+
+        /// <summary>
+        /// El logo no está en la base de datos: se copia junto a los respaldos (siempre el más reciente)
+        /// para no perderlo si se reinstala el equipo. Sin errores: el respaldo de la base ya está hecho.
+        /// </summary>
+        public static void CopiarLogo(string logo, string carpeta)
+        {
+            if (!File.Exists(logo)) return;
+            try { File.Copy(logo, Path.Combine(carpeta, Path.GetFileName(logo)), true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
         public static void BorrarAntiguos(string carpeta, string bd)

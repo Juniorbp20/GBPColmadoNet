@@ -16,7 +16,6 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         private readonly RespaldoService _respaldoService;
         private ConfiguracionesNegocio? _configuracionActual;
         private string? _nuevaRutaLogo;
-        private readonly string _logoPath = LogoNegocio.Ruta;
 
         public ConfiguracionForm()
         {
@@ -118,7 +117,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             CargarImpresoras();
 
             // Cargar logo si existe
-            picLogoPreview.Image = LogoNegocio.Cargar(_logoPath);
+            picLogoPreview.Image = LogoNegocio.Cargar();
 
             _configuracionActual = await _configService.ObtenerConfiguracionAsync();
             try { await MostrarEstadoRespaldoAsync(); }
@@ -235,7 +234,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
                 {
                     try
                     {
-                        File.Copy(_nuevaRutaLogo, _logoPath, true);
+                        LogoNegocio.Guardar(_nuevaRutaLogo);
                     }
                     catch (Exception ex)
                     {

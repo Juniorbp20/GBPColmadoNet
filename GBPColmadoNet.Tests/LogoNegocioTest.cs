@@ -30,6 +30,73 @@ namespace GBPColmadoNet.Tests
         }
 
         [Fact]
+        public void MoverDesdeRutaAnterior_CopiaElLogoAlLugarNuevo()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "GBPLogoTest_" + Guid.NewGuid());
+            try
+            {
+                Directory.CreateDirectory(dir);
+                string anterior = Path.Combine(dir, "SystemLogo.png");
+                using (var bmp = new Bitmap(4, 4)) bmp.Save(anterior);
+                string nueva = Path.Combine(dir, "nueva", "SystemLogo.png");
+
+                LogoNegocio.MoverDesdeRutaAnterior(anterior, nueva);
+
+                Assert.True(File.Exists(nueva));
+                using var cargado = LogoNegocio.Cargar(nueva);
+                Assert.NotNull(cargado);
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
+
+        [Fact]
+        public void MoverDesdeRutaAnterior_NoPisaUnLogoQueYaEsta()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "GBPLogoTest_" + Guid.NewGuid());
+            try
+            {
+                Directory.CreateDirectory(dir);
+                string anterior = Path.Combine(dir, "viejo.png");
+                string nueva = Path.Combine(dir, "nuevo.png");
+                using (var bmp = new Bitmap(4, 4)) bmp.Save(anterior);
+                using (var bmp = new Bitmap(8, 8)) bmp.Save(nueva);
+
+                LogoNegocio.MoverDesdeRutaAnterior(anterior, nueva);
+
+                using var cargado = LogoNegocio.Cargar(nueva);
+                Assert.Equal(8, cargado!.Width);
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
+
+        [Fact]
+        public void CopiarLogo_LoDejaJuntoALosRespaldos()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "GBPLogoTest_" + Guid.NewGuid());
+            try
+            {
+                string respaldos = Path.Combine(dir, "Respaldos");
+                Directory.CreateDirectory(respaldos);
+                string logo = Path.Combine(dir, "SystemLogo.png");
+                using (var bmp = new Bitmap(4, 4)) bmp.Save(logo);
+
+                GBPColmadoNet.UI.Services.RespaldoService.CopiarLogo(logo, respaldos);
+
+                Assert.True(File.Exists(Path.Combine(respaldos, "SystemLogo.png")));
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
+
+        [Fact]
         public void Cargar_SinArchivo_DevuelveNull()
         {
             Assert.Null(LogoNegocio.Cargar(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".png")));
