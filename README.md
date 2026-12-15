@@ -24,12 +24,10 @@ GBPColmadoNet/
 │   │   │   ├── Cliente/          <-- Gestión de Perfiles
 │   │   │   └── CuentasPorCobrar/ <-- Control de Créditos y Fíaos
 │   │   ├── Configuracion/        <-- Usuarios, Roles y Ajustes
-│   │   ├── Historial/            
-│   │   │   ├── HClienteList/     <-- Auditoría de Clientes
-│   │   │   ├── HProveedorList/   <-- Auditoría de Proveedores
-│   │   │   └── HVentasList/      <-- Registro Histórico de Ventas
+│   │   ├── Historial/            <-- Ventas, clientes, proveedores, bitácora y movimientos de inventario
 │   │   ├── Inventario/           
-│   │   │   ├── FormsInventario/  <-- Productos y Categorías
+│   │   │   ├── FormsInventario/  <-- Productos, entradas/salidas y abrir paquete
+│   │   │   ├── PorRecibir/       <-- Mercancía por recibir y lista de lo que hay que pedir
 │   │   │   └── Devoluciones/     <-- Gestión de Mercancía Devuelta
 │   │   ├── Proveedor/            <-- Registro de Suplidores
 │   │   ├── Ventas/               <-- Facturación, Apertura y Cuadre de Caja
@@ -46,26 +44,55 @@ GBPColmadoNet/
 
 **Persistencia:** Entity Framework Core con SQL Server Express.
 
+**Reportes:** QuestPDF para tickets y reportes de cierre.
+
 **Pruebas:** xUnit para pruebas unitarias de todos los servicios.
 
 # Funcionalidades Clave
-**Gestión de Autenticación:** Sistema de login con control de usuarios y roles (Administrador, Empleado).
+**Usuarios y roles:** inicio de sesión con tres roles. **Administrador** ve y configura todo; **Cajero** vende, cobra fiados y cuadra la caja; **Almacén** registra la mercancía que entra y sale.
 
-**Gestión de Inventario:** Control total sobre entradas y salidas de productos con soporte para códigos de barras, categorías y unidades de medida.
+**Productos y unidad de venta:** cada producto se vende de una sola forma: por **unidad**, por **paquete** (indicando cuántas unidades trae), por **libra** u **onza**. El precio y el stock están en esa unidad. Si un artículo se vende suelto y en paquete, son dos productos.
 
-**Módulo de Ventas:** Interfaz optimizada para el despacho rápido de clientes con gestión de carrito de compras.
+**Abrir paquete:** un paquete puede vincularse a su producto suelto (el paquete de 12 galletas con la galleta suelta). Al abrirlo se resta un paquete y se suman sus unidades al suelto. Venta rápida lo ofrece sola cuando no alcanzan las unidades sueltas.
 
-**Control de Caja:** Apertura y cuadre de caja diaria con generación de reportes de cierre.
+**Stock mínimo y Por pedir:** cada producto tiene su stock mínimo (5 si no se indica). La pantalla **Por pedir** lista lo que está en el mínimo o por debajo, por proveedor, con una cantidad sugerida, y el administrador lo pasa a Por recibir. El panel principal avisa del stock crítico según el mínimo de cada producto.
 
-**Control de Créditos (Fíaos):** Seguimiento automatizado de saldos pendientes por cliente con alertas de límite excedido y sistema de abonos.
+**Mercancía por recibir y conteo a ciegas:** el administrador indica cuánto espera recibir de cada producto; almacén cuenta la mercancía sin ver ese número y la entrada solo se registra si coincide. Después de **3 conteos que no coinciden** la entrada se bloquea, queda en la bitácora y el administrador recibe un aviso en el panel principal para revisarla y desbloquearla.
 
-**Gestión de Proveedores:** Registro y seguimiento de proveedores con historial de compras.
+**Historial de movimientos (kardex):** cada cambio de stock (venta, entrada, salida con motivo, devolución, ajuste, paquete abierto) queda registrado con el stock anterior y el resultante, el usuario y la fecha.
 
-**Devoluciones:** Control de mercancía devuelta por clientes o proveedores.
+**Módulo de Ventas:** interfaz para el despacho rápido con carrito de compras, ITBIS y venta por peso.
 
-**Bitácora:** Registro de auditoría de todas las operaciones del sistema.
+**Control de Caja:** apertura y cuadre de caja diaria con reporte de cierre.
 
-**Configuración:** Ajustes globales del negocio incluyendo límites de crédito, moneda y datos de la empresa.
+**Control de Créditos (Fiaos):** saldos pendientes por cliente, límite de crédito y abonos. Un abono no puede ser mayor que la deuda ni aplicarse a una cuenta saldada; el sistema indica cuánto devolver.
+
+**Respaldos:** desde Configuración se hace un respaldo de la base de datos con un clic, y se hace uno automático al cerrar la caja. Se guardan en `C:\GBPColmado\Respaldos` (se puede cambiar, por ejemplo a una memoria USB) y se conservan los 30 más recientes. Copie los respaldos fuera del equipo con regularidad.
+
+**Gestión de Proveedores:** registro y seguimiento de proveedores con historial de compras.
+
+**Devoluciones:** control de mercancía devuelta por clientes o proveedores.
+
+**Bitácora:** registro de auditoría de las operaciones del sistema.
+
+**Configuración:** datos del negocio, ticket, impresora, usuarios y respaldos.
+
+# Instalación
+1. Instale **SQL Server Express** y el **SDK de .NET 10**.
+2. Revise la cadena de conexión en `GBPColmadoNet.UI/App.config` (por defecto `Server=.\SQLEXPRESS;Database=GBPColmadoDB;Trusted_Connection=True`).
+3. Cree o actualice la base de datos. Repita este paso cada vez que baje una versión nueva, porque la aplicación no lo hace sola:
+
+```powershell
+dotnet ef database update --project GBPColmadoNet.Data --startup-project GBPColmadoNet.Data
+```
+
+4. Ejecute la aplicación:
+
+```powershell
+dotnet run --project GBPColmadoNet.UI
+```
+
+Para correr las pruebas: `dotnet test`.
 
 # Resultados de los test
 

@@ -21,6 +21,34 @@ namespace GBPColmadoNet.UI.Forms.Controles
             if (!peso) campo.Value = Math.Max(campo.Minimum, decimal.Round(campo.Value));
         }
 
+        /// <summary>Llena "Producto suelto" con los productos que no son paquete (sin el propio producto).</summary>
+        public static void CargarSueltos(ComboBox combo, IEnumerable<Producto> productos, int? excluirId, int? seleccionado)
+        {
+            combo.DisplayMember = nameof(Producto.Nombre);
+            combo.ValueMember = nameof(Producto.ProductoId);
+            combo.DataSource = productos
+                .Where(p => p.UnidadVenta != UnidadVenta.Paquete && p.ProductoId != excluirId)
+                .OrderBy(p => p.Nombre)
+                .ToList();
+            if (seleccionado is int id) combo.SelectedValue = id;
+            else { combo.SelectedIndex = -1; combo.Text = ""; }
+        }
+
+        /// <summary>El producto suelto elegido; null si no hay o si lo escrito no está en la lista.</summary>
+        public static int? SueltoElegido(ComboBox combo) =>
+            combo.SelectedItem is Producto p && p.Nombre == combo.Text.Trim() ? p.ProductoId : null;
+
+        /// <summary>Activa "Producto suelto" solo en paquetes y pone la unidad al stock mínimo.</summary>
+        public static void AjustarPaqueteYMinimo(string unidad, ComboBox sueltos, Label lblSueltos, NumericUpDown minimo, Label lblMinimo)
+        {
+            bool paquete = unidad == UnidadVenta.Paquete;
+            sueltos.Enabled = paquete;
+            lblSueltos.Enabled = paquete;
+            if (!paquete) { sueltos.SelectedIndex = -1; sueltos.Text = ""; }
+            lblMinimo.Text = $"Stock mínimo ({UnidadVenta.Abreviatura(unidad)})";
+            AjustarCantidad(minimo, unidad);
+        }
+
         /// <summary>
         /// Prepara "Se vende por" y "Unidades que trae el paquete" en Nuevo/Modificar producto.
         /// <paramref name="alCambiar"/> se llama con la unidad elegida.

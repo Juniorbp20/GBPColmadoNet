@@ -14,6 +14,10 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
         [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public int? ProductoId { get; set; }
 
+        /// <summary>Cantidad propuesta (desde Por pedir) si el producto todavía no tiene cantidad por recibir.</summary>
+        [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public decimal? CantidadSugerida { get; set; }
+
         public PorRecibirForm(ProductoService service)
         {
             InitializeComponent();
@@ -61,7 +65,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             UnidadUI.AjustarCantidad(numStock, p.UnidadVenta);
             UnidadUI.AjustarCantidad(numCantidad, p.UnidadVenta);
             numStock.Value = Math.Min(numStock.Maximum, Math.Max(0, p.Stock ?? 0));
-            numCantidad.Value = Math.Min(numCantidad.Maximum, p.CantidadPorRecibir);
+            decimal cantidad = p.CantidadPorRecibir > 0 || p.ProductoId != ProductoId ? p.CantidadPorRecibir : CantidadSugerida ?? 0;
+            numCantidad.Value = Math.Min(numCantidad.Maximum, cantidad);
         }
 
         private async void btnGuardar_Click(object sender, EventArgs e)

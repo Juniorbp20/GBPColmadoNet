@@ -6,6 +6,8 @@ using System.Linq.Expressions;
 
 namespace GBPColmadoNet.UI.Services
 {
+    public enum ResultadoAbrirPaquete { Abierto, ProductoNoEncontrado, NoEsPaquete, SinProductoSuelto, CantidadInvalida, StockInsuficiente }
+
     public enum ResultadoSalida { Registrada, ProductoNoEncontrado, CantidadInvalida, StockInsuficiente }
 
     public enum ResultadoEntrada
@@ -180,6 +182,63 @@ namespace GBPColmadoNet.UI.Services
             return true;
         }
 
+        /// <summary>
+        /// Abre paquetes para vender suelto: resta los paquetes y suma sus unidades al producto suelto
+        /// vinculado, en un solo guardado y con los dos movimientos en el historial.
+        /// </summary>
+        public async Task<ResultadoAbrirPaquete> AbrirPaqueteAsync(int paqueteId, decimal paquetes)
+        {
+            var paquete = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == paqueteId);
+            if (paquete == null) return ResultadoAbrirPaquete.ProductoNoEncontrado;
+            if (paquete.UnidadVenta != UnidadVenta.Paquete || (paquete.UnidadesPorPaquete ?? 0) < 1) return ResultadoAbrirPaquete.NoEsPaquete;
+            if (paquete.ProductoSueltoId is not int sueltoId) return ResultadoAbrirPaquete.SinProductoSuelto;
+            if (!UnidadVenta.CantidadValida(UnidadVenta.Paquete, paquetes)) return ResultadoAbrirPaquete.CantidadInvalida;
+            if (paquetes > (paquete.Stock ?? 0)) return ResultadoAbrirPaquete.StockInsuficiente;
+
+            var suelto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == sueltoId);
+            if (suelto == null) return ResultadoAbrirPaquete.SinProductoSuelto;
+
+            decimal unidades = paquetes * paquete.UnidadesPorPaquete!.Value;
+            int? usuario = SessionManager.CurrentUser?.UsuarioId;
+            Kardex.Mover(context, paquete, -paquetes, TiposMovimiento.PaqueteAbierto, usuario,
+                nota: $"Pasa a {suelto.Nombre}: +{unidades:0.##}");
+            Kardex.Mover(context, suelto, unidades, TiposMovimiento.PaqueteAbierto, usuario,
+                nota: $"De {paquetes:0.##} {paquete.Nombre}");
+            await context.SaveChangesAsync();
+            return ResultadoAbrirPaquete.Abierto;
+        }
+
+        /// <summary>Paquete activo con stock que se abre en este producto suelto (null si no hay).</summary>
+        public async Task<Producto?> PaqueteParaAsync(int sueltoId)
+        {
+            return await context.Productos.AsNoTracking()
+                .Where(p => p.ProductoSueltoId == sueltoId && p.Activo != false && p.UnidadVenta == UnidadVenta.Paquete
+                            && p.UnidadesPorPaquete > 0 && p.Stock > 0)
+                .OrderByDescending(p => p.Stock)
+                .FirstOrDefaultAsync();
+        }
+
+        /// <summary>Productos activos en su stock mínimo o por debajo: lo que hay que pedir.</summary>
+        public async Task<List<Producto>> GetPorPedirAsync()
+        {
+            return await context.Productos.AsNoTracking()
+                .Include(p => p.Proveedor)
+                .Where(p => p.Activo != false && (p.Stock ?? 0) <= (p.StockMinimo ?? Producto.StockMinimoPredeterminado))
+                .OrderBy(p => p.Proveedor != null ? p.Proveedor.Nombre : "")
+                .ThenBy(p => p.Nombre)
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Cuánto pedir para llegar al doble del mínimo (al menos 1). Entero si no se vende por peso.
+        /// </summary>
+        public static decimal CantidadSugerida(Producto p)
+        {
+            decimal objetivo = Math.Max(2 * p.StockMinimoEfectivo, 1);
+            decimal falta = Math.Max(objetivo - Math.Max(p.Stock ?? 0, 0), 1);
+            return UnidadVenta.EsPorPeso(p.UnidadVenta) ? Math.Round(falta, 2) : Math.Ceiling(falta);
+        }
+
         /// <summary>Historial de stock, del más reciente al más viejo.</summary>
         public async Task<List<MovimientoInventario>> GetMovimientosAsync(int? productoId, string? texto, DateTime desde, DateTime hasta, int maximo = 2000)
         {
@@ -248,6 +307,9 @@ namespace GBPColmadoNet.UI.Services
             producto.Activo = datos.Activo;
             producto.UnidadVenta = datos.UnidadVenta;
             producto.UnidadesPorPaquete = datos.UnidadVenta == UnidadVenta.Paquete ? datos.UnidadesPorPaquete : null;
+            producto.ProductoSueltoId = datos.UnidadVenta == UnidadVenta.Paquete && datos.ProductoSueltoId != datos.ProductoId
+                ? datos.ProductoSueltoId : null;
+            producto.StockMinimo = datos.StockMinimo;
             if (cantidadPorRecibir.HasValue) AsignarPorRecibir(producto, cantidadPorRecibir.Value);
             producto.FechaModificacion = DateTime.Now;
             await context.SaveChangesAsync();

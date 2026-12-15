@@ -42,6 +42,7 @@ namespace GBPColmadoNet.UI.Forms
 
             GBPColmadoNet.UI.Forms.Controles.UnidadUI.ConfigurarSelector(cmbUnidad, numUnidadesPaquete, lbUnidadesPaquete, AlCambiarUnidad);
             numUnidadesPaquete.ValueChanged += (s, e) => AlCambiarUnidad(UnidadElegida);
+            numStockMinimo.Value = Producto.StockMinimoPredeterminado;
 
             // La cantidad esperada la define solo el administrador (almacén la recibe a ciegas).
             if (!SessionManager.EsAdmin)
@@ -65,6 +66,7 @@ namespace GBPColmadoNet.UI.Forms
             lbPrecioVenta.Text = $"Precio de venta (RD$ {por})";
             lbStock.Text = $"Cantidad esperada ({UnidadVenta.Abreviatura(unidad)})";
             GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericUpDownStock, unidad);
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarPaqueteYMinimo(unidad, cmbProductoSuelto, lbProductoSuelto, numStockMinimo, lbStockMinimo);
         }
 
         private string UnidadElegida => cmbUnidad.SelectedItem as string ?? UnidadVenta.Unidad;
@@ -217,6 +219,8 @@ namespace GBPColmadoNet.UI.Forms
                     TasaItbis = tasa,
                     UnidadVenta = UnidadElegida,
                     UnidadesPorPaquete = UnidadesPorPaqueteElegidas,
+                    ProductoSueltoId = UnidadElegida == UnidadVenta.Paquete ? GBPColmadoNet.UI.Forms.Controles.UnidadUI.SueltoElegido(cmbProductoSuelto) : null,
+                    StockMinimo = numStockMinimo.Value,
                     Activo = true,
                     CategoriaId = categoriaId,
                     ProveedorId = proveedorId,
@@ -290,6 +294,13 @@ namespace GBPColmadoNet.UI.Forms
                 valid = false;
             }
 
+            if (UnidadElegida == UnidadVenta.Paquete && !string.IsNullOrWhiteSpace(cmbProductoSuelto.Text) &&
+                GBPColmadoNet.UI.Forms.Controles.UnidadUI.SueltoElegido(cmbProductoSuelto) == null)
+            {
+                errorProviderES.SetError(cmbProductoSuelto, "Elija el producto suelto de la lista (o déjelo vacío).");
+                valid = false;
+            }
+
             if (CboxCategoria.SelectedValue == null && string.IsNullOrWhiteSpace(CboxCategoria.Text))
             {
                 errorProviderES.SetError(CboxCategoria, "Debe seleccionar una categoría.");
@@ -318,6 +329,7 @@ namespace GBPColmadoNet.UI.Forms
             numericUpDownPrecioVenta.Value = 0;
             numericUpDownStock.Value = 0;
             cmbUnidad.SelectedItem = UnidadVenta.Unidad;
+            numStockMinimo.Value = Producto.StockMinimoPredeterminado;
             EbtnNoItebis.Checked = false;
             RbtnItbis10.Checked = false;
             RbtnItbis18.Checked = false;
@@ -350,6 +362,9 @@ namespace GBPColmadoNet.UI.Forms
                 CboxProveedor.ValueMember = "ProveedorId";
                 CboxProveedor.SelectedIndex = -1;
                 CboxProveedor.Text = "";
+
+                GBPColmadoNet.UI.Forms.Controles.UnidadUI.CargarSueltos(cmbProductoSuelto,
+                    await _productoService.GetList(p => p.Activo != false), null, null);
             }
             catch (Exception ex)
             {

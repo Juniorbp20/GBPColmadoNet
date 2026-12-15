@@ -89,6 +89,18 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             await LoadDataAsync();
         }
 
+        private async void btnAbrirPaquete_Click(object sender, EventArgs e)
+        {
+            if (productoDataGridView.CurrentRow?.DataBoundItem is not ListarModel entidad)
+            {
+                MessageBox.Show("Seleccione el paquete que quiere abrir.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            var form = Program.ServiceProvider.GetRequiredService<AbrirPaqueteForm>();
+            form.PaqueteId = entidad.ProductoId;
+            if (form.ShowDialog(this) == DialogResult.OK) await LoadDataAsync();
+        }
+
         private void btnMovimientos_Click(object sender, EventArgs e)
         {
             if (productoDataGridView.CurrentRow?.DataBoundItem is not ListarModel entidad)

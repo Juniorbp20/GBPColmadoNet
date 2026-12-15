@@ -25,6 +25,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             btnEntradaProductos = new Button();
             lbSalidaProductoss = new Button();
             btnMovimientos = new Button();
+            btnAbrirPaquete = new Button();
             btnELiminar = new Button();
             btnToggleVista = new Button();
             pnlBuscar = new Panel();
@@ -67,6 +68,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             flpAcciones.Controls.Add(btnEntradaProductos);
             flpAcciones.Controls.Add(lbSalidaProductoss);
             flpAcciones.Controls.Add(btnMovimientos);
+            flpAcciones.Controls.Add(btnAbrirPaquete);
             flpAcciones.Controls.Add(btnELiminar);
             flpAcciones.Controls.Add(btnToggleVista);
             flpAcciones.Dock = DockStyle.Fill;
@@ -133,13 +135,24 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             btnMovimientos.UseVisualStyleBackColor = true;
             btnMovimientos.Click += btnMovimientos_Click;
             // 
+            // btnAbrirPaquete
+            // 
+            btnAbrirPaquete.Font = new Font("Segoe UI", 9.75F);
+            btnAbrirPaquete.Margin = new Padding(0, 0, 8, 0);
+            btnAbrirPaquete.Name = "btnAbrirPaquete";
+            btnAbrirPaquete.Size = new Size(125, 36);
+            btnAbrirPaquete.TabIndex = 5;
+            btnAbrirPaquete.Text = "Abrir paquete";
+            btnAbrirPaquete.UseVisualStyleBackColor = true;
+            btnAbrirPaquete.Click += btnAbrirPaquete_Click;
+            // 
             // btnELiminar
             // 
             btnELiminar.Font = new Font("Segoe UI", 9.75F);
             btnELiminar.Margin = new Padding(0, 0, 8, 0);
             btnELiminar.Name = "btnELiminar";
             btnELiminar.Size = new Size(104, 36);
-            btnELiminar.TabIndex = 5;
+            btnELiminar.TabIndex = 6;
             btnELiminar.Text = "Desactivar";
             btnELiminar.UseVisualStyleBackColor = true;
             btnELiminar.Click += btnELiminar_Click;
@@ -150,7 +163,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             btnToggleVista.Margin = new Padding(0, 0, 8, 0);
             btnToggleVista.Name = "btnToggleVista";
             btnToggleVista.Size = new Size(125, 36);
-            btnToggleVista.TabIndex = 6;
+            btnToggleVista.TabIndex = 7;
             btnToggleVista.Text = "Ver inactivos";
             btnToggleVista.UseVisualStyleBackColor = true;
             btnToggleVista.Click += btnToggleVista_Click;
@@ -221,7 +234,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             Controls.Add(pnlContenido);
             Controls.Add(pnlHerramientas);
             Controls.Add(encabezado);
-            MinimumSize = new Size(1000, 560);
+            MinimumSize = new Size(1160, 560);
             Name = "ListarProductosList";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Productos";
@@ -245,6 +258,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         private System.Windows.Forms.Button btnEntradaProductos;
         private System.Windows.Forms.Button lbSalidaProductoss;
         private System.Windows.Forms.Button btnMovimientos;
+        private System.Windows.Forms.Button btnAbrirPaquete;
         private System.Windows.Forms.Button btnELiminar;
         private System.Windows.Forms.Button btnToggleVista;
         private System.Windows.Forms.Panel pnlBuscar;
