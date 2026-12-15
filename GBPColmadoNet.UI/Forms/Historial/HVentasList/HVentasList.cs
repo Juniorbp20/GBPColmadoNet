@@ -171,7 +171,7 @@ namespace GBPColmadoNet.UI.Forms.Historial.HVentasForm
                                 foreach (var item in venta.VentasDetalles)
                                 {
                                     table.Cell().Text(item.Producto?.Nombre ?? "Desc");
-                                    table.Cell().Text(item.Cantidad.ToString("N2"));
+                                    table.Cell().Text(item.Cantidad.ToString("0.###"));
                                     table.Cell().AlignRight().Text((item.Cantidad * item.PrecioUnitario).ToString("N2"));
                                 }
                             });

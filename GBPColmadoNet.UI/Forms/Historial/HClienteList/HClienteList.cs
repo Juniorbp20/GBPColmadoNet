@@ -28,7 +28,7 @@ namespace GBPColmadoNet.UI.Forms.Historial.HProveedorList
                 new ColumnaTabla("Fecha", "Fecha", 140, "dd/MM/yyyy hh:mm tt"),
                 new ColumnaTabla("Cliente", "Cliente", 170),
                 new ColumnaTabla("Producto", "Producto", 210),
-                new ColumnaTabla("Cantidad", "Cant.", 70, "N2"),
+                new ColumnaTabla("Cantidad", "Cant.", 70, "0.###"),
                 new ColumnaTabla("PrecioUnitario", "Precio", 90, "N2"),
                 new ColumnaTabla("SubTotal", "Subtotal", 100, "N2"));
             ColumnasTabla.MostrarConteo(dgvHistorialCliente, lblConteo, "artículo vendido", "artículos vendidos");
