@@ -104,7 +104,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             var d = CalculoPrecio.Calcular(costo, precioBase, tasa);
 
             lbInfoItbis.Text = $"ITBIS ({tasa}%): RD$ {d.Itbis:N2}";
-            lbVentaFinalItbis.Text = $"Total Cliente: RD$ {d.PrecioFinal:N2}";
+            lbVentaFinalItbis.Text = $"Precio final: RD$ {d.PrecioFinal:N2}";
             lbGanancia.Text = $"Ganancia: RD$ {d.Ganancia:N2}";
             lbGanancia.ForeColor = d.Ganancia <= 0 ? Color.Red : Color.DarkGreen;
         }
@@ -137,10 +137,10 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             RbtnItbis18.Checked = false;
             RbtnItebis28.Checked = false;
 
-            lbInfoItbis.Text = "ITBIS del: (%): RD$ cantidad";
-            lbVentaFinalItbis.Text = "Precio Final de Venta RD$ cantidad";
-            lbGanancia.Text = "Ganancia RD$: Cantidad";
-            lbGanancia.ForeColor = SystemColors.ControlText;
+            lbInfoItbis.Text = "ITBIS: RD$ 0.00";
+            lbVentaFinalItbis.Text = "Precio final: RD$ 0.00";
+            lbGanancia.Text = "Ganancia: RD$ 0.00";
+            lbGanancia.ForeColor = Color.DimGray;
 
             txCodigoBarras.Focus();
             BloquearCampos(false);

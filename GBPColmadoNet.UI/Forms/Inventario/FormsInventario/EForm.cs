@@ -73,6 +73,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                         "Avise al administrador para que la desbloquee en Inventario > Por recibir.",
                         "Entrada bloqueada", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                     _productoActual = null;
+                    RestablecerValores(); // no se puede registrar: no dejar cifras a la vista
                     txCodigoBarras.Focus();
                     txCodigoBarras.SelectAll();
                     return;
@@ -87,6 +88,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                         "El administrador debe definir la cantidad esperada en el producto antes de registrar la entrada.",
                         "Sin mercancía por recibir", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     _productoActual = null;
+                    RestablecerValores(); // no se puede registrar: no dejar cifras a la vista
                     txCodigoBarras.Focus();
                     txCodigoBarras.SelectAll();
                 }

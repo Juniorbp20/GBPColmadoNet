@@ -158,7 +158,7 @@ namespace GBPColmadoNet.UI.Forms
             decimal margenReal = d.MargenPorcentaje;
 
             lbInfoItbis.Text = $"ITBIS ({tasa}%): RD$ {d.Itbis:N2}";
-            lbVentaFinalItbis.Text = $"Total Cliente: RD$ {d.PrecioFinal:N2}";
+            lbVentaFinalItbis.Text = $"Precio final: RD$ {d.PrecioFinal:N2}";
             lbGanancia.Text = $"Ganancia: RD$ {d.Ganancia:N2} ({margenReal:N1}%)";
 
             bool margenBajo = precioCompra > 0 && margenReal < _margenConfigurado;
@@ -337,7 +337,7 @@ namespace GBPColmadoNet.UI.Forms
             txCodigoBarras.Focus();
             _precioVentaCalculadoAutomaticamente = true;
             lbInfoItbis.Text = $"ITBIS ({_itbisConfigurado}%): RD$ 0.00";
-            lbVentaFinalItbis.Text = "Total Cliente: RD$ 0.00";
+            lbVentaFinalItbis.Text = "Precio final: RD$ 0.00";
             lbGanancia.Text = "Ganancia: RD$ 0.00 (0%)";
             lbGanancia.ForeColor = Color.Black;
         }
