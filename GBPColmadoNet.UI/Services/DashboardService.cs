@@ -5,7 +5,7 @@ namespace GBPColmadoNet.UI.Services
 {
     public sealed record VentaDia(DateTime Dia, decimal Total);
 
-    public sealed record ProductoStockCritico(string Nombre, decimal Stock);
+    public sealed record ProductoStockCritico(string Nombre, decimal Stock, decimal Minimo, string Unidad);
 
     public sealed record VentaReciente(int VentaId, DateTime? Fecha, string Cliente, decimal Total);
 
@@ -30,7 +30,7 @@ namespace GBPColmadoNet.UI.Services
     /// <summary>Consultas del panel principal. No modifica datos.</summary>
     public class DashboardService(ColmadoContext context)
     {
-        public const decimal UmbralStockCritico = 5m;
+        public const decimal UmbralStockCritico = GBPColmadoNet.Data.Models.Producto.StockMinimoPredeterminado;
         public const int DiasGrafico = 7;
 
         public async Task<DashboardResumen> ObtenerResumenAsync(DateTime? hoy = null)
@@ -42,12 +42,16 @@ namespace GBPColmadoNet.UI.Services
             var productosActivos = await context.Productos.AsNoTracking()
                 .CountAsync(p => p.Activo == true);
 
-            var stockCritico = await context.Productos.AsNoTracking()
-                .Where(p => p.Activo == true && (p.Stock ?? 0) <= UmbralStockCritico)
+            var stockCriticoDatos = await context.Productos.AsNoTracking()
+                .Where(p => p.Activo == true && (p.Stock ?? 0) <= (p.StockMinimo ?? UmbralStockCritico))
                 .OrderBy(p => p.Stock)
                 .ThenBy(p => p.Nombre)
-                .Select(p => new ProductoStockCritico(p.Nombre, p.Stock ?? 0))
+                .Select(p => new { p.Nombre, p.Stock, p.StockMinimo, p.UnidadVenta })
                 .ToListAsync();
+            var stockCritico = stockCriticoDatos
+                .Select(p => new ProductoStockCritico(p.Nombre, p.Stock ?? 0, p.StockMinimo ?? UmbralStockCritico,
+                    GBPColmadoNet.Data.Models.UnidadVenta.Abreviatura(p.UnidadVenta)))
+                .ToList();
 
             var ventasPeriodo = await context.Ventas.AsNoTracking()
                 .Where(v => v.Fecha >= desde && v.Fecha < manana)

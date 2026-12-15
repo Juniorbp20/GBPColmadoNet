@@ -46,4 +46,20 @@ public partial class Producto
 
     [NotMapped]
     public string UnidadAbreviada => Models.UnidadVenta.Abreviatura(UnidadVenta);
+
+    /// <summary>
+    /// En un paquete: el producto que se vende suelto (las galletas sueltas del paquete de 12).
+    /// "Abrir paquete" resta un paquete y suma sus unidades a este producto.
+    /// </summary>
+    public int? ProductoSueltoId { get; set; }
+
+    public virtual Producto? ProductoSuelto { get; set; }
+
+    /// <summary>Stock con el que el producto ya hay que pedirlo (null = <see cref="StockMinimoPredeterminado"/>).</summary>
+    public decimal? StockMinimo { get; set; }
+
+    public const decimal StockMinimoPredeterminado = 5m;
+
+    [NotMapped]
+    public decimal StockMinimoEfectivo => StockMinimo ?? StockMinimoPredeterminado;
 }

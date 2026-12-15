@@ -13,6 +13,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         private readonly CategoriaService _categoriaService;
         private readonly ProveedorService _proveedorService;
         private Producto _producto;
+        private List<Producto> _sueltos = new();
         private ErrorProvider errorProviderES;
 
         public ModificarInventarioForm(ProductoService productoService,
@@ -62,6 +63,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             lbPorRecibir.Text = $"Cantidad por recibir ({abrev})";
             GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericUpDownStock, unidad);
             GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericPorRecibir, unidad);
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarPaqueteYMinimo(unidad, cmbProductoSuelto, lbProductoSuelto, numStockMinimo, lbStockMinimo);
         }
 
         private string UnidadElegida => cmbUnidad.SelectedItem as string ?? UnidadVenta.Unidad;
@@ -130,6 +132,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                 CboxProveedor.DisplayMember = "Nombre";
                 CboxProveedor.ValueMember = "ProveedorId";
 
+                _sueltos = await _productoService.GetList(p => p.Activo != false);
+
                 if (_producto != null)
                 {
                     CargarDatosProducto();
@@ -152,6 +156,9 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             cmbUnidad.SelectedItem = UnidadVenta.Todas.Contains(_producto.UnidadVenta) ? _producto.UnidadVenta : UnidadVenta.Unidad;
             numUnidadesPaquete.Value = _producto.UnidadesPorPaquete ?? 0;
             AlCambiarUnidad(UnidadElegida);
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.CargarSueltos(cmbProductoSuelto, _sueltos, _producto.ProductoId,
+                _producto.UnidadVenta == UnidadVenta.Paquete ? _producto.ProductoSueltoId : null);
+            numStockMinimo.Value = Math.Min(numStockMinimo.Maximum, _producto.StockMinimoEfectivo);
             numericUpDownStock.Value = _producto.Stock ?? 0;
             numericPorRecibir.Value = _producto.CantidadPorRecibir;
 
@@ -215,6 +222,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                 _producto.Activo = chkActivo.Checked;
                 _producto.UnidadVenta = UnidadElegida;
                 _producto.UnidadesPorPaquete = UnidadesPorPaqueteElegidas;
+                _producto.ProductoSueltoId = UnidadElegida == UnidadVenta.Paquete ? GBPColmadoNet.UI.Forms.Controles.UnidadUI.SueltoElegido(cmbProductoSuelto) : null;
+                _producto.StockMinimo = numStockMinimo.Value;
 
                 // El stock no se edita aquí: solo cambia con entradas, salidas, ventas y devoluciones.
                 await _productoService.ModificarDatosAsync(_producto,
@@ -273,6 +282,13 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             if (GBPColmadoNet.UI.Services.ProductoService.ErrorUnidad(UnidadElegida, UnidadesPorPaqueteElegidas) is { } errorUnidad)
             {
                 errorProviderES.SetError(UnidadElegida == UnidadVenta.Paquete ? numUnidadesPaquete : cmbUnidad, errorUnidad);
+                valid = false;
+            }
+
+            if (UnidadElegida == UnidadVenta.Paquete && !string.IsNullOrWhiteSpace(cmbProductoSuelto.Text) &&
+                GBPColmadoNet.UI.Forms.Controles.UnidadUI.SueltoElegido(cmbProductoSuelto) == null)
+            {
+                errorProviderES.SetError(cmbProductoSuelto, "Elija el producto suelto de la lista (o déjelo vacío).");
                 valid = false;
             }
 

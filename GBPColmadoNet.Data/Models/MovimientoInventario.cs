@@ -36,4 +36,5 @@ public static class TiposMovimiento
     public const string Salida = "Salida";
     public const string Devolucion = "Devolución";
     public const string Cambio = "Cambio";
+    public const string PaqueteAbierto = "Paquete abierto";
 }

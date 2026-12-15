@@ -103,6 +103,14 @@ namespace GBPColmadoNet
                 await CargarDashboardAsync();
             };
 
+            // Stock crítico: abre la lista de lo que hay que pedir (admin y almacén).
+            if (RolesAlmacen.Contains(SessionManager.CurrentRole))
+                foreach (Control tarjeta in new Control[] { _kpiStock, _listaStock })
+                {
+                    tarjeta.Cursor = Cursors.Hand;
+                    tarjeta.Click += async (_, _) => { AbrirPorPedir(); await CargarDashboardAsync(); };
+                }
+
             _contenedor.Controls.AddRange([_avisoConteos, .. _kpis, _grafico, _listaStock, _listaVentas]);
 
             // El orden importa: Fill primero, luego Top y Left.
@@ -287,6 +295,7 @@ namespace GBPColmadoNet
             _menu.AgregarElemento(Iconos.Lista, "Productos", (_, _) => AbrirVentana<ListarProductosList>()).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Recibir, "Por recibir", (_, _) =>
                 AbrirModal<GBPColmadoNet.UI.Forms.Inventario.PorRecibir.PorRecibirList>(RolesAlmacen, "No tiene permisos para ver la mercancía por recibir.")).Mostrar = admin || almacen;
+            _menu.AgregarElemento(Iconos.Alerta, "Por pedir", (_, _) => AbrirPorPedir()).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Devolver, "Devoluciones", (_, _) => AbrirVentana<DevolucionesList>()).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Camion, "Proveedores", (_, _) =>
                 AbrirModal<ProveedorList>(RolesAlmacen, "No tiene permisos para gestionar proveedores.")).Mostrar = admin || almacen;
@@ -334,6 +343,9 @@ namespace GBPColmadoNet
         }
 
         /// <summary>Abre un formulario modal y al cerrarlo actualiza el panel. Devuelve false si no hubo acceso.</summary>
+        private void AbrirPorPedir() =>
+            AbrirModal<GBPColmadoNet.UI.Forms.Inventario.PorRecibir.PorPedirList>(RolesAlmacen, "No tiene permisos para ver lo que hay que pedir.");
+
         private bool AbrirModal<TForm>(string[]? roles = null, string? mensajeDenegado = null) where TForm : Form
         {
             if (!TieneAcceso(roles, mensajeDenegado)) return false;
@@ -444,7 +456,7 @@ namespace GBPColmadoNet
                 r.CuentasPendientes == 1 ? "1 cuenta por cobrar" : $"{r.CuentasPendientes} cuentas por cobrar");
             _kpiProductos.Mostrar(r.ProductosActivos.ToString("N0"), "En el catálogo");
             _kpiStock.Mostrar(r.StockCritico.ToString("N0"),
-                $"Con {DashboardService.UmbralStockCritico:0} unidades o menos",
+                "En su stock mínimo o por debajo",
                 r.StockCritico > 0 ? Rojo : Verde);
 
             bool verAviso = SessionManager.EsAdmin && r.ConteosConFallos > 0;
@@ -468,8 +480,8 @@ namespace GBPColmadoNet
             _listaStock.Mostrar(
                 r.ProductosStockCritico.Select(p => new FilaLista(
                     p.Nombre,
-                    p.Stock <= 0 ? "Sin existencia" : "Quedan pocas unidades",
-                    p.Stock <= 0 ? "Agotado" : $"{p.Stock:0.##} uds",
+                    p.Stock <= 0 ? "Sin existencia" : $"Mínimo: {p.Minimo:0.##}",
+                    p.Stock <= 0 ? "Agotado" : $"{p.Stock:0.##} {p.Unidad}",
                     p.Stock <= 0 ? Rojo : Ambar)),
                 r.StockCritico == 0 ? "Todo el inventario está en niveles normales" :
                     r.StockCritico > r.ProductosStockCritico.Count

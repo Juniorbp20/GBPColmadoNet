@@ -627,6 +627,9 @@ namespace GBPColmadoNet.Data.Migrations
                     b.Property<decimal>("PrecioVenta")
                         .HasColumnType("decimal(18, 2)");
 
+                    b.Property<int?>("ProductoSueltoId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ProveedorId")
                         .HasColumnType("int");
 
@@ -634,6 +637,9 @@ namespace GBPColmadoNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(18, 3)")
                         .HasDefaultValue(0m);
+
+                    b.Property<decimal?>("StockMinimo")
+                        .HasColumnType("decimal(18, 3)");
 
                     b.Property<decimal?>("TasaItbis")
                         .ValueGeneratedOnAdd()
@@ -658,6 +664,8 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasName("PK__Producto__A430AEA3DB3AD134");
 
                     b.HasIndex("CategoriaId");
+
+                    b.HasIndex("ProductoSueltoId");
 
                     b.HasIndex("ProveedorId");
 
@@ -1011,12 +1019,18 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasForeignKey("CategoriaId")
                         .HasConstraintName("FK__Productos__Categ__5629CD9C");
 
+                    b.HasOne("GBPColmadoNet.Data.Models.Producto", "ProductoSuelto")
+                        .WithMany()
+                        .HasForeignKey("ProductoSueltoId");
+
                     b.HasOne("GBPColmadoNet.Data.Models.Proveedore", "Proveedor")
                         .WithMany("Productos")
                         .HasForeignKey("ProveedorId")
                         .HasConstraintName("FK__Productos__Prove__571DF1D5");
 
                     b.Navigation("Categoria");
+
+                    b.Navigation("ProductoSuelto");
 
                     b.Navigation("Proveedor");
                 });

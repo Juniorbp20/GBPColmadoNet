@@ -1,6 +1,7 @@
 using GBPColmadoNet.Data.Models;
 using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
+using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -266,7 +267,45 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             }
         }
 
-        private void BtnAgregarVenta_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Ofrece abrir paquetes del producto suelto que falta. Devuelve true si se abrieron
+        /// (y actualiza el stock en la lista de la venta); false si no hay paquete o el cajero no quiso.
+        /// </summary>
+        private async Task<bool> OfrecerAbrirPaqueteAsync(Producto suelto, decimal falta)
+        {
+            var paquete = await _productoService.PaqueteParaAsync(suelto.ProductoId);
+            if (paquete == null || (paquete.UnidadesPorPaquete ?? 0) < 1)
+            {
+                MessageBox.Show($"Stock insuficiente de \"{suelto.Nombre}\". Disponible: {suelto.Stock ?? 0:0.##}.",
+                    "Stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            int paquetes = (int)Math.Ceiling(falta / paquete.UnidadesPorPaquete!.Value);
+            var respuesta = MessageBox.Show(
+                $"No alcanzan las unidades sueltas de \"{suelto.Nombre}\" (faltan {falta:0.##}).\n\n" +
+                $"Hay {paquete.Stock:0.##} de \"{paquete.Nombre}\" ({paquete.UnidadesPorPaquete} c/u). ¿Abrir paquetes para venderlos sueltos?",
+                "Abrir paquete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (respuesta != DialogResult.Yes) return false;
+
+            var form = Program.ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.Inventario.ESForm.AbrirPaqueteForm>();
+            form.PaqueteId = paquete.ProductoId;
+            form.PaquetesSugeridos = paquetes;
+            if (form.ShowDialog(this) != DialogResult.OK) return false;
+
+            // Refresca el stock de los dos productos en la lista que usa la venta.
+            foreach (int id in new[] { suelto.ProductoId, paquete.ProductoId })
+            {
+                var fresco = await _productoService.Buscar(id);
+                if (fresco == null) continue;
+                var enLista = _productosDisponibles?.FirstOrDefault(p => p.ProductoId == id);
+                if (enLista != null) enLista.Stock = fresco.Stock;
+                if (id == suelto.ProductoId) suelto.Stock = fresco.Stock;
+            }
+            return true;
+        }
+
+        private async void BtnAgregarVenta_Click(object sender, EventArgs e)
         {
             if (cmbProducto.SelectedItem is not Producto prod)
             {
@@ -288,8 +327,15 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
 
             if (stockDisp < (cantActualEnCarrito + cantidadSolicitada))
             {
-                MessageBox.Show($"Stock insuficiente. Disp: {stockDisp}, En Carrito: {cantActualEnCarrito}");
-                return;
+                // Si hay un paquete que se abre en este producto, se ofrece abrirlo antes de rechazar.
+                decimal falta = cantActualEnCarrito + cantidadSolicitada - stockDisp;
+                if (!await OfrecerAbrirPaqueteAsync(prod, falta)) return;
+                stockDisp = prod.Stock ?? 0;
+                if (stockDisp < (cantActualEnCarrito + cantidadSolicitada))
+                {
+                    MessageBox.Show($"Stock insuficiente. Disp: {stockDisp:0.##}, En carrito: {cantActualEnCarrito:0.##}");
+                    return;
+                }
             }
 
             if (itemEnCarrito != null)
