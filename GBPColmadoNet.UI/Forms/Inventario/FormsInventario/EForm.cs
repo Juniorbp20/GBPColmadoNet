@@ -27,6 +27,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Paquete;
             _service = service;
             BloquearCampos(false);
+
+            numericUpDownPrecioCompra.ValueChanged += (_, _) => CalcularValores();
+            numericUpDownPrecioVenta.ValueChanged += (_, _) => CalcularValores();
+            foreach (var rb in new[] { EbtnNoItebis, RbtnItbis10, RbtnItbis18, RbtnItebis28 })
+                rb.CheckedChanged += (_, _) => CalcularValores();
         }
 
         private async void txCodigoBarras_KeyDown(object sender, KeyEventArgs e)
@@ -131,6 +136,40 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             numericUpDownStock.Value = _productoActual.Stock ?? 0;
 
             numericUpDownStockIngresado.Value = 0;
+
+            CalcularValores();
+        }
+
+        private decimal ObtenerTasaSeleccionada()
+        {
+            if (RbtnItbis18.Checked) return 18;
+            if (RbtnItbis10.Checked) return 10;
+            if (RbtnItebis28.Checked) return 28;
+            return 0;
+        }
+
+        private void CalcularValores()
+        {
+            if (_productoActual == null) return;
+
+            decimal costo = numericUpDownPrecioCompra.Value;
+            decimal precioBase = numericUpDownPrecioVenta.Value;
+            decimal tasa = ObtenerTasaSeleccionada();
+
+            var d = CalculoPrecio.Calcular(costo, precioBase, tasa);
+
+            lbInfoItbis.Text = $"ITBIS ({tasa}%): RD$ {d.Itbis:N2}";
+            lbVentaFinalItbis.Text = $"Precio final: RD$ {d.PrecioFinal:N2}";
+            lbGanancia.Text = $"Ganancia: RD$ {d.Ganancia:N2}";
+            lbGanancia.ForeColor = d.Ganancia <= 0 ? Color.Red : Color.DarkGreen;
+        }
+
+        private void RestablecerValores()
+        {
+            lbInfoItbis.Text = "ITBIS: RD$ 0.00";
+            lbVentaFinalItbis.Text = "Precio final: RD$ 0.00";
+            lbGanancia.Text = "Ganancia: RD$ 0.00";
+            lbGanancia.ForeColor = Color.DimGray;
         }
 
         private void BloquearCampos(bool productoEncontrado)
@@ -159,6 +198,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             RbtnItbis10.Checked = false;
             RbtnItbis18.Checked = false;
             RbtnItebis28.Checked = false;
+            RestablecerValores();
             txCodigoBarras.Focus();
             BloquearCampos(false);
         }
