@@ -76,6 +76,63 @@ namespace GBPColmadoNet.Tests
         }
 
         [Fact]
+        public async Task ConfirmarLaMismaCantidadEsperada_TambienDesbloquea()
+        {
+            var db = await SeedAsync();
+            await using var context = TestDbContextFactory.CreateContext(db);
+            var service = new ProductoService(context);
+            for (int i = 0; i < ProductoService.MaxConteosFallidos; i++) await service.RegistrarEntradaAsync(1, 1);
+
+            await service.DefinirPorRecibirAsync(1, 24); // misma cantidad: "Cambiar cantidad" y Guardar
+
+            Assert.Equal(ResultadoEntrada.Registrada, await service.RegistrarEntradaAsync(1, 24));
+        }
+
+        [Fact]
+        public async Task ModificarElProductoSinTocarLaCantidad_NoDesbloquea()
+        {
+            var db = await SeedAsync();
+            await using (var context = TestDbContextFactory.CreateContext(db))
+            {
+                var service = new ProductoService(context);
+                for (int i = 0; i < ProductoService.MaxConteosFallidos; i++) await service.RegistrarEntradaAsync(1, 1);
+            }
+            await using (var context = TestDbContextFactory.CreateContext(db))
+            {
+                var datos = (await context.Productos.FindAsync(1))!;
+                context.ChangeTracker.Clear();
+                datos.PrecioVenta = 60; // el admin cambia el precio y guarda; la cantidad por recibir sigue en 24
+                await new ProductoService(context).ModificarDatosAsync(datos, 24);
+            }
+
+            Assert.Equal(ProductoService.MaxConteosFallidos, (await LeerAsync(db)).ConteosFallidos);
+        }
+
+        [Fact]
+        public async Task DesactivarDesdeUnaListaVieja_NoPisaStockNiConteos()
+        {
+            var db = await SeedAsync();
+            Producto deLaLista;
+            await using (var c = TestDbContextFactory.CreateContext(db))
+                deLaLista = (await c.Productos.AsNoTracking().SingleAsync()); // la lista se cargó antes
+
+            await using (var context = TestDbContextFactory.CreateContext(db))
+            {
+                var service = new ProductoService(context);
+                for (int i = 0; i < ProductoService.MaxConteosFallidos; i++) await service.RegistrarEntradaAsync(1, 1);
+                await service.RegistrarSalidaAsync(1, 2, "dañado");
+            }
+
+            await using (var context = TestDbContextFactory.CreateContext(db))
+                Assert.True(await new ProductoService(context).CambiarActivoAsync(deLaLista.ProductoId, false));
+
+            var p = await LeerAsync(db);
+            Assert.False(p.Activo);
+            Assert.Equal(3m, p.Stock);
+            Assert.Equal(ProductoService.MaxConteosFallidos, p.ConteosFallidos);
+        }
+
+        [Fact]
         public async Task EntradaCorrectaTrasFallos_LoAnotaEnElHistorial()
         {
             var db = await SeedAsync();

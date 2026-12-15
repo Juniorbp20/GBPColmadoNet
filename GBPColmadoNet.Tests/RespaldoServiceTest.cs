@@ -24,6 +24,10 @@ namespace GBPColmadoNet.Tests
                 for (int i = 0; i < RespaldoService.RespaldosAConservar + 5; i++)
                     File.WriteAllText(Path.Combine(carpeta, $"GBPColmadoDB_{inicio.AddDays(i):yyyy-MM-dd_HHmmss}.bak"), "x");
                 File.WriteAllText(Path.Combine(carpeta, "OtraBase_2020-01-01_000000.bak"), "x");
+                // Otra base cuyo nombre empieza igual: sus archivos ordenan antes y no deben contar ni borrarse.
+                for (int i = 0; i < 3; i++)
+                    File.WriteAllText(Path.Combine(carpeta, $"GBPColmadoDB_Pruebas_{inicio.AddDays(i):yyyy-MM-dd_HHmmss}.bak"), "x");
+                File.WriteAllText(Path.Combine(carpeta, "GBPColmadoDB_copia manual.bak"), "x");
                 File.WriteAllText(Path.Combine(carpeta, "notas.txt"), "x");
 
                 RespaldoService.BorrarAntiguos(carpeta, "GBPColmadoDB");
@@ -34,6 +38,8 @@ namespace GBPColmadoNet.Tests
                 Assert.DoesNotContain(quedan, f => f.Name.StartsWith($"GBPColmadoDB_{inicio:yyyy-MM-dd}"));
                 Assert.True(File.Exists(Path.Combine(carpeta, "OtraBase_2020-01-01_000000.bak")));
                 Assert.True(File.Exists(Path.Combine(carpeta, "notas.txt")));
+                Assert.Equal(3, Directory.GetFiles(carpeta, "GBPColmadoDB_Pruebas_*.bak").Length);
+                Assert.True(File.Exists(Path.Combine(carpeta, "GBPColmadoDB_copia manual.bak")));
             }
             finally
             {

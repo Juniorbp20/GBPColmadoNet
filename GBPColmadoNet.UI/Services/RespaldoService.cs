@@ -138,8 +138,14 @@ namespace GBPColmadoNet.UI.Services
         {
             try
             {
-                return new DirectoryInfo(carpeta).Exists
-                    ? new DirectoryInfo(carpeta).GetFiles($"{bd}_*.bak").OrderByDescending(f => f.Name).ToList()
+                // Solo los de esta base con el nombre exacto que pone la app ("GBPColmadoDB_2026-12-15_161208.bak"):
+                // "{bd}_*.bak" también tomaría los de otra base llamada, por ejemplo, "GBPColmadoDB_Pruebas".
+                var nombre = new System.Text.RegularExpressions.Regex(
+                    "^" + System.Text.RegularExpressions.Regex.Escape(bd) + @"_\d{4}-\d{2}-\d{2}_\d{6}\.bak$",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                var dir = new DirectoryInfo(carpeta);
+                return dir.Exists
+                    ? dir.GetFiles($"{bd}_*.bak").Where(f => nombre.IsMatch(f.Name)).OrderByDescending(f => f.Name).ToList()
                     : [];
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
