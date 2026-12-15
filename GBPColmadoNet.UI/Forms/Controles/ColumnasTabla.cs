@@ -78,7 +78,9 @@ namespace GBPColmadoNet.UI.Forms.Controles
             };
         }
 
+        // "N2", "C", "P1"... o personalizados de números como "0.###" o "#,##0.00".
         private static bool EsNumerico(string formato) =>
-            formato.Length > 0 && "NnCcFfPp".Contains(formato[0]) && (formato.Length == 1 || char.IsDigit(formato[1]));
+            formato.Length > 0 && (("NnCcFfPp".Contains(formato[0]) && (formato.Length == 1 || char.IsDigit(formato[1]))) ||
+                                   formato.All(c => c is '0' or '#' or '.' or ','));
     }
 }

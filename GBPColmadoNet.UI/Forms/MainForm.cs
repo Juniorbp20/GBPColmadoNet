@@ -307,6 +307,8 @@ namespace GBPColmadoNet
                 AbrirModal<CuentasPorCobrarList>(RolesAlmacen, "No tiene permisos para gestionar cuentas por cobrar.")).Mostrar = admin || almacen;
 
             _menu.AgregarSeccion("Historial");
+            _menu.AgregarElemento(Iconos.Tendencia, "Reportes", (_, _) =>
+                AbrirModal<GBPColmadoNet.UI.Forms.Reportes.ReportesForm>(RolesAdmin, "Solo el administrador puede ver los reportes.")).Mostrar = admin;
             _menu.AgregarElemento(Iconos.Historial, "Ventas", (_, _) => AbrirModal<HVentasList>()).Mostrar = admin || almacen || cajero;
             _menu.AgregarElemento(Iconos.Paquete, "Movimientos de inventario", (_, _) =>
                 AbrirModal<GBPColmadoNet.UI.Forms.Historial.HMovimientosList.HMovimientosList>(RolesAlmacen, "No tiene permisos para ver los movimientos de inventario.")).Mostrar = admin || almacen;

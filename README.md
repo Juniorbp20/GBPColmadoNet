@@ -30,6 +30,7 @@ GBPColmadoNet/
 │   │   │   ├── PorRecibir/       <-- Mercancía por recibir y lista de lo que hay que pedir
 │   │   │   └── Devoluciones/     <-- Gestión de Mercancía Devuelta
 │   │   ├── Proveedor/            <-- Registro de Suplidores
+│   │   ├── Reportes/             <-- Reportes de ventas, ganancias e inventario
 │   │   ├── Ventas/               <-- Facturación, Apertura y Cuadre de Caja
 │   │   └── MainForm.cs           <-- Panel Principal Categorizado
 │   └── Program.cs                <-- Inyección de Dependencias
@@ -69,7 +70,11 @@ GBPColmadoNet/
 
 **Historial de movimientos (kardex):** cada cambio de stock (venta, entrada, salida con motivo, devolución, ajuste, paquete abierto) queda registrado con el stock anterior y el resultante, el usuario y la fecha.
 
-**Módulo de Ventas:** interfaz para el despacho rápido con carrito de compras, ITBIS y venta por peso.
+**Módulo de Ventas:** interfaz para el despacho rápido con carrito de compras e ITBIS. Muestra el importe de la cantidad antes de agregarla.
+
+**Venta por peso:** botones rápidos (¼, ½, ¾, 1, 1½ y 2 lb; 1 a 16 oz) y venta **por monto**: se escribe lo que quiere gastar el cliente ("50 pesos de queso") y se calcula el peso, con milésimas de libra.
+
+**Reportes (administrador):** para cualquier período (hoy, esta semana, este mes, mes pasado o fechas libres), un resumen con lo vendido, la ganancia estimada y el margen, el número de ventas y el ticket promedio, las devoluciones y el fiado nuevo contra los abonos cobrados. Incluye seis tablas: ventas por día, productos más vendidos, ventas por categoría, ventas por cajero, inventario valorizado (a costo y a precio de venta) y productos con stock que no se vendieron. Todas se exportan a Excel o CSV. La ganancia es estimada porque usa el precio de compra actual de cada producto.
 
 **Control de Caja:** apertura y cuadre de caja diaria con reporte de cierre.
 
