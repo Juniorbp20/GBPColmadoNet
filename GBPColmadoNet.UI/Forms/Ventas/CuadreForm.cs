@@ -143,11 +143,9 @@ namespace GBPColmadoNet.UI.Forms.Ventas
 
                 MessageBox.Show("Cuadre de caja guardado con éxito. Sesión terminada." + avisoRespaldo, "Caja Cerrada", MessageBoxButtons.OK,
                     avisoRespaldo.Contains("ATENCIÓN") ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                // La caja quedó cerrada: la ventana principal termina la sesión y vuelve al login.
                 this.DialogResult = DialogResult.OK;
                 this.Close();
-                
-                // Si el cuadre se guardó con éxito, forzamos el cierre de la app ya que la caja se cerró
-                Application.Exit();
             }
             else
             {

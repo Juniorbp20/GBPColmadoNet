@@ -287,8 +287,7 @@ namespace GBPColmadoNet
             _menu.AgregarSeccion("Ventas");
             _menu.AgregarElemento(Iconos.Carrito, "Venta rápida", (_, _) =>
                 AbrirModal<VentaRapidaForm>(RolesCaja, "No tiene permisos para realizar ventas.")).Mostrar = admin || cajero;
-            _menu.AgregarElemento(Iconos.Calculadora, "Cuadre de caja", (_, _) =>
-                AbrirModal<CuadreForm>(RolesCaja, "No tiene permisos para acceder a cuadre de caja.")).Mostrar = admin || cajero;
+            _menu.AgregarElemento(Iconos.Calculadora, "Cuadre de caja", (_, _) => AbrirCuadre()).Mostrar = admin || cajero;
 
             _menu.AgregarSeccion("Inventario");
             _menu.AgregarElemento(Iconos.Paquete, "Entradas y salidas", (_, _) => AbrirVentana<ListarProductosList>()).Mostrar = admin || almacen;
@@ -324,7 +323,7 @@ namespace GBPColmadoNet
             }).Mostrar = admin;
             _menu.AgregarElemento(Iconos.Info, "Información", (_, _) => AbrirModal<InfoForm>());
 
-            _menu.AgregarElementoPie(Iconos.Salir, "Cerrar sesión", (_, _) => Close());
+            _menu.AgregarElementoPie(Iconos.Salir, "Cerrar sesión", (_, _) => CerrarSesion());
             _menu.Organizar();
         }
 
@@ -512,20 +511,61 @@ namespace GBPColmadoNet
 
         #endregion
 
-        protected override void OnFormClosing(FormClosingEventArgs e)
+        /// <summary>
+        /// True si la ventana se cerró para cambiar de usuario (Cerrar sesión o cuadre guardado):
+        /// Program vuelve a mostrar el login en vez de terminar el programa.
+        /// </summary>
+        public bool VolverAlLogin { get; private set; }
+
+        /// <summary>Con el cuadre guardado la caja queda cerrada y la sesión termina: se vuelve al login.</summary>
+        private void AbrirCuadre()
+        {
+            if (!TieneAcceso(RolesCaja, "No tiene permisos para acceder a cuadre de caja.")) return;
+            DialogResult resultado;
+            using (var form = Program.ServiceProvider.GetRequiredService<CuadreForm>())
+                resultado = form.ShowDialog(this);
+
+            if (resultado == DialogResult.OK) CerrarSesion();
+            else _ = CargarDashboardAsync();
+        }
+
+        private void CerrarSesion()
+        {
+            if (!CajaCuadrada()) return;
+
+            // Las ventanas abiertas (no modales) son de este usuario: se cierran antes de cambiar de sesión.
+            // Si alguna no se deja cerrar (por ejemplo, pide confirmar), no se cierra la sesión.
+            foreach (var abierta in Application.OpenForms.Cast<Form>().Where(f => f != this).ToList())
+            {
+                abierta.Close();
+                if (!abierta.IsDisposed && abierta.Visible) return;
+            }
+
+            VolverAlLogin = true;
+            Close();
+        }
+
+        /// <summary>Admin y Cajero no pueden salir con la caja abierta: avisa y devuelve false.</summary>
+        private bool CajaCuadrada()
         {
             var currentUser = SessionManager.CurrentUser;
-            if (currentUser != null && (currentUser.Rol == "Admin" || currentUser.Rol == "Cajero"))
-            {
-                var cierreCajaService = Program.ServiceProvider.GetRequiredService<CierreCajaService>();
-                var cajaAbierta = Task.Run(() => cierreCajaService.ObtenerCajaAbiertaAsync(currentUser.UsuarioId)).GetAwaiter().GetResult();
+            if (currentUser == null || (currentUser.Rol != "Admin" && currentUser.Rol != "Cajero")) return true;
 
-                if (cajaAbierta != null)
-                {
-                    MessageBox.Show("No puede cerrar el sistema ni la sesión sin antes realizar el cuadre de caja.", "Caja Abierta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    e.Cancel = true;
-                    return;
-                }
+            var cierreCajaService = Program.ServiceProvider.GetRequiredService<CierreCajaService>();
+            var cajaAbierta = Task.Run(() => cierreCajaService.ObtenerCajaAbiertaAsync(currentUser.UsuarioId)).GetAwaiter().GetResult();
+            if (cajaAbierta == null) return true;
+
+            MessageBox.Show("No puede cerrar el sistema ni la sesión sin antes realizar el cuadre de caja.", "Caja Abierta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            // Al cerrar sesión la caja ya se revisó en CerrarSesion (no se pregunta dos veces).
+            if (!VolverAlLogin && !CajaCuadrada())
+            {
+                e.Cancel = true;
+                return;
             }
             _timer.Stop();
             base.OnFormClosing(e);
