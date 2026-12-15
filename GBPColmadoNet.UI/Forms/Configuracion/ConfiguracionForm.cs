@@ -1,4 +1,5 @@
 using GBPColmadoNet.Data.Models;
+using GBPColmadoNet.UI.Forms.Controles;
 using GBPColmadoNet.UI.Services;
 using System;
 using System.Drawing;
@@ -15,7 +16,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         private readonly RespaldoService _respaldoService;
         private ConfiguracionesNegocio? _configuracionActual;
         private string? _nuevaRutaLogo;
-        private readonly string _logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SystemLogo.png");
+        private readonly string _logoPath = LogoNegocio.Ruta;
 
         public ConfiguracionForm()
         {
@@ -117,17 +118,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             CargarImpresoras();
 
             // Cargar logo si existe
-            if (File.Exists(_logoPath))
-            {
-                try
-                {
-                    using (var fs = new FileStream(_logoPath, FileMode.Open, FileAccess.Read))
-                    {
-                        picLogoPreview.Image = Image.FromStream(fs);
-                    }
-                }
-                catch { /* Ignorar error de lectura de imagen */ }
-            }
+            picLogoPreview.Image = LogoNegocio.Cargar(_logoPath);
 
             _configuracionActual = await _configService.ObtenerConfiguracionAsync();
             try { await MostrarEstadoRespaldoAsync(); }

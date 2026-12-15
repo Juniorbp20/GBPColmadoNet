@@ -20,18 +20,7 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
             _usuarioServices = usuarioServices;
             _configuracionService = configuracionService;
 
-            string logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SystemLogo.png");
-            if (File.Exists(logoPath))
-            {
-                try
-                {
-                    // Copia en memoria: así el archivo no queda bloqueado y se puede cambiar desde Configuración.
-                    using var fs = new FileStream(logoPath, FileMode.Open, FileAccess.Read);
-                    using var original = Image.FromStream(fs);
-                    _logo = new Bitmap(original);
-                }
-                catch { /* Ignorar si no se puede cargar */ }
-            }
+            _logo = LogoNegocio.Cargar();
 
             // El logo se dibuja en círculo; sin logo propio, el icono de tienda para que el panel no quede vacío.
             picLogo.Paint += PintarLogo;
@@ -97,6 +86,8 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
             if (config != null && !string.IsNullOrWhiteSpace(config.NombreComercial))
             {
                 lblMarca.Text = config.NombreComercial;
+                // Nombre completo: baja la letra (hasta dos o tres líneas) en vez de cortarlo con "...".
+                LogoNegocio.AjustarFuente(lblMarca, 17F, 10F);
                 this.Text = $"Iniciar sesión · {config.NombreComercial}";
             }
         }

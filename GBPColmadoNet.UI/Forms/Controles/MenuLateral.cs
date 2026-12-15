@@ -54,9 +54,10 @@ namespace GBPColmadoNet.UI.Forms.Controles
                 ForeColor = Color.White,
                 AutoEllipsis = true,
                 TextAlign = ContentAlignment.MiddleLeft,
-                Location = new Point(S(62), S(16)),
-                Height = S(36)
+                Location = new Point(S(62), S(10)),
+                Height = S(48)
             };
+            _lblMarcaIcono.Paint += PintarLogo;
             _btnContraer = new BotonIcono(Iconos.Menu, MenuTexto, MenuHover)
             {
                 Size = new Size(S(36), S(36)),
@@ -96,7 +97,45 @@ namespace GBPColmadoNet.UI.Forms.Controles
             {
                 _lblMarca.Text = value;
                 _toolTip.SetToolTip(_lblMarca, value);
+                AjustarNombre();
             }
+        }
+
+        private Image? _logo;
+
+        /// <summary>Logo del negocio; null muestra el icono de tienda. El menú se queda con la imagen y la libera.</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Image? LogoMarca
+        {
+            get => _logo;
+            set
+            {
+                if (ReferenceEquals(_logo, value)) return;
+                _logo?.Dispose();
+                _logo = value;
+                _lblMarcaIcono.Text = value == null ? Iconos.Tienda : "";
+                _lblMarcaIcono.BackColor = value == null ? Marca : Color.White;
+                _lblMarcaIcono.Invalidate();
+            }
+        }
+
+        private void PintarLogo(object? sender, PaintEventArgs e)
+        {
+            if (_logo == null) return;
+            var g = e.Graphics;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            // Se ajusta sin deformar, centrado en el cuadro.
+            var area = _lblMarcaIcono.ClientRectangle;
+            float escala = Math.Min((float)area.Width / _logo.Width, (float)area.Height / _logo.Height);
+            float ancho = _logo.Width * escala, alto = _logo.Height * escala;
+            g.DrawImage(_logo, (area.Width - ancho) / 2f, (area.Height - alto) / 2f, ancho, alto);
+        }
+
+        /// <summary>El nombre se muestra completo: baja el tamaño de letra y usa dos líneas si hace falta.</summary>
+        private void AjustarNombre()
+        {
+            if (_lblMarca.Width > 0) LogoNegocio.AjustarFuente(_lblMarca, 12F, 8F);
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -202,6 +241,7 @@ namespace GBPColmadoNet.UI.Forms.Controles
             {
                 _btnContraer.Location = new Point(_encabezado.Width - _btnContraer.Width - S(12), S(16));
                 _lblMarca.Width = Math.Max(0, _btnContraer.Left - _lblMarca.Left - S(4));
+                AjustarNombre();
             }
         }
 
@@ -276,7 +316,11 @@ namespace GBPColmadoNet.UI.Forms.Controles
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) _toolTip.Dispose();
+            if (disposing)
+            {
+                _toolTip.Dispose();
+                _logo?.Dispose();
+            }
             base.Dispose(disposing);
         }
     }
