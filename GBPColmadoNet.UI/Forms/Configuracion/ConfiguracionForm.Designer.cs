@@ -45,10 +45,17 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             lblSeccionUsuarios = new Label();
             btnVerUsuarios = new Button();
             btnCrearUsuario = new Button();
+            lblSeccionRespaldo = new Label();
+            lblUltimoRespaldo = new Label();
+            btnRespaldarAhora = new Button();
+            btnAbrirRespaldos = new Button();
+            btnCarpetaRespaldos = new Button();
+            lblCarpetaRespaldos = new Label();
             grpDatosNegocio = new Panel();
             grpParametros = new Panel();
             grpLogo = new Panel();
             grpUsuarios = new Panel();
+            grpRespaldo = new Panel();
             barraAcciones = new GBPColmadoNet.UI.Forms.Controles.BarraAcciones();
             btnGuardar = new Button();
             btnCancelar = new Button();
@@ -59,6 +66,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpParametros.SuspendLayout();
             grpLogo.SuspendLayout();
             grpUsuarios.SuspendLayout();
+            grpRespaldo.SuspendLayout();
             barraAcciones.SuspendLayout();
             SuspendLayout();
             // 
@@ -331,6 +339,69 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             btnCrearUsuario.UseVisualStyleBackColor = true;
             btnCrearUsuario.Click += btnCrearUsuario_Click_1;
             // 
+            // lblSeccionRespaldo
+            // 
+            lblSeccionRespaldo.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblSeccionRespaldo.ForeColor = Color.FromArgb(13, 148, 136);
+            lblSeccionRespaldo.Location = new Point(0, 0);
+            lblSeccionRespaldo.Name = "lblSeccionRespaldo";
+            lblSeccionRespaldo.Size = new Size(252, 24);
+            lblSeccionRespaldo.TabIndex = 0;
+            lblSeccionRespaldo.Text = "Respaldo";
+            // 
+            // lblUltimoRespaldo
+            // 
+            lblUltimoRespaldo.Font = new Font("Segoe UI", 9F);
+            lblUltimoRespaldo.ForeColor = Color.FromArgb(100, 116, 139);
+            lblUltimoRespaldo.Location = new Point(0, 28);
+            lblUltimoRespaldo.Name = "lblUltimoRespaldo";
+            lblUltimoRespaldo.Size = new Size(252, 36);
+            lblUltimoRespaldo.TabIndex = 1;
+            lblUltimoRespaldo.Text = "Último respaldo: —";
+            // 
+            // btnRespaldarAhora
+            // 
+            btnRespaldarAhora.Font = new Font("Segoe UI", 9.75F);
+            btnRespaldarAhora.Location = new Point(0, 68);
+            btnRespaldarAhora.Name = "btnRespaldarAhora";
+            btnRespaldarAhora.Size = new Size(252, 36);
+            btnRespaldarAhora.TabIndex = 2;
+            btnRespaldarAhora.Text = "Respaldar ahora";
+            btnRespaldarAhora.UseVisualStyleBackColor = true;
+            btnRespaldarAhora.Click += btnRespaldarAhora_Click;
+            // 
+            // btnAbrirRespaldos
+            // 
+            btnAbrirRespaldos.Font = new Font("Segoe UI", 9F);
+            btnAbrirRespaldos.Location = new Point(0, 112);
+            btnAbrirRespaldos.Name = "btnAbrirRespaldos";
+            btnAbrirRespaldos.Size = new Size(122, 32);
+            btnAbrirRespaldos.TabIndex = 3;
+            btnAbrirRespaldos.Text = "Abrir carpeta";
+            btnAbrirRespaldos.UseVisualStyleBackColor = true;
+            btnAbrirRespaldos.Click += btnAbrirRespaldos_Click;
+            // 
+            // btnCarpetaRespaldos
+            // 
+            btnCarpetaRespaldos.Font = new Font("Segoe UI", 9F);
+            btnCarpetaRespaldos.Location = new Point(130, 112);
+            btnCarpetaRespaldos.Name = "btnCarpetaRespaldos";
+            btnCarpetaRespaldos.Size = new Size(122, 32);
+            btnCarpetaRespaldos.TabIndex = 4;
+            btnCarpetaRespaldos.Text = "Cambiar carpeta";
+            btnCarpetaRespaldos.UseVisualStyleBackColor = true;
+            btnCarpetaRespaldos.Click += btnCarpetaRespaldos_Click;
+            // 
+            // lblCarpetaRespaldos
+            // 
+            lblCarpetaRespaldos.Font = new Font("Segoe UI", 8.25F);
+            lblCarpetaRespaldos.ForeColor = Color.FromArgb(100, 116, 139);
+            lblCarpetaRespaldos.Location = new Point(0, 150);
+            lblCarpetaRespaldos.Name = "lblCarpetaRespaldos";
+            lblCarpetaRespaldos.Size = new Size(252, 34);
+            lblCarpetaRespaldos.TabIndex = 5;
+            lblCarpetaRespaldos.Text = "Carpeta: —";
+            // 
             // grpDatosNegocio
             // 
             grpDatosNegocio.Controls.Add(lblSeccionNegocio);
@@ -387,13 +458,26 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpUsuarios.Size = new Size(252, 120);
             grpUsuarios.TabIndex = 4;
             // 
+            // grpRespaldo
+            // 
+            grpRespaldo.Controls.Add(lblSeccionRespaldo);
+            grpRespaldo.Controls.Add(lblUltimoRespaldo);
+            grpRespaldo.Controls.Add(btnRespaldarAhora);
+            grpRespaldo.Controls.Add(btnAbrirRespaldos);
+            grpRespaldo.Controls.Add(btnCarpetaRespaldos);
+            grpRespaldo.Controls.Add(lblCarpetaRespaldos);
+            grpRespaldo.Location = new Point(584, 484);
+            grpRespaldo.Name = "grpRespaldo";
+            grpRespaldo.Size = new Size(252, 186);
+            grpRespaldo.TabIndex = 5;
+            // 
             // barraAcciones
             // 
             barraAcciones.Controls.Add(btnGuardar);
             barraAcciones.Controls.Add(btnCancelar);
             barraAcciones.Dock = DockStyle.Bottom;
             barraAcciones.FlowDirection = FlowDirection.RightToLeft;
-            barraAcciones.Location = new Point(0, 621);
+            barraAcciones.Location = new Point(0, 678);
             barraAcciones.Name = "barraAcciones";
             barraAcciones.Padding = new Padding(16, 14, 16, 14);
             barraAcciones.Size = new Size(860, 68);
@@ -427,7 +511,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             encabezado.Location = new Point(0, 0);
             encabezado.Name = "encabezado";
             encabezado.Size = new Size(860, 76);
-            encabezado.Subtitulo = "Datos del negocio, ticket, impresora y usuarios.";
+            encabezado.Subtitulo = "Datos del negocio, ticket, impresora, usuarios y respaldos.";
             encabezado.TabIndex = 0;
             encabezado.Titulo = "Configuración";
             // 
@@ -438,7 +522,8 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCancelar;
-            ClientSize = new Size(860, 689);
+            ClientSize = new Size(860, 746);
+            Controls.Add(grpRespaldo);
             Controls.Add(grpUsuarios);
             Controls.Add(grpLogo);
             Controls.Add(grpParametros);
@@ -462,6 +547,8 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpLogo.PerformLayout();
             grpUsuarios.ResumeLayout(false);
             grpUsuarios.PerformLayout();
+            grpRespaldo.ResumeLayout(false);
+            grpRespaldo.PerformLayout();
             barraAcciones.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -496,10 +583,17 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         private System.Windows.Forms.Label lblSeccionUsuarios;
         private System.Windows.Forms.Button btnVerUsuarios;
         private System.Windows.Forms.Button btnCrearUsuario;
+        private System.Windows.Forms.Label lblSeccionRespaldo;
+        private System.Windows.Forms.Label lblUltimoRespaldo;
+        private System.Windows.Forms.Button btnRespaldarAhora;
+        private System.Windows.Forms.Button btnAbrirRespaldos;
+        private System.Windows.Forms.Button btnCarpetaRespaldos;
+        private System.Windows.Forms.Label lblCarpetaRespaldos;
         private System.Windows.Forms.Panel grpDatosNegocio;
         private System.Windows.Forms.Panel grpParametros;
         private System.Windows.Forms.Panel grpLogo;
         private System.Windows.Forms.Panel grpUsuarios;
+        private System.Windows.Forms.Panel grpRespaldo;
         private GBPColmadoNet.UI.Forms.Controles.BarraAcciones barraAcciones;
         private System.Windows.Forms.Button btnGuardar;
         private System.Windows.Forms.Button btnCancelar;

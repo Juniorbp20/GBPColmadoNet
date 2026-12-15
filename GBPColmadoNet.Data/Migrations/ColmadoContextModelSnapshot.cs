@@ -337,6 +337,10 @@ namespace GBPColmadoNet.Data.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
+                    b.Property<string>("CarpetaRespaldos")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
                     b.Property<string>("CiudadProvincia")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -598,6 +602,9 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("ConteosFallidos")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("FechaModificacion")
                         .HasColumnType("datetime");
 
@@ -633,6 +640,9 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasColumnType("decimal(5, 2)")
                         .HasDefaultValue(18.00m)
                         .HasColumnName("TasaITBIS");
+
+                    b.Property<decimal?>("UltimoConteoFallido")
+                        .HasColumnType("decimal(18, 3)");
 
                     b.Property<string>("UnidadVenta")
                         .IsRequired()

@@ -27,6 +27,15 @@ public partial class Producto
     /// <summary>Cuándo se definió la cantidad por recibir (null si no hay nada pendiente).</summary>
     public DateTime? FechaPorRecibir { get; set; }
 
+    /// <summary>
+    /// Conteos de la entrada actual que no coincidieron. Al llegar al límite la entrada se bloquea
+    /// hasta que el administrador la desbloquee o cambie la cantidad esperada.
+    /// </summary>
+    public int ConteosFallidos { get; set; }
+
+    /// <summary>Último conteo que no coincidió (solo lo ve el administrador).</summary>
+    public decimal? UltimoConteoFallido { get; set; }
+
     public decimal? TasaItbis { get; set; }
 
     public int? CategoriaId { get; set; }

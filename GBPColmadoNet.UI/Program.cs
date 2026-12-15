@@ -123,6 +123,7 @@ static class Program
         services.AddTransient<VentasService>();
         services.AddTransient<CarritoItemService>();
         services.AddTransient<ConfiguracionService>();
+        services.AddTransient<RespaldoService>();
         services.AddTransient<DevolucionService>();
         services.AddTransient<PermisoService>();
         services.AddTransient<DashboardService>();

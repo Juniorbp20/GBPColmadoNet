@@ -18,6 +18,10 @@ namespace GBPColmadoNet.UI.Services
         public decimal GananciaHoy { get; init; }
         public decimal FiadosPendientes { get; init; }
         public int CuentasPendientes { get; init; }
+        /// <summary>Entradas pendientes con algún conteo que no coincidió.</summary>
+        public int ConteosConFallos { get; init; }
+        /// <summary>Entradas bloqueadas por agotar los conteos.</summary>
+        public int ConteosBloqueados { get; init; }
         public IReadOnlyList<VentaDia> VentasUltimosDias { get; init; } = [];
         public IReadOnlyList<ProductoStockCritico> ProductosStockCritico { get; init; } = [];
         public IReadOnlyList<VentaReciente> UltimasVentas { get; init; } = [];
@@ -83,8 +87,15 @@ namespace GBPColmadoNet.UI.Services
                     v.TotalNeto + v.TotalItbis))
                 .ToListAsync();
 
+            var fallos = await context.Productos.AsNoTracking()
+                .Where(p => p.CantidadPorRecibir > 0 && p.ConteosFallidos > 0)
+                .Select(p => p.ConteosFallidos)
+                .ToListAsync();
+
             return new DashboardResumen
             {
+                ConteosConFallos = fallos.Count,
+                ConteosBloqueados = fallos.Count(f => f >= ProductoService.MaxConteosFallidos),
                 ProductosActivos = productosActivos,
                 StockCritico = stockCritico.Count,
                 VentasHoy = ventasHoy.Sum(v => v.Total),

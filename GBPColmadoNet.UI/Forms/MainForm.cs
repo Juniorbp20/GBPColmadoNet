@@ -43,6 +43,7 @@ namespace GBPColmadoNet
         private GraficoVentas _grafico = null!;
         private TarjetaLista _listaStock = null!;
         private TarjetaLista _listaVentas = null!;
+        private TarjetaAviso _avisoConteos = null!;
 
         private string _descripcionNegocio = "Gestiona tu inventario, ventas y proveedores desde un solo lugar";
         private bool _cargando;
@@ -94,7 +95,15 @@ namespace GBPColmadoNet
             _listaStock = new TarjetaLista("Productos con stock crítico", "Ningún producto está por debajo del mínimo.");
             _listaVentas = new TarjetaLista("Últimas ventas", "Todavía no hay ventas registradas.");
 
-            _contenedor.Controls.AddRange([.. _kpis, _grafico, _listaStock, _listaVentas]);
+            // Solo para el administrador: conteos de entrada que no coincidieron.
+            _avisoConteos = new TarjetaAviso { Visible = false, Accion = "Revisar en Por recibir" };
+            _avisoConteos.Click += async (_, _) =>
+            {
+                AbrirModal<GBPColmadoNet.UI.Forms.Inventario.PorRecibir.PorRecibirList>(RolesAlmacen, "No tiene permisos para ver la mercancía por recibir.");
+                await CargarDashboardAsync();
+            };
+
+            _contenedor.Controls.AddRange([_avisoConteos, .. _kpis, _grafico, _listaStock, _listaVentas]);
 
             // El orden importa: Fill primero, luego Top y Left.
             Controls.Add(_scroll);
@@ -197,6 +206,12 @@ namespace GBPColmadoNet
                 int anchoVisible = Math.Max(0, _scroll.Width - SystemInformation.VerticalScrollBarWidth);
                 int ancho = Math.Max(S(240), anchoVisible - 2 * margen);
                 int y = S(4);
+
+                if (_avisoConteos.Visible)
+                {
+                    _avisoConteos.SetBounds(margen, y, ancho, _avisoConteos.Height);
+                    y += _avisoConteos.Height + sep;
+                }
 
                 int columnas = ancho >= S(1100) ? 5 : ancho >= S(780) ? 3 : ancho >= S(480) ? 2 : 1;
                 for (int inicio = 0; inicio < _kpis.Length; inicio += columnas)
@@ -431,6 +446,22 @@ namespace GBPColmadoNet
             _kpiStock.Mostrar(r.StockCritico.ToString("N0"),
                 $"Con {DashboardService.UmbralStockCritico:0} unidades o menos",
                 r.StockCritico > 0 ? Rojo : Verde);
+
+            bool verAviso = SessionManager.EsAdmin && r.ConteosConFallos > 0;
+            if (verAviso)
+            {
+                string texto = r.ConteosBloqueados > 0
+                    ? (r.ConteosBloqueados == 1 ? "1 entrada de mercancía bloqueada" : $"{r.ConteosBloqueados} entradas de mercancía bloqueadas") +
+                      " por conteos que no coinciden. Almacén espera que la revise."
+                    : (r.ConteosConFallos == 1 ? "1 producto tiene" : $"{r.ConteosConFallos} productos tienen") +
+                      " conteos de entrada que no coincidieron.";
+                _avisoConteos.Mostrar(texto, r.ConteosBloqueados > 0 ? Rojo : Ambar);
+            }
+            if (_avisoConteos.Visible != verAviso)
+            {
+                _avisoConteos.Visible = verAviso;
+                OrganizarDashboard();
+            }
 
             _grafico.Mostrar(r.VentasUltimosDias.Select(v => (v.Dia, v.Total)));
 

@@ -38,6 +38,47 @@ namespace GBPColmadoNet.UI.Forms.Controles
             TextRenderer.DrawText(g, texto, fuente, r, color, flags | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
+    /// <summary>Aviso de una línea con icono que se puede pulsar (por ejemplo, para abrir la pantalla que lo resuelve).</summary>
+    internal sealed class TarjetaAviso : TarjetaBase
+    {
+        private readonly Font _fuenteTexto = new(FuenteTexto, 10F, FontStyle.Bold);
+        private readonly Font _fuenteAccion = new(FuenteTexto, 9.5F);
+        private readonly Font _fuenteIcono = new(FuenteIconos, 14F);
+
+        public TarjetaAviso()
+        {
+            Height = S(56);
+            Cursor = Cursors.Hand;
+            AccessibleRole = AccessibleRole.PushButton;
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Color Acento { get; set; } = Ambar;
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string Accion { get; set; } = "Ver";
+
+        public void Mostrar(string texto, Color acento)
+        {
+            Text = texto;
+            AccessibleName = texto;
+            Acento = acento;
+            Invalidate();
+        }
+
+        protected override void PintarContenido(Graphics g)
+        {
+            using (var barra = new SolidBrush(Acento))
+                g.FillRectangle(barra, S(1), S(10), S(4), Height - S(20));
+            var centro = TextFormatFlags.VerticalCenter;
+            DibujarTexto(g, Iconos.Alerta, _fuenteIcono, new Rectangle(S(18), 0, S(28), Height), Acento, centro);
+            int anchoAccion = S(140);
+            DibujarTexto(g, Text, _fuenteTexto, new Rectangle(S(52), 0, Width - S(52) - anchoAccion, Height), Texto, centro);
+            DibujarTexto(g, Accion + "  ›", _fuenteAccion, new Rectangle(Width - anchoAccion - S(16), 0, anchoAccion, Height), Marca,
+                centro | TextFormatFlags.Right);
+        }
+    }
+
     /// <summary>Indicador con icono, título, valor grande y una línea de detalle.</summary>
     internal sealed class TarjetaKpi : TarjetaBase
     {

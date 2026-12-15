@@ -122,7 +122,27 @@ namespace GBPColmadoNet.UI.Forms.Ventas
 
             if (exito)
             {
-                MessageBox.Show("Cuadre de caja guardado con éxito. Sesión terminada.", "Caja Cerrada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // Respaldo automático al cerrar caja: si falla, se avisa pero el cierre ya quedó guardado.
+                string avisoRespaldo;
+                try
+                {
+                    UseWaitCursor = true;
+                    var respaldo = await Program.ServiceProvider.GetRequiredService<RespaldoService>().RespaldarAsync();
+                    avisoRespaldo = respaldo.Exito
+                        ? "\n\nSe hizo un respaldo de la base de datos."
+                        : $"\n\nATENCIÓN: no se pudo hacer el respaldo automático.\n{respaldo.Error}\nHágalo desde Configuración > Respaldar ahora.";
+                }
+                catch (Exception ex)
+                {
+                    avisoRespaldo = $"\n\nATENCIÓN: no se pudo hacer el respaldo automático ({ex.GetBaseException().Message}).";
+                }
+                finally
+                {
+                    UseWaitCursor = false;
+                }
+
+                MessageBox.Show("Cuadre de caja guardado con éxito. Sesión terminada." + avisoRespaldo, "Caja Cerrada", MessageBoxButtons.OK,
+                    avisoRespaldo.Contains("ATENCIÓN") ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
                 
