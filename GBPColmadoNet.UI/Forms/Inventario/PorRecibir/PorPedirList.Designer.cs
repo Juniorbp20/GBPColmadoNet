@@ -23,6 +23,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             btnPedir = new Button();
             btnModificar = new Button();
             btnAbrirPaquete = new Button();
+            btnExportar = new Button();
             btnRefrescar = new Button();
             pnlBuscar = new Panel();
             txBuscar = new TextBox();
@@ -62,6 +63,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             flpAcciones.Controls.Add(btnPedir);
             flpAcciones.Controls.Add(btnModificar);
             flpAcciones.Controls.Add(btnAbrirPaquete);
+            flpAcciones.Controls.Add(btnExportar);
             flpAcciones.Controls.Add(btnRefrescar);
             flpAcciones.Dock = DockStyle.Fill;
             flpAcciones.Location = new Point(24, 14);
@@ -105,13 +107,24 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             btnAbrirPaquete.UseVisualStyleBackColor = true;
             btnAbrirPaquete.Click += btnAbrirPaquete_Click;
             // 
+            // btnExportar
+            // 
+            btnExportar.Font = new Font("Segoe UI", 9.75F);
+            btnExportar.Margin = new Padding(0, 0, 8, 0);
+            btnExportar.Name = "btnExportar";
+            btnExportar.Size = new Size(92, 36);
+            btnExportar.TabIndex = 3;
+            btnExportar.Text = "Exportar";
+            btnExportar.UseVisualStyleBackColor = true;
+            btnExportar.Click += btnExportar_Click;
+            // 
             // btnRefrescar
             // 
             btnRefrescar.Font = new Font("Segoe UI", 9.75F);
             btnRefrescar.Margin = new Padding(0, 0, 8, 0);
             btnRefrescar.Name = "btnRefrescar";
             btnRefrescar.Size = new Size(97, 36);
-            btnRefrescar.TabIndex = 3;
+            btnRefrescar.TabIndex = 4;
             btnRefrescar.Text = "Refrescar";
             btnRefrescar.UseVisualStyleBackColor = true;
             btnRefrescar.Click += btnRefrescar_Click;
@@ -204,6 +217,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
         private System.Windows.Forms.Button btnPedir;
         private System.Windows.Forms.Button btnModificar;
         private System.Windows.Forms.Button btnAbrirPaquete;
+        private System.Windows.Forms.Button btnExportar;
         private System.Windows.Forms.Button btnRefrescar;
         private System.Windows.Forms.Panel pnlBuscar;
         private System.Windows.Forms.TextBox txBuscar;
