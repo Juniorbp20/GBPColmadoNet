@@ -32,7 +32,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
                 new("SeVendePor", "Se vende por", 115),
                 new("Desde", "Pedido el", 120, "dd/MM/yyyy"),
                 new("StockActual", "Stock actual", 95, "N2"),
-                new("Estado", "Estado", 150),
+                new("Estado", "Estado", _esAdmin ? 110 : 230),
             };
             if (_esAdmin)
             {
@@ -77,7 +77,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
                     .OrderBy(p => p.FechaPorRecibir)
                     .Select(p => new Fila(p.ProductoId, p.CodigoBarras, p.Nombre, p.Proveedor?.Nombre ?? "—", p.UnidadTexto,
                         p.CantidadPorRecibir, p.FechaPorRecibir, p.Stock ?? 0,
-                        p.ConteosFallidos >= ProductoService.MaxConteosFallidos ? "Bloqueado: avise al admin." : "Listo para contar",
+                        p.ConteosFallidos >= ProductoService.MaxConteosFallidos ? (_esAdmin ? "Bloqueado" : "Bloqueado: avise al administrador") : "Listo para contar",
                         p.ConteosFallidos == 0 ? "" : $"{p.ConteosFallidos} de {ProductoService.MaxConteosFallidos} · último: {p.UltimoConteoFallido:0.##}",
                         p.ConteosFallidos >= ProductoService.MaxConteosFallidos))
                     .ToList();

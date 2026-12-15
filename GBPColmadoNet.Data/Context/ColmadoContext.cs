@@ -216,6 +216,7 @@ public partial class ColmadoContext : DbContext
 
             entity.Property(e => e.Id).ValueGeneratedNever();
             entity.Property(e => e.CiudadProvincia).HasMaxLength(100);
+            entity.Property(e => e.CarpetaRespaldos).HasMaxLength(260);
             entity.Property(e => e.Correo).HasMaxLength(100);
             entity.Property(e => e.Direccion).HasMaxLength(500);
             entity.Property(e => e.ItbisDefecto).HasColumnType("decimal(18, 2)");

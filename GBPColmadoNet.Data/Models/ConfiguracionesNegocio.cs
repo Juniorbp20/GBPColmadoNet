@@ -28,4 +28,7 @@ public partial class ConfiguracionesNegocio
     public string? MensajeTicket { get; set; }
 
     public string? ImpresoraPredeterminada { get; set; }
+
+    /// <summary>Carpeta de los respaldos de la base de datos (null = la predeterminada).</summary>
+    public string? CarpetaRespaldos { get; set; }
 }

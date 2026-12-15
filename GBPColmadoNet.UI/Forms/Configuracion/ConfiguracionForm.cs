@@ -12,6 +12,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
     public partial class ConfiguracionForm : GBPColmadoNet.UI.Forms.Controles.FormularioBase
     {
         private readonly ConfiguracionService _configService;
+        private readonly RespaldoService _respaldoService;
         private ConfiguracionesNegocio? _configuracionActual;
         private string? _nuevaRutaLogo;
         private readonly string _logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SystemLogo.png");
@@ -21,7 +22,95 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             InitializeComponent();
             encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Ajustes;
             _configService = Program.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            _respaldoService = Program.ServiceProvider.GetRequiredService<RespaldoService>();
         }
+
+        #region Respaldo
+
+        private async Task MostrarEstadoRespaldoAsync()
+        {
+            string carpeta = await _respaldoService.ObtenerCarpetaAsync();
+            lblCarpetaRespaldos.Text = $"Carpeta: {carpeta}";
+            new ToolTip().SetToolTip(lblCarpetaRespaldos, carpeta);
+
+            var ultimo = await _respaldoService.UltimoRespaldoAsync();
+            if (ultimo == null)
+            {
+                lblUltimoRespaldo.Text = "Todavía no hay respaldos en esta carpeta.";
+                lblUltimoRespaldo.ForeColor = GBPColmadoNet.UI.Forms.Controles.Tema.Rojo;
+                return;
+            }
+            int dias = (DateTime.Today - ultimo.LastWriteTime.Date).Days;
+            lblUltimoRespaldo.Text = $"Último respaldo: {ultimo.LastWriteTime:dd/MM/yyyy hh:mm tt}" +
+                                     (dias > 0 ? $" (hace {dias} día{(dias == 1 ? "" : "s")})" : " (hoy)");
+            lblUltimoRespaldo.ForeColor = dias > 7 ? GBPColmadoNet.UI.Forms.Controles.Tema.Rojo : GBPColmadoNet.UI.Forms.Controles.Tema.TextoTenue;
+        }
+
+        private async void btnRespaldarAhora_Click(object? sender, EventArgs e)
+        {
+            btnRespaldarAhora.Enabled = false;
+            btnRespaldarAhora.Text = "Respaldando…";
+            UseWaitCursor = true;
+            try
+            {
+                var resultado = await _respaldoService.RespaldarAsync();
+                UseWaitCursor = false;
+                if (resultado.Exito)
+                    MessageBox.Show($"Respaldo guardado:\n{resultado.Archivo}\n\nCópielo de vez en cuando a una memoria USB o a la nube: " +
+                                    "si se daña este equipo, el respaldo se pierde con él.",
+                        "Respaldo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else
+                    MessageBox.Show($"No se pudo respaldar.\n\n{resultado.Error}", "Respaldo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                UseWaitCursor = false;
+                MessageBox.Show($"No se pudo respaldar: {ex.GetBaseException().Message}", "Respaldo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                UseWaitCursor = false;
+                btnRespaldarAhora.Text = "Respaldar ahora";
+                btnRespaldarAhora.Enabled = true;
+                await MostrarEstadoRespaldoAsync();
+            }
+        }
+
+        private async void btnAbrirRespaldos_Click(object? sender, EventArgs e)
+        {
+            string carpeta = await _respaldoService.ObtenerCarpetaAsync();
+            if (!Directory.Exists(carpeta))
+            {
+                MessageBox.Show("La carpeta todavía no existe: se crea con el primer respaldo.", "Respaldo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{carpeta}\"") { UseShellExecute = true });
+        }
+
+        private async void btnCarpetaRespaldos_Click(object? sender, EventArgs e)
+        {
+            using var dialogo = new FolderBrowserDialog
+            {
+                Description = "Carpeta para los respaldos (puede ser una memoria USB)",
+                UseDescriptionForTitle = true,
+                SelectedPath = await _respaldoService.ObtenerCarpetaAsync(),
+            };
+            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+            try
+            {
+                await _respaldoService.CambiarCarpetaAsync(dialogo.SelectedPath);
+                if (_configuracionActual != null)
+                    _configuracionActual.CarpetaRespaldos = dialogo.SelectedPath == RespaldoService.CarpetaPredeterminada ? null : dialogo.SelectedPath;
+                await MostrarEstadoRespaldoAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Respaldo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        #endregion
 
         private async void ConfiguracionForm_Load(object sender, EventArgs e)
         {
@@ -41,6 +130,8 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             }
 
             _configuracionActual = await _configService.ObtenerConfiguracionAsync();
+            try { await MostrarEstadoRespaldoAsync(); }
+            catch (Exception ex) { lblUltimoRespaldo.Text = $"No se pudo leer la carpeta de respaldos: {ex.GetBaseException().Message}"; }
 
             if (_configuracionActual != null)
             {

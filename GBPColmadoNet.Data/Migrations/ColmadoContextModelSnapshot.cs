@@ -337,6 +337,10 @@ namespace GBPColmadoNet.Data.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
+                    b.Property<string>("CarpetaRespaldos")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
                     b.Property<string>("CiudadProvincia")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
