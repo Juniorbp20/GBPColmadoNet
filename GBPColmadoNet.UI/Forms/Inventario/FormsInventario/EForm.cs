@@ -108,6 +108,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             else if (_productoActual.TasaItbis == 28) RbtnItebis28.Checked = true;
             else EbtnNoItebis.Checked = true;
 
+            string abrev = Data.Models.UnidadVenta.Abreviatura(_productoActual.UnidadVenta);
+            lbStock.Text = $"Stock actual ({abrev})";
+            lbestockIngresar.Text = $"Cantidad contada ({abrev})";
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericUpDownStock, _productoActual.UnidadVenta);
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericUpDownStockIngresado, _productoActual.UnidadVenta);
             numericUpDownStock.Value = _productoActual.Stock ?? 0;
 
             numericUpDownStockIngresado.Value = 0;

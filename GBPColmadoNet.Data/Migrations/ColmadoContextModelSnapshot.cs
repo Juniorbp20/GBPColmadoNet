@@ -451,8 +451,8 @@ namespace GBPColmadoNet.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DevolucionId"));
 
-                    b.Property<int>("Cantidad")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("decimal(18, 3)");
 
                     b.Property<string>("Estado")
                         .IsRequired()
@@ -584,6 +584,16 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasColumnType("decimal(5, 2)")
                         .HasDefaultValue(18.00m)
                         .HasColumnName("TasaITBIS");
+
+                    b.Property<string>("UnidadVenta")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Unidad");
+
+                    b.Property<int?>("UnidadesPorPaquete")
+                        .HasColumnType("int");
 
                     b.HasKey("ProductoId")
                         .HasName("PK__Producto__A430AEA3DB3AD134");

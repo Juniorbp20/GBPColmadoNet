@@ -40,6 +40,9 @@ namespace GBPColmadoNet.UI.Forms
             RbtnItebis28.CheckedChanged += (s, e) => { if (RbtnItebis28.Checked) CalcularValores(); };
             EbtnNoItebis.CheckedChanged += (s, e) => { if (EbtnNoItebis.Checked) CalcularValores(); };
 
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.ConfigurarSelector(cmbUnidad, numUnidadesPaquete, lbUnidadesPaquete, AlCambiarUnidad);
+            numUnidadesPaquete.ValueChanged += (s, e) => AlCambiarUnidad(UnidadElegida);
+
             // La cantidad esperada la define solo el administrador (almacén la recibe a ciegas).
             if (!SessionManager.EsAdmin)
             {
@@ -53,6 +56,19 @@ namespace GBPColmadoNet.UI.Forms
                 await CargarCombos();
             };
         }
+
+        /// <summary>Los precios y las cantidades se expresan en la unidad en que se vende el producto.</summary>
+        private void AlCambiarUnidad(string unidad)
+        {
+            string por = GBPColmadoNet.UI.Forms.Controles.UnidadUI.Por(unidad, (int)numUnidadesPaquete.Value);
+            lbPrecioCompra.Text = $"Precio de compra (RD$ {por})";
+            lbPrecioVenta.Text = $"Precio de venta (RD$ {por})";
+            lbStock.Text = $"Cantidad esperada ({UnidadVenta.Abreviatura(unidad)})";
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericUpDownStock, unidad);
+        }
+
+        private string UnidadElegida => cmbUnidad.SelectedItem as string ?? UnidadVenta.Unidad;
+        private int? UnidadesPorPaqueteElegidas => UnidadElegida == UnidadVenta.Paquete ? (int)numUnidadesPaquete.Value : null;
 
         private async Task CargarConfiguracion()
         {
@@ -199,6 +215,8 @@ namespace GBPColmadoNet.UI.Forms
                     CantidadPorRecibir = SessionManager.EsAdmin ? numericUpDownStock.Value : 0,
                     FechaPorRecibir = SessionManager.EsAdmin && numericUpDownStock.Value > 0 ? DateTime.Now : null,
                     TasaItbis = tasa,
+                    UnidadVenta = UnidadElegida,
+                    UnidadesPorPaquete = UnidadesPorPaqueteElegidas,
                     Activo = true,
                     CategoriaId = categoriaId,
                     ProveedorId = proveedorId,
@@ -266,6 +284,12 @@ namespace GBPColmadoNet.UI.Forms
                 valid = false;
             }
 
+            if (GBPColmadoNet.UI.Services.ProductoService.ErrorUnidad(UnidadElegida, UnidadesPorPaqueteElegidas) is { } errorUnidad)
+            {
+                errorProviderES.SetError(UnidadElegida == UnidadVenta.Paquete ? numUnidadesPaquete : cmbUnidad, errorUnidad);
+                valid = false;
+            }
+
             if (CboxCategoria.SelectedValue == null && string.IsNullOrWhiteSpace(CboxCategoria.Text))
             {
                 errorProviderES.SetError(CboxCategoria, "Debe seleccionar una categoría.");
@@ -293,6 +317,7 @@ namespace GBPColmadoNet.UI.Forms
             numericUpDownPrecioCompra.Value = 0;
             numericUpDownPrecioVenta.Value = 0;
             numericUpDownStock.Value = 0;
+            cmbUnidad.SelectedItem = UnidadVenta.Unidad;
             EbtnNoItebis.Checked = false;
             RbtnItbis10.Checked = false;
             RbtnItbis18.Checked = false;

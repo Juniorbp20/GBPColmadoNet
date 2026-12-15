@@ -10,7 +10,7 @@ namespace GBPColmadoNet.Data.Models
 
         public string? ProductoNombre { get; set; }
 
-        public int Cantidad { get; set; }
+        public decimal Cantidad { get; set; }
 
         public decimal? MontoReembolsado { get; set; }
 

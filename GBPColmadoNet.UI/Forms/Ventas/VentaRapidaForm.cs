@@ -117,6 +117,12 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                     item.Cantidad = 1;
                     _carrito.ResetBindings();
                 }
+                else if (prod != null && !UnidadVenta.CantidadValida(prod.UnidadVenta, item.Cantidad))
+                {
+                    // Paquetes y unidades no se venden en pedazos.
+                    item.Cantidad = Math.Max(1, decimal.Round(item.Cantidad));
+                    _carrito.ResetBindings();
+                }
                 
                 CalcularTotales();
             }
@@ -249,8 +255,9 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
         {
             if (cmbProducto.SelectedItem is Producto prod)
             {
-                lblStockDisp.Text = prod.Stock?.ToString("N2") ?? "0";
-                lblPrecioU.Text = prod.PrecioVenta.ToString("C2");
+                lblStockDisp.Text = $"{prod.Stock ?? 0:0.##} {prod.UnidadAbreviada}";
+                lblPrecioU.Text = $"{prod.PrecioVenta:C2} / {prod.UnidadAbreviada}";
+                GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numCantidad, prod.UnidadVenta);
             }
             else
             {
@@ -268,6 +275,12 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             }
 
             decimal cantidadSolicitada = numCantidad.Value;
+            if (!UnidadVenta.CantidadValida(prod.UnidadVenta, cantidadSolicitada))
+            {
+                MessageBox.Show($"\"{prod.Nombre}\" se vende {GBPColmadoNet.UI.Forms.Controles.UnidadUI.Por(prod.UnidadVenta, prod.UnidadesPorPaquete)}: la cantidad debe ser entera.",
+                    "Cantidad", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             var itemEnCarrito = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoId);
             decimal cantActualEnCarrito = itemEnCarrito != null ? itemEnCarrito.Cantidad : 0;
 
@@ -290,7 +303,8 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                 {
                     ProductoId = prod.ProductoId,
                     Codigo = prod.CodigoBarras ?? string.Empty,
-                    Nombre = prod.Nombre,
+                    // La unidad va en el nombre para que el cajero vea si es paquete o libra.
+                    Nombre = prod.UnidadVenta == UnidadVenta.Unidad ? prod.Nombre : $"{prod.Nombre} ({(UnidadVenta.EsPorPeso(prod.UnidadVenta) ? prod.UnidadAbreviada : prod.UnidadTexto.ToLower())})",
                     Cantidad = cantidadSolicitada,
                     PrecioUnitario = prod.PrecioVenta,
                     TasaItbis = prod.TasaItbis ?? 0
@@ -300,6 +314,7 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             // Resetear inputs top
             cmbProducto.SelectedIndex = -1;
             cmbProducto.Text = "";
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numCantidad, UnidadVenta.Unidad);
             numCantidad.Value = 1;
             lblStockDisp.Text = "-";
             lblPrecioU.Text = "-";

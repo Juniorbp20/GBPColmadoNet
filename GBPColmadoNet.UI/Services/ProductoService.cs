@@ -103,6 +103,8 @@ namespace GBPColmadoNet.UI.Services
             if (cantidad < 0) throw new ArgumentOutOfRangeException(nameof(cantidad), "La cantidad por recibir no puede ser negativa.");
             var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
             if (producto == null) return false;
+            if (cantidad > 0 && !UnidadVenta.CantidadValida(producto.UnidadVenta, cantidad))
+                throw new ArgumentException($"\"{producto.Nombre}\" se vende por {producto.UnidadVenta.ToLower()}: la cantidad debe ser entera.", nameof(cantidad));
 
             AsignarPorRecibir(producto, cantidad);
             producto.FechaModificacion = DateTime.Now;
@@ -129,10 +131,25 @@ namespace GBPColmadoNet.UI.Services
             producto.CategoriaId = datos.CategoriaId;
             producto.ProveedorId = datos.ProveedorId;
             producto.Activo = datos.Activo;
+            producto.UnidadVenta = datos.UnidadVenta;
+            producto.UnidadesPorPaquete = datos.UnidadVenta == UnidadVenta.Paquete ? datos.UnidadesPorPaquete : null;
             if (cantidadPorRecibir.HasValue) AsignarPorRecibir(producto, cantidadPorRecibir.Value);
             producto.FechaModificacion = DateTime.Now;
             await context.SaveChangesAsync();
             return true;
+        }
+
+        /// <summary>
+        /// Revisa la unidad de venta de un producto. Devuelve el error para mostrar, o null si está bien.
+        /// Un paquete debe decir cuántas unidades trae (2 o más).
+        /// </summary>
+        public static string? ErrorUnidad(string? unidad, int? unidadesPorPaquete)
+        {
+            if (unidad == null || !UnidadVenta.Todas.Contains(unidad))
+                return "Elija cómo se vende el producto.";
+            if (unidad == UnidadVenta.Paquete && (unidadesPorPaquete ?? 0) < 2)
+                return "Indique cuántas unidades trae el paquete (2 o más).";
+            return null;
         }
 
         private static void AsignarPorRecibir(Producto producto, decimal cantidad)
