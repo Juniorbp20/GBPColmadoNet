@@ -26,6 +26,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                 new ColumnaTabla("ProductoId", "ID", 50),
                 new ColumnaTabla("CodigoBarras", "Código", 110),
                 new ColumnaTabla("Nombre", "Producto", 240),
+                new ColumnaTabla("UnidadTexto", "Se vende por", 115),
                 new ColumnaTabla("PrecioCompra", "Costo", 85, "N2"),
                 new ColumnaTabla("PrecioVenta", "Precio", 85, "N2"),
                 new ColumnaTabla("Stock", "Stock", 75, "N2"),

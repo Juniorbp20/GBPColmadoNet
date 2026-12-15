@@ -55,6 +55,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
         private void cmbProducto_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (cmbProducto.SelectedItem is not Producto p) return;
+            string abrev = UnidadVenta.Abreviatura(p.UnidadVenta);
+            lblStock.Text = $"Stock actual ({abrev})";
+            lblCantidad.Text = $"Cantidad esperada ({abrev})";
+            UnidadUI.AjustarCantidad(numStock, p.UnidadVenta);
+            UnidadUI.AjustarCantidad(numCantidad, p.UnidadVenta);
             numStock.Value = Math.Min(numStock.Maximum, Math.Max(0, p.Stock ?? 0));
             numCantidad.Value = Math.Min(numCantidad.Maximum, p.CantidadPorRecibir);
         }
@@ -70,6 +75,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             if (numCantidad.Value <= 0)
             {
                 errorProvider.SetError(numCantidad, "La cantidad esperada debe ser mayor que 0.");
+                return;
+            }
+            if (!UnidadVenta.CantidadValida(p.UnidadVenta, numCantidad.Value))
+            {
+                errorProvider.SetError(numCantidad, $"Se vende {UnidadUI.Por(p.UnidadVenta, p.UnidadesPorPaquete)}: la cantidad debe ser entera.");
                 return;
             }
             if (ProductoId == null && p.CantidadPorRecibir > 0 &&

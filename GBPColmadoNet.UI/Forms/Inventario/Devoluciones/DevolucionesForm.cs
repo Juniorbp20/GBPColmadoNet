@@ -24,6 +24,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
             dgvProductosVenta.DataBindingComplete += (_, _) => GBPColmadoNet.UI.Forms.Controles.ColumnasTabla.Configurar(dgvProductosVenta,
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("ProductoId", "ID", 50),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Nombre", "Producto", 220),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Unidad", "Unidad", 70),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Cantidad", "Cant.", 70, "N2"),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("PrecioUnitario", "Precio", 90, "N2"),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Total", "Total", 90, "N2"));
@@ -89,6 +90,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
             {
                 vd.ProductoId,
                 vd.Producto?.Nombre,
+                Unidad = vd.Producto?.UnidadAbreviada ?? "und",
                 vd.Cantidad,
                 vd.PrecioUnitario,
                 Total = vd.Cantidad * vd.PrecioUnitario
@@ -145,11 +147,18 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
             int productoId = Convert.ToInt32(filaSeleccionada.Cells["ProductoId"].Value);
             string nombreProducto = filaSeleccionada.Cells["Nombre"].Value?.ToString() ?? "";
             decimal precioUnitario = Convert.ToDecimal(filaSeleccionada.Cells["PrecioUnitario"].Value);
-            int cantidadVendida = Convert.ToInt32(filaSeleccionada.Cells["Cantidad"].Value);
+            decimal cantidadVendida = Convert.ToDecimal(filaSeleccionada.Cells["Cantidad"].Value);
+            string unidad = filaSeleccionada.Cells["Unidad"].Value?.ToString() ?? "und";
+            if (unidad is not ("lb" or "oz") && numericCantidad.Value != decimal.Truncate(numericCantidad.Value))
+            {
+                MessageBox.Show("Este producto no se vende por peso: la cantidad a devolver debe ser entera.", "Validación",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             if (numericCantidad.Value > cantidadVendida)
             {
-                MessageBox.Show($"La cantidad a devolver no puede exceder la cantidad comprada ({cantidadVendida}).", "Validación",
+                MessageBox.Show($"La cantidad a devolver no puede exceder la cantidad comprada ({cantidadVendida:0.##} {unidad}).", "Validación",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -183,7 +192,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
                 {
                     VentaId = _ventaSeleccionada!.VentaId,
                     ProductoNombre = nombreProducto,
-                    Cantidad = (int)numericCantidad.Value,
+                    Cantidad = numericCantidad.Value,
                     MontoReembolsado = montoReembolsado,
                     Motivo = motivoFinal,
                     Estado = "Pendiente",

@@ -140,6 +140,10 @@ namespace GBPColmadoNet.UI.Services
                 if (!productos.TryGetValue(productoId, out var producto) || producto.Activo == false)
                     return ResultadoVenta.Fallo($"El producto con ID {productoId} no existe o está inactivo.");
 
+                if (!UnidadVenta.CantidadValida(producto.UnidadVenta, cantidad))
+                    return ResultadoVenta.Fallo(
+                        $"\"{producto.Nombre}\" se vende por {producto.UnidadVenta.ToLower()}: la cantidad debe ser entera.");
+
                 decimal disponible = producto.Stock ?? 0;
                 if (disponible < cantidad)
                     return ResultadoVenta.Fallo(

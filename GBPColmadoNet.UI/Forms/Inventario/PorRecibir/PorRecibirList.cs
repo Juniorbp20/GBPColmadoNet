@@ -15,7 +15,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
         private readonly bool _esAdmin = SessionManager.EsAdmin;
 
         private sealed record Fila(int ProductoId, string? Codigo, string Producto, string Proveedor,
-            decimal CantidadEsperada, DateTime? Desde, decimal StockActual);
+            string SeVendePor, decimal CantidadEsperada, DateTime? Desde, decimal StockActual);
 
         public PorRecibirList(ProductoService service)
         {
@@ -28,10 +28,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
                 new("Codigo", "Código", 110),
                 new("Producto", "Producto", 230),
                 new("Proveedor", "Proveedor", 170),
+                new("SeVendePor", "Se vende por", 115),
                 new("Desde", "Pedido el", 120, "dd/MM/yyyy"),
                 new("StockActual", "Stock actual", 95, "N2"),
             };
-            if (_esAdmin) columnas.Insert(3, new("CantidadEsperada", "Por recibir", 95, "N2"));
+            if (_esAdmin) columnas.Insert(4, new("CantidadEsperada", "Por recibir", 95, "N2"));
             porRecibirDataGridView.DataBindingComplete += (_, _) =>
                 ColumnasTabla.Configurar(porRecibirDataGridView, columnas.ToArray());
             ColumnasTabla.MostrarConteo(porRecibirDataGridView, lblConteo, "producto por recibir", "productos por recibir");
@@ -58,7 +59,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
                     (criterio == "" || p.Nombre.Contains(criterio) || (p.CodigoBarras != null && p.CodigoBarras.Contains(criterio))));
                 porRecibirDataGridView.DataSource = productos
                     .OrderBy(p => p.FechaPorRecibir)
-                    .Select(p => new Fila(p.ProductoId, p.CodigoBarras, p.Nombre, p.Proveedor?.Nombre ?? "—",
+                    .Select(p => new Fila(p.ProductoId, p.CodigoBarras, p.Nombre, p.Proveedor?.Nombre ?? "—", p.UnidadTexto,
                         p.CantidadPorRecibir, p.FechaPorRecibir, p.Stock ?? 0))
                     .ToList();
             }

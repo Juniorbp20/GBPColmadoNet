@@ -34,6 +34,9 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             RbtnItbis10.CheckedChanged += (s, e) => { if (RbtnItbis10.Checked) CalcularValores(); };
             RbtnItebis28.CheckedChanged += (s, e) => { if (RbtnItebis28.Checked) CalcularValores(); };
 
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.ConfigurarSelector(cmbUnidad, numUnidadesPaquete, lbUnidadesPaquete, AlCambiarUnidad);
+            numUnidadesPaquete.ValueChanged += (s, e) => AlCambiarUnidad(UnidadElegida);
+
             btnGuardar.Click += btnGuardar_Click;
             btnLimpiarFormulario.Click += btnLimpiarFormulario_Click;
             txCodigoBarras.KeyDown += txCodigoBarras_KeyDown;
@@ -47,6 +50,22 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
 
             this.Load += async (s, e) => await CargarCombosYDatos();
         }
+
+        /// <summary>Los precios y las cantidades se expresan en la unidad en que se vende el producto.</summary>
+        private void AlCambiarUnidad(string unidad)
+        {
+            string por = GBPColmadoNet.UI.Forms.Controles.UnidadUI.Por(unidad, (int)numUnidadesPaquete.Value);
+            lbPrecioCompra.Text = $"Precio de compra (RD$ {por})";
+            lbPrecioVenta.Text = $"Precio de venta (RD$ {por})";
+            string abrev = UnidadVenta.Abreviatura(unidad);
+            lbStock.Text = $"Stock actual ({abrev})";
+            lbPorRecibir.Text = $"Cantidad por recibir ({abrev})";
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericUpDownStock, unidad);
+            GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numericPorRecibir, unidad);
+        }
+
+        private string UnidadElegida => cmbUnidad.SelectedItem as string ?? UnidadVenta.Unidad;
+        private int? UnidadesPorPaqueteElegidas => UnidadElegida == UnidadVenta.Paquete ? (int)numUnidadesPaquete.Value : null;
 
         private async void txCodigoBarras_KeyDown(object sender, KeyEventArgs e)
         {
@@ -130,6 +149,9 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             txNombreProducto.Text = _producto.Nombre;
             numericUpDownPrecioCompra.Value = _producto.PrecioCompra;
             numericUpDownPrecioVenta.Value = _producto.PrecioVenta;
+            cmbUnidad.SelectedItem = UnidadVenta.Todas.Contains(_producto.UnidadVenta) ? _producto.UnidadVenta : UnidadVenta.Unidad;
+            numUnidadesPaquete.Value = _producto.UnidadesPorPaquete ?? 0;
+            AlCambiarUnidad(UnidadElegida);
             numericUpDownStock.Value = _producto.Stock ?? 0;
             numericPorRecibir.Value = _producto.CantidadPorRecibir;
 
@@ -152,6 +174,14 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         private async void btnGuardar_Click(object sender, EventArgs e)
         {
             if (!ValidateForm()) return;
+
+            // Cambiar la unidad no convierte el stock: 24 unidades pasarían a ser 24 libras.
+            if (UnidadElegida != _producto.UnidadVenta && (_producto.Stock ?? 0) > 0 &&
+                MessageBox.Show($"Este producto tiene {_producto.Stock:N2} en stock contados {GBPColmadoNet.UI.Forms.Controles.UnidadUI.Por(_producto.UnidadVenta, _producto.UnidadesPorPaquete)}.\n\n" +
+                                $"Si lo cambia a \"{UnidadElegida}\", ese mismo número pasará a contarse {GBPColmadoNet.UI.Forms.Controles.UnidadUI.Por(UnidadElegida, UnidadesPorPaqueteElegidas)}. " +
+                                "Revise el stock con una salida o entrada después.\n\n¿Cambiar la unidad?",
+                    "Cambio de unidad", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
 
             try
             {
@@ -183,6 +213,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                 _producto.CategoriaId = categoriaId;
                 _producto.ProveedorId = proveedorId;
                 _producto.Activo = chkActivo.Checked;
+                _producto.UnidadVenta = UnidadElegida;
+                _producto.UnidadesPorPaquete = UnidadesPorPaqueteElegidas;
 
                 // El stock no se edita aquí: solo cambia con entradas, salidas, ventas y devoluciones.
                 await _productoService.ModificarDatosAsync(_producto,
@@ -237,6 +269,12 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         {
             errorProviderES.Clear();
             bool valid = true;
+
+            if (GBPColmadoNet.UI.Services.ProductoService.ErrorUnidad(UnidadElegida, UnidadesPorPaqueteElegidas) is { } errorUnidad)
+            {
+                errorProviderES.SetError(UnidadElegida == UnidadVenta.Paquete ? numUnidadesPaquete : cmbUnidad, errorUnidad);
+                valid = false;
+            }
 
             if (string.IsNullOrWhiteSpace(txCodigoBarras.Text))
             {

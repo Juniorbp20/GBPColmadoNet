@@ -278,6 +278,7 @@ public partial class ColmadoContext : DbContext
                 .HasDefaultValue(0m)
                 .HasColumnType("decimal(18, 3)");
             entity.Property(e => e.CantidadPorRecibir).HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.UnidadVenta).HasMaxLength(20).HasDefaultValue(UnidadVenta.Unidad);
             entity.Property(e => e.FechaPorRecibir).HasColumnType("datetime");
             entity.Property(e => e.TasaItbis)
                 .HasDefaultValue(18.00m)
@@ -417,7 +418,7 @@ public partial class ColmadoContext : DbContext
         {
             entity.HasKey(e => e.DevolucionId);
 
-            entity.Property(e => e.Cantidad).HasColumnType("int");
+            entity.Property(e => e.Cantidad).HasColumnType("decimal(18, 3)");
             entity.Property(e => e.Estado).HasMaxLength(20).HasDefaultValue("Pendiente");
             entity.Property(e => e.FechaRegistro)
                 .HasDefaultValueSql("(getdate())")
