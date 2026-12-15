@@ -291,7 +291,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             picLogoPreview.BackColor = Color.FromArgb(241, 245, 249);
             picLogoPreview.Location = new Point(0, 34);
             picLogoPreview.Name = "picLogoPreview";
-            picLogoPreview.Size = new Size(252, 160);
+            picLogoPreview.Size = new Size(252, 140);
             picLogoPreview.SizeMode = PictureBoxSizeMode.Zoom;
             picLogoPreview.TabIndex = 1;
             picLogoPreview.TabStop = false;
@@ -299,7 +299,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             // btnSeleccionarLogo
             // 
             btnSeleccionarLogo.Font = new Font("Segoe UI", 9.75F);
-            btnSeleccionarLogo.Location = new Point(0, 204);
+            btnSeleccionarLogo.Location = new Point(0, 182);
             btnSeleccionarLogo.Name = "btnSeleccionarLogo";
             btnSeleccionarLogo.Size = new Size(252, 36);
             btnSeleccionarLogo.TabIndex = 2;
@@ -322,18 +322,18 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             btnVerUsuarios.Font = new Font("Segoe UI", 9.75F);
             btnVerUsuarios.Location = new Point(0, 34);
             btnVerUsuarios.Name = "btnVerUsuarios";
-            btnVerUsuarios.Size = new Size(252, 36);
+            btnVerUsuarios.Size = new Size(122, 36);
             btnVerUsuarios.TabIndex = 1;
-            btnVerUsuarios.Text = "Ver y gestionar usuarios";
+            btnVerUsuarios.Text = "Ver usuarios";
             btnVerUsuarios.UseVisualStyleBackColor = true;
             btnVerUsuarios.Click += btnVerUsuarios_Click;
             // 
             // btnCrearUsuario
             // 
             btnCrearUsuario.Font = new Font("Segoe UI", 9.75F);
-            btnCrearUsuario.Location = new Point(0, 78);
+            btnCrearUsuario.Location = new Point(130, 34);
             btnCrearUsuario.Name = "btnCrearUsuario";
-            btnCrearUsuario.Size = new Size(252, 36);
+            btnCrearUsuario.Size = new Size(122, 36);
             btnCrearUsuario.TabIndex = 2;
             btnCrearUsuario.Text = "Nuevo usuario";
             btnCrearUsuario.UseVisualStyleBackColor = true;
@@ -421,7 +421,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpDatosNegocio.Controls.Add(txtDescripcion);
             grpDatosNegocio.Location = new Point(24, 94);
             grpDatosNegocio.Name = "grpDatosNegocio";
-            grpDatosNegocio.Size = new Size(536, 349);
+            grpDatosNegocio.Size = new Size(536, 339);
             grpDatosNegocio.TabIndex = 1;
             // 
             // grpParametros
@@ -433,9 +433,9 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpParametros.Controls.Add(numMargenGanancia);
             grpParametros.Controls.Add(lblMensajeTicket);
             grpParametros.Controls.Add(txtMensajeTicket);
-            grpParametros.Location = new Point(24, 453);
+            grpParametros.Location = new Point(24, 443);
             grpParametros.Name = "grpParametros";
-            grpParametros.Size = new Size(536, 160);
+            grpParametros.Size = new Size(536, 150);
             grpParametros.TabIndex = 2;
             // 
             // grpLogo
@@ -445,7 +445,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpLogo.Controls.Add(btnSeleccionarLogo);
             grpLogo.Location = new Point(584, 94);
             grpLogo.Name = "grpLogo";
-            grpLogo.Size = new Size(252, 250);
+            grpLogo.Size = new Size(252, 218);
             grpLogo.TabIndex = 3;
             // 
             // grpUsuarios
@@ -453,9 +453,9 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpUsuarios.Controls.Add(lblSeccionUsuarios);
             grpUsuarios.Controls.Add(btnVerUsuarios);
             grpUsuarios.Controls.Add(btnCrearUsuario);
-            grpUsuarios.Location = new Point(584, 354);
+            grpUsuarios.Location = new Point(584, 322);
             grpUsuarios.Name = "grpUsuarios";
-            grpUsuarios.Size = new Size(252, 120);
+            grpUsuarios.Size = new Size(252, 70);
             grpUsuarios.TabIndex = 4;
             // 
             // grpRespaldo
@@ -466,7 +466,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpRespaldo.Controls.Add(btnAbrirRespaldos);
             grpRespaldo.Controls.Add(btnCarpetaRespaldos);
             grpRespaldo.Controls.Add(lblCarpetaRespaldos);
-            grpRespaldo.Location = new Point(584, 484);
+            grpRespaldo.Location = new Point(584, 402);
             grpRespaldo.Name = "grpRespaldo";
             grpRespaldo.Size = new Size(252, 186);
             grpRespaldo.TabIndex = 5;
@@ -477,7 +477,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             barraAcciones.Controls.Add(btnCancelar);
             barraAcciones.Dock = DockStyle.Bottom;
             barraAcciones.FlowDirection = FlowDirection.RightToLeft;
-            barraAcciones.Location = new Point(0, 678);
+            barraAcciones.Location = new Point(0, 601);
             barraAcciones.Name = "barraAcciones";
             barraAcciones.Padding = new Padding(16, 14, 16, 14);
             barraAcciones.Size = new Size(860, 68);
@@ -522,7 +522,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCancelar;
-            ClientSize = new Size(860, 746);
+            ClientSize = new Size(860, 669);
             Controls.Add(grpRespaldo);
             Controls.Add(grpUsuarios);
             Controls.Add(grpLogo);
