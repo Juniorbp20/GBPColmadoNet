@@ -277,6 +277,8 @@ public partial class ColmadoContext : DbContext
             entity.Property(e => e.Stock)
                 .HasDefaultValue(0m)
                 .HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.CantidadPorRecibir).HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.FechaPorRecibir).HasColumnType("datetime");
             entity.Property(e => e.TasaItbis)
                 .HasDefaultValue(18.00m)
                 .HasColumnType("decimal(5, 2)")

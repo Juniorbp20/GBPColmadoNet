@@ -270,6 +270,8 @@ namespace GBPColmadoNet
             _menu.AgregarSeccion("Inventario");
             _menu.AgregarElemento(Iconos.Paquete, "Entradas y salidas", (_, _) => AbrirVentana<ListarProductosList>()).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Lista, "Productos", (_, _) => AbrirVentana<ListarProductosList>()).Mostrar = admin || almacen;
+            _menu.AgregarElemento(Iconos.Recibir, "Por recibir", (_, _) =>
+                AbrirModal<GBPColmadoNet.UI.Forms.Inventario.PorRecibir.PorRecibirList>(RolesAlmacen, "No tiene permisos para ver la mercancía por recibir.")).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Devolver, "Devoluciones", (_, _) => AbrirVentana<DevolucionesList>()).Mostrar = admin || almacen;
             _menu.AgregarElemento(Iconos.Camion, "Proveedores", (_, _) =>
                 AbrirModal<ProveedorList>(RolesAlmacen, "No tiene permisos para gestionar proveedores.")).Mostrar = admin || almacen;

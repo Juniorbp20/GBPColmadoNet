@@ -17,6 +17,16 @@ public partial class Producto
 
     public decimal? Stock { get; set; }
 
+    /// <summary>
+    /// Cantidad que el administrador espera recibir (definida al crear o modificar el producto).
+    /// No es stock: entra al inventario solo con una Entrada de mercancía por esta cantidad exacta.
+    /// 0 = no hay mercancía pendiente.
+    /// </summary>
+    public decimal CantidadPorRecibir { get; set; }
+
+    /// <summary>Cuándo se definió la cantidad por recibir (null si no hay nada pendiente).</summary>
+    public DateTime? FechaPorRecibir { get; set; }
+
     public decimal? TasaItbis { get; set; }
 
     public int? CategoriaId { get; set; }

@@ -6,6 +6,14 @@ using System.Linq.Expressions;
 
 namespace GBPColmadoNet.UI.Services
 {
+    public enum ResultadoEntrada
+    {
+        Registrada,
+        ProductoNoEncontrado,
+        SinMercanciaPorRecibir,
+        CantidadNoCoincide
+    }
+
     public class ProductoService(ColmadoContext context)
     : IService<Producto, int>
     {
@@ -68,6 +76,70 @@ namespace GBPColmadoNet.UI.Services
         public async Task<bool> Existe(int id)
         {
             return await context.Productos.AnyAsync(a => a.ProductoId == id);
+        }
+
+        /// <summary>
+        /// Registra la llegada de mercancía. Solo entra si el producto tiene una cantidad por recibir
+        /// y lo contado coincide exactamente con ella; entonces se suma al stock y lo pendiente vuelve a 0.
+        /// </summary>
+        public async Task<ResultadoEntrada> RegistrarEntradaAsync(int productoId, decimal cantidadContada)
+        {
+            var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
+            if (producto == null) return ResultadoEntrada.ProductoNoEncontrado;
+            if (producto.CantidadPorRecibir <= 0) return ResultadoEntrada.SinMercanciaPorRecibir;
+            if (cantidadContada != producto.CantidadPorRecibir) return ResultadoEntrada.CantidadNoCoincide;
+
+            producto.Stock = (producto.Stock ?? 0) + cantidadContada;
+            producto.CantidadPorRecibir = 0;
+            producto.FechaPorRecibir = null;
+            producto.FechaModificacion = DateTime.Now;
+            await context.SaveChangesAsync();
+            return ResultadoEntrada.Registrada;
+        }
+
+        /// <summary>Define (o cancela con 0) la cantidad que se espera recibir de un producto.</summary>
+        public async Task<bool> DefinirPorRecibirAsync(int productoId, decimal cantidad)
+        {
+            if (cantidad < 0) throw new ArgumentOutOfRangeException(nameof(cantidad), "La cantidad por recibir no puede ser negativa.");
+            var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
+            if (producto == null) return false;
+
+            AsignarPorRecibir(producto, cantidad);
+            producto.FechaModificacion = DateTime.Now;
+            await context.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>
+        /// Guarda los datos del producto sin tocar el stock (el stock solo cambia con entradas, salidas,
+        /// ventas y devoluciones). Así un formulario abierto con datos viejos no pisa el stock actual.
+        /// </summary>
+        /// <param name="cantidadPorRecibir">Nueva cantidad por recibir; null para no cambiarla (usuarios que no son Admin).</param>
+        public async Task<bool> ModificarDatosAsync(Producto datos, decimal? cantidadPorRecibir)
+        {
+            if (cantidadPorRecibir < 0) throw new ArgumentOutOfRangeException(nameof(cantidadPorRecibir), "La cantidad por recibir no puede ser negativa.");
+            var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == datos.ProductoId);
+            if (producto == null) return false;
+
+            producto.CodigoBarras = datos.CodigoBarras;
+            producto.Nombre = datos.Nombre;
+            producto.PrecioCompra = datos.PrecioCompra;
+            producto.PrecioVenta = datos.PrecioVenta;
+            producto.TasaItbis = datos.TasaItbis;
+            producto.CategoriaId = datos.CategoriaId;
+            producto.ProveedorId = datos.ProveedorId;
+            producto.Activo = datos.Activo;
+            if (cantidadPorRecibir.HasValue) AsignarPorRecibir(producto, cantidadPorRecibir.Value);
+            producto.FechaModificacion = DateTime.Now;
+            await context.SaveChangesAsync();
+            return true;
+        }
+
+        private static void AsignarPorRecibir(Producto producto, decimal cantidad)
+        {
+            if (cantidad == producto.CantidadPorRecibir) return;
+            producto.CantidadPorRecibir = cantidad;
+            producto.FechaPorRecibir = cantidad > 0 ? DateTime.Now : null;
         }
 
         public async Task<bool> Modificar(Data.Models.Producto entidad)

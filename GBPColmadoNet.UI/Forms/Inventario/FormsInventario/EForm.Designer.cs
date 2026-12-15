@@ -266,7 +266,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             lbestockIngresar.Location = new Point(386, 391);
             lbestockIngresar.Name = "lbestockIngresar";
             lbestockIngresar.TabIndex = 20;
-            lbestockIngresar.Text = "Cantidad a ingresar";
+            lbestockIngresar.Text = "Cantidad contada";
             // 
             // numericUpDownStockIngresado
             // 
@@ -349,7 +349,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             encabezado.Location = new Point(0, 0);
             encabezado.Name = "encabezado";
             encabezado.Size = new Size(760, 76);
-            encabezado.Subtitulo = "Escanea o escribe el código de barras y presiona Enter.";
+            encabezado.Subtitulo = "Escanea el código, cuenta la mercancía y escribe la cantidad exacta.";
             encabezado.TabIndex = 0;
             encabezado.Titulo = "Entrada de mercancía";
             // 

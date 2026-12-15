@@ -539,6 +539,9 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(true);
 
+                    b.Property<decimal>("CantidadPorRecibir")
+                        .HasColumnType("decimal(18, 3)");
+
                     b.Property<int?>("CategoriaId")
                         .HasColumnType("int");
 
@@ -547,6 +550,9 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("FechaPorRecibir")
                         .HasColumnType("datetime");
 
                     b.Property<DateTime?>("FechaRegistro")

@@ -40,6 +40,13 @@ namespace GBPColmadoNet.UI.Forms
             RbtnItebis28.CheckedChanged += (s, e) => { if (RbtnItebis28.Checked) CalcularValores(); };
             EbtnNoItebis.CheckedChanged += (s, e) => { if (EbtnNoItebis.Checked) CalcularValores(); };
 
+            // La cantidad esperada la define solo el administrador (almacén la recibe a ciegas).
+            if (!SessionManager.EsAdmin)
+            {
+                numericUpDownStock.Enabled = false;
+                lbAvisoStock.Text = "Solo el administrador define la cantidad esperada. El stock empieza en 0.";
+            }
+
             this.Load += async (s, e) =>
             {
                 await CargarConfiguracion();
@@ -187,7 +194,10 @@ namespace GBPColmadoNet.UI.Forms
                     Nombre = txNombreProducto.Text.Trim(),
                     PrecioCompra = numericUpDownPrecioCompra.Value,
                     PrecioVenta = numericUpDownPrecioVenta.Value,
-                    Stock = numericUpDownStock.Value,
+                    // El stock empieza en 0: lo esperado entra con la Entrada de mercancía exacta.
+                    Stock = 0,
+                    CantidadPorRecibir = SessionManager.EsAdmin ? numericUpDownStock.Value : 0,
+                    FechaPorRecibir = SessionManager.EsAdmin && numericUpDownStock.Value > 0 ? DateTime.Now : null,
                     TasaItbis = tasa,
                     Activo = true,
                     CategoriaId = categoriaId,

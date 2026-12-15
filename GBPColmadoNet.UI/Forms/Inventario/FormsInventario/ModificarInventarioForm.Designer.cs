@@ -36,10 +36,13 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             lbInfoItbis = new Label();
             lbVentaFinalItbis = new Label();
             lbGanancia = new Label();
-            lbStock = new Label();
-            numericUpDownStock = new NumericUpDown();
             lbProveedor = new Label();
             CboxProveedor = new ComboBox();
+            lbStock = new Label();
+            numericUpDownStock = new NumericUpDown();
+            lbPorRecibir = new Label();
+            numericPorRecibir = new NumericUpDown();
+            lbAvisoStock = new Label();
             chkActivo = new CheckBox();
             barraAcciones = new GBPColmadoNet.UI.Forms.Controles.BarraAcciones();
             btnGuardar = new Button();
@@ -49,6 +52,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             ((System.ComponentModel.ISupportInitialize)numericUpDownPrecioCompra).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDownPrecioVenta).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDownStock).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numericPorRecibir).BeginInit();
             barraAcciones.SuspendLayout();
             SuspendLayout();
             // 
@@ -235,54 +239,85 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             lbGanancia.BackColor = Color.FromArgb(240, 253, 250);
             lbGanancia.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // lbStock
-            // 
-            lbStock.AutoSize = true;
-            lbStock.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lbStock.ForeColor = Color.FromArgb(15, 23, 42);
-            lbStock.Location = new Point(22, 391);
-            lbStock.Name = "lbStock";
-            lbStock.TabIndex = 18;
-            lbStock.Text = "Stock";
-            // 
-            // numericUpDownStock
-            // 
-            numericUpDownStock.Font = new Font("Segoe UI", 10F);
-            numericUpDownStock.Location = new Point(24, 413);
-            numericUpDownStock.Name = "numericUpDownStock";
-            numericUpDownStock.Size = new Size(227, 27);
-            numericUpDownStock.TabIndex = 19;
-            numericUpDownStock.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
-            numericUpDownStock.TextAlign = HorizontalAlignment.Right;
-            // 
             // lbProveedor
             // 
             lbProveedor.AutoSize = true;
             lbProveedor.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lbProveedor.ForeColor = Color.FromArgb(15, 23, 42);
-            lbProveedor.Location = new Point(265, 391);
+            lbProveedor.Location = new Point(22, 391);
             lbProveedor.Name = "lbProveedor";
-            lbProveedor.TabIndex = 20;
+            lbProveedor.TabIndex = 18;
             lbProveedor.Text = "Proveedor";
             // 
             // CboxProveedor
             // 
             CboxProveedor.Font = new Font("Segoe UI", 10F);
-            CboxProveedor.Location = new Point(267, 413);
+            CboxProveedor.Location = new Point(24, 413);
             CboxProveedor.Name = "CboxProveedor";
-            CboxProveedor.Size = new Size(469, 27);
-            CboxProveedor.TabIndex = 21;
+            CboxProveedor.Size = new Size(712, 27);
+            CboxProveedor.TabIndex = 19;
             CboxProveedor.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             CboxProveedor.AutoCompleteSource = AutoCompleteSource.ListItems;
+            // 
+            // lbStock
+            // 
+            lbStock.AutoSize = true;
+            lbStock.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lbStock.ForeColor = Color.FromArgb(15, 23, 42);
+            lbStock.Location = new Point(22, 454);
+            lbStock.Name = "lbStock";
+            lbStock.TabIndex = 20;
+            lbStock.Text = "Stock actual";
+            // 
+            // numericUpDownStock
+            // 
+            numericUpDownStock.Font = new Font("Segoe UI", 10F);
+            numericUpDownStock.Location = new Point(24, 476);
+            numericUpDownStock.Name = "numericUpDownStock";
+            numericUpDownStock.Size = new Size(348, 27);
+            numericUpDownStock.TabIndex = 21;
+            numericUpDownStock.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
+            numericUpDownStock.TextAlign = HorizontalAlignment.Right;
+            numericUpDownStock.Enabled = false;
+            // 
+            // lbPorRecibir
+            // 
+            lbPorRecibir.AutoSize = true;
+            lbPorRecibir.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lbPorRecibir.ForeColor = Color.FromArgb(15, 23, 42);
+            lbPorRecibir.Location = new Point(386, 454);
+            lbPorRecibir.Name = "lbPorRecibir";
+            lbPorRecibir.TabIndex = 22;
+            lbPorRecibir.Text = "Cantidad por recibir";
+            // 
+            // numericPorRecibir
+            // 
+            numericPorRecibir.Font = new Font("Segoe UI", 10F);
+            numericPorRecibir.Location = new Point(388, 476);
+            numericPorRecibir.Name = "numericPorRecibir";
+            numericPorRecibir.Size = new Size(348, 27);
+            numericPorRecibir.TabIndex = 23;
+            numericPorRecibir.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
+            numericPorRecibir.TextAlign = HorizontalAlignment.Right;
+            // 
+            // lbAvisoStock
+            // 
+            lbAvisoStock.ForeColor = Color.DimGray;
+            lbAvisoStock.TextAlign = ContentAlignment.MiddleLeft;
+            lbAvisoStock.Location = new Point(24, 517);
+            lbAvisoStock.Name = "lbAvisoStock";
+            lbAvisoStock.Size = new Size(712, 20);
+            lbAvisoStock.TabIndex = 24;
+            lbAvisoStock.Text = "El stock solo cambia con entradas y salidas de mercancía.";
             // 
             // chkActivo
             // 
             chkActivo.Font = new Font("Segoe UI", 9.75F);
             chkActivo.UseVisualStyleBackColor = true;
-            chkActivo.Location = new Point(24, 454);
+            chkActivo.Location = new Point(24, 551);
             chkActivo.Name = "chkActivo";
             chkActivo.Size = new Size(712, 24);
-            chkActivo.TabIndex = 22;
+            chkActivo.TabIndex = 25;
             chkActivo.Text = "Producto activo";
             chkActivo.Checked = true;
             chkActivo.CheckState = CheckState.Checked;
@@ -294,11 +329,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             barraAcciones.Controls.Add(btnCerrar);
             barraAcciones.Dock = DockStyle.Bottom;
             barraAcciones.FlowDirection = FlowDirection.RightToLeft;
-            barraAcciones.Location = new Point(0, 496);
+            barraAcciones.Location = new Point(0, 593);
             barraAcciones.Name = "barraAcciones";
             barraAcciones.Padding = new Padding(16, 14, 16, 14);
             barraAcciones.Size = new Size(760, 68);
-            barraAcciones.TabIndex = 23;
+            barraAcciones.TabIndex = 26;
             barraAcciones.WrapContents = false;
             // 
             // btnGuardar
@@ -346,12 +381,15 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCerrar;
-            ClientSize = new Size(760, 564);
+            ClientSize = new Size(760, 661);
             Controls.Add(chkActivo);
-            Controls.Add(CboxProveedor);
-            Controls.Add(lbProveedor);
+            Controls.Add(lbAvisoStock);
+            Controls.Add(numericPorRecibir);
+            Controls.Add(lbPorRecibir);
             Controls.Add(numericUpDownStock);
             Controls.Add(lbStock);
+            Controls.Add(CboxProveedor);
+            Controls.Add(lbProveedor);
             Controls.Add(lbGanancia);
             Controls.Add(lbVentaFinalItbis);
             Controls.Add(lbInfoItbis);
@@ -381,6 +419,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             ((System.ComponentModel.ISupportInitialize)numericUpDownPrecioCompra).EndInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDownPrecioVenta).EndInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDownStock).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numericPorRecibir).EndInit();
             barraAcciones.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
@@ -406,10 +445,13 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         private System.Windows.Forms.Label lbInfoItbis;
         private System.Windows.Forms.Label lbVentaFinalItbis;
         private System.Windows.Forms.Label lbGanancia;
-        private System.Windows.Forms.Label lbStock;
-        private System.Windows.Forms.NumericUpDown numericUpDownStock;
         private System.Windows.Forms.Label lbProveedor;
         private System.Windows.Forms.ComboBox CboxProveedor;
+        private System.Windows.Forms.Label lbStock;
+        private System.Windows.Forms.NumericUpDown numericUpDownStock;
+        private System.Windows.Forms.Label lbPorRecibir;
+        private System.Windows.Forms.NumericUpDown numericPorRecibir;
+        private System.Windows.Forms.Label lbAvisoStock;
         private System.Windows.Forms.CheckBox chkActivo;
         private GBPColmadoNet.UI.Forms.Controles.BarraAcciones barraAcciones;
         private System.Windows.Forms.Button btnGuardar;

@@ -73,6 +73,7 @@ namespace GBPColmadoNet.UI.Forms.Controles
             public const string Tendencia = "";
             public const string Alerta = "";
             public const string Tienda = "";
+            public const string Recibir = "";
         }
 
         private static Icon? _iconoApp;

@@ -9,6 +9,18 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         private readonly ProductoService _service;
         private Data.Models.Producto? _productoActual;
 
+        /// <summary>Código que se busca al abrir (desde "Por recibir").</summary>
+        [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public string? CodigoInicial { get; set; }
+
+        protected override async void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (string.IsNullOrWhiteSpace(CodigoInicial)) return;
+            txCodigoBarras.Text = CodigoInicial;
+            await BuscarProducto(CodigoInicial);
+        }
+
         public EForm(ProductoService service)
         {
             InitializeComponent();
@@ -35,7 +47,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             {
                 if (string.IsNullOrWhiteSpace(criterio)) return;
 
-                var resultados = await _service.GetList(p =>
+                var resultados = await _service.GetListWithDetails(p =>
                     p.CodigoBarras == criterio ||
                     p.Nombre.Contains(criterio));
 
@@ -46,7 +58,19 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                     _productoActual = await _service.Buscar(idBusqueda);
                 }
 
-                if (_productoActual != null)
+                if (_productoActual != null && _productoActual.CantidadPorRecibir <= 0)
+                {
+                    // Sin cantidad por recibir no hay entrada: la define el administrador en el producto.
+                    CargarDatosEnPantalla();
+                    BloquearCampos(false);
+                    MessageBox.Show($"\"{_productoActual.Nombre}\" no tiene mercancía por recibir.\n\n" +
+                        "El administrador debe definir la cantidad esperada en el producto antes de registrar la entrada.",
+                        "Sin mercancía por recibir", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    _productoActual = null;
+                    txCodigoBarras.Focus();
+                    txCodigoBarras.SelectAll();
+                }
+                else if (_productoActual != null)
                 {
                     CargarDatosEnPantalla();
                     BloquearCampos(true);
@@ -123,7 +147,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         {
             if (_productoActual == null || numericUpDownStockIngresado.Value <= 0)
             {
-                MessageBox.Show("Debe cargar un producto e ingresar una cantidad válida mayor a 0.",
+                MessageBox.Show("Debe cargar un producto e ingresar la cantidad contada (mayor a 0).",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -132,25 +156,37 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             {
                 btnGuardar.Enabled = false;
 
-                decimal stockActual = _productoActual.Stock ?? 0;
-                _productoActual.Stock = stockActual + numericUpDownStockIngresado.Value;
-                _productoActual.FechaModificacion = DateTime.Now;
-
-                bool exito = await _service.Modificar(_productoActual);
-
-                if (exito)
+                // Conteo a ciegas: la cantidad esperada no se muestra; tiene que coincidir exactamente.
+                var resultado = await _service.RegistrarEntradaAsync(_productoActual.ProductoId, numericUpDownStockIngresado.Value);
+                switch (resultado)
                 {
-                    MessageBox.Show($"Inventario actualizado con éxito. Nuevo Stock: {_productoActual.Stock}",
-                        "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                }
-                else
-                {
-                    MessageBox.Show("No se pudo actualizar el producto.", "Error");
-                }
+                    case ResultadoEntrada.Registrada:
+                        var actualizado = await _service.Buscar(_productoActual.ProductoId);
+                        MessageBox.Show($"Entrada registrada. Nuevo stock: {actualizado?.Stock:N2}",
+                            "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        DialogResult = DialogResult.OK;
+                        Close();
+                        return;
 
-                LimpiarFormulario();
+                    case ResultadoEntrada.CantidadNoCoincide:
+                        MessageBox.Show("La cantidad contada no coincide con la mercancía esperada.\n\n" +
+                            "Cuente de nuevo. No se registró nada.",
+                            "Cantidad incorrecta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        numericUpDownStockIngresado.Focus();
+                        numericUpDownStockIngresado.Select(0, numericUpDownStockIngresado.Text.Length);
+                        return;
+
+                    case ResultadoEntrada.SinMercanciaPorRecibir:
+                        MessageBox.Show("Este producto ya no tiene mercancía por recibir (otra entrada la registró o el administrador la canceló).",
+                            "Sin mercancía por recibir", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        LimpiarFormulario();
+                        return;
+
+                    default:
+                        MessageBox.Show("El producto ya no existe.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        LimpiarFormulario();
+                        return;
+                }
             }
             catch (Exception ex)
             {
