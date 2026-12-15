@@ -15,7 +15,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
         private readonly bool _esAdmin = SessionManager.EsAdmin;
 
         private sealed record Fila(int ProductoId, string? Codigo, string Producto, string Proveedor,
-            string SeVendePor, decimal CantidadEsperada, DateTime? Desde, decimal StockActual);
+            string SeVendePor, decimal CantidadEsperada, DateTime? Desde, decimal StockActual,
+            string Estado, string Conteos, bool Bloqueado);
 
         public PorRecibirList(ProductoService service)
         {
@@ -31,10 +32,24 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
                 new("SeVendePor", "Se vende por", 115),
                 new("Desde", "Pedido el", 120, "dd/MM/yyyy"),
                 new("StockActual", "Stock actual", 95, "N2"),
+                new("Estado", "Estado", 150),
             };
-            if (_esAdmin) columnas.Insert(4, new("CantidadEsperada", "Por recibir", 95, "N2"));
+            if (_esAdmin)
+            {
+                columnas.Insert(4, new("CantidadEsperada", "Por recibir", 95, "N2"));
+                // Solo el administrador ve lo que se contó mal (almacén cuenta a ciegas).
+                columnas.Add(new("Conteos", "Conteos fallidos", 170));
+            }
             porRecibirDataGridView.DataBindingComplete += (_, _) =>
+            {
                 ColumnasTabla.Configurar(porRecibirDataGridView, columnas.ToArray());
+                foreach (DataGridViewRow fila in porRecibirDataGridView.Rows)
+                    if (fila.DataBoundItem is Fila { Bloqueado: true } && porRecibirDataGridView.Columns["Estado"] is { } col)
+                    {
+                        fila.Cells[col.Index].Style.ForeColor = Tema.Rojo;
+                        fila.Cells[col.Index].Style.Font = new Font(porRecibirDataGridView.Font, FontStyle.Bold);
+                    }
+            };
             ColumnasTabla.MostrarConteo(porRecibirDataGridView, lblConteo, "producto por recibir", "productos por recibir");
             ColumnasTabla.AlActivarFila(porRecibirDataGridView,
                 () => (_esAdmin ? btnModificar : btnEntrada).PerformClick());
@@ -44,6 +59,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
                 btnAgregar.Visible = false;
                 btnModificar.Visible = false;
                 btnEliminar.Visible = false;
+                btnDesbloquear.Visible = false;
                 encabezado.Subtitulo = "Productos que el administrador espera recibir. Cuenta la mercancía y registra la entrada.";
             }
         }
@@ -60,7 +76,10 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
                 porRecibirDataGridView.DataSource = productos
                     .OrderBy(p => p.FechaPorRecibir)
                     .Select(p => new Fila(p.ProductoId, p.CodigoBarras, p.Nombre, p.Proveedor?.Nombre ?? "—", p.UnidadTexto,
-                        p.CantidadPorRecibir, p.FechaPorRecibir, p.Stock ?? 0))
+                        p.CantidadPorRecibir, p.FechaPorRecibir, p.Stock ?? 0,
+                        p.ConteosFallidos >= ProductoService.MaxConteosFallidos ? "Bloqueado: avise al admin." : "Listo para contar",
+                        p.ConteosFallidos == 0 ? "" : $"{p.ConteosFallidos} de {ProductoService.MaxConteosFallidos} · último: {p.UltimoConteoFallido:0.##}",
+                        p.ConteosFallidos >= ProductoService.MaxConteosFallidos))
                     .ToList();
             }
             catch (Exception ex)
@@ -105,6 +124,21 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             {
                 MessageBox.Show($"Error al quitar: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private async void btnDesbloquear_Click(object sender, EventArgs e)
+        {
+            if (!_esAdmin || Seleccionada() is not { } f) return;
+            if (f.Conteos == "")
+            {
+                MessageBox.Show($"\"{f.Producto}\" no tiene conteos fallidos.", "Desbloquear", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (MessageBox.Show($"\"{f.Producto}\": {f.Conteos}.\n\nRevise la mercancía con almacén. ¿Permitir contar de nuevo ({ProductoService.MaxConteosFallidos} intentos)?\n\n" +
+                                "Si la cantidad esperada estaba mal, use \"Cambiar cantidad\" (también desbloquea).",
+                    "Desbloquear conteo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            await _service.DesbloquearConteoAsync(f.ProductoId);
+            await CargarAsync();
         }
 
         private async void btnEntrada_Click(object sender, EventArgs e)

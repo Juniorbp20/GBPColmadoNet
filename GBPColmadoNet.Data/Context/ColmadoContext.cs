@@ -280,6 +280,7 @@ public partial class ColmadoContext : DbContext
                 .HasDefaultValue(0m)
                 .HasColumnType("decimal(18, 3)");
             entity.Property(e => e.CantidadPorRecibir).HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.UltimoConteoFallido).HasColumnType("decimal(18, 3)");
             entity.Property(e => e.UnidadVenta).HasMaxLength(20).HasDefaultValue(UnidadVenta.Unidad);
             entity.Property(e => e.FechaPorRecibir).HasColumnType("datetime");
             entity.Property(e => e.TasaItbis)

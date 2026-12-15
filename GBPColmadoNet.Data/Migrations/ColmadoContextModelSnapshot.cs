@@ -598,6 +598,9 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("ConteosFallidos")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("FechaModificacion")
                         .HasColumnType("datetime");
 
@@ -633,6 +636,9 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasColumnType("decimal(5, 2)")
                         .HasDefaultValue(18.00m)
                         .HasColumnName("TasaITBIS");
+
+                    b.Property<decimal?>("UltimoConteoFallido")
+                        .HasColumnType("decimal(18, 3)");
 
                     b.Property<string>("UnidadVenta")
                         .IsRequired()

@@ -58,6 +58,21 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                     _productoActual = await _service.Buscar(idBusqueda);
                 }
 
+                if (_productoActual != null && _productoActual.CantidadPorRecibir > 0 &&
+                    _productoActual.ConteosFallidos >= ProductoService.MaxConteosFallidos)
+                {
+                    // Se acabaron los intentos: solo el administrador puede desbloquear.
+                    CargarDatosEnPantalla();
+                    BloquearCampos(false);
+                    MessageBox.Show($"La entrada de \"{_productoActual.Nombre}\" está bloqueada por conteos que no coincidieron.\n\n" +
+                        "Avise al administrador para que la desbloquee en Inventario > Por recibir.",
+                        "Entrada bloqueada", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                    _productoActual = null;
+                    txCodigoBarras.Focus();
+                    txCodigoBarras.SelectAll();
+                    return;
+                }
+
                 if (_productoActual != null && _productoActual.CantidadPorRecibir <= 0)
                 {
                     // Sin cantidad por recibir no hay entrada: la define el administrador en el producto.
@@ -174,11 +189,20 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                         return;
 
                     case ResultadoEntrada.CantidadNoCoincide:
+                        int restantes = await _service.ConteosRestantesAsync(_productoActual.ProductoId);
                         MessageBox.Show("La cantidad contada no coincide con la mercancía esperada.\n\n" +
-                            "Cuente de nuevo. No se registró nada.",
+                            $"Cuente de nuevo con calma. No se registró nada. " +
+                            (restantes == 1 ? "Le queda 1 intento." : $"Le quedan {restantes} intentos."),
                             "Cantidad incorrecta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         numericUpDownStockIngresado.Focus();
                         numericUpDownStockIngresado.Select(0, numericUpDownStockIngresado.Text.Length);
+                        return;
+
+                    case ResultadoEntrada.ConteoBloqueado:
+                        MessageBox.Show($"Se agotaron los {ProductoService.MaxConteosFallidos} intentos para \"{_productoActual.Nombre}\".\n\n" +
+                            "La entrada quedó bloqueada. Avise al administrador para que revise la mercancía y la desbloquee.",
+                            "Entrada bloqueada", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                        LimpiarFormulario();
                         return;
 
                     case ResultadoEntrada.SinMercanciaPorRecibir:

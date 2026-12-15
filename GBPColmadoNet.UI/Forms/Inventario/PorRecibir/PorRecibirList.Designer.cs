@@ -23,6 +23,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             btnAgregar = new Button();
             btnModificar = new Button();
             btnEliminar = new Button();
+            btnDesbloquear = new Button();
             btnEntrada = new Button();
             pnlBuscar = new Panel();
             txBuscar = new TextBox();
@@ -62,6 +63,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             flpAcciones.Controls.Add(btnAgregar);
             flpAcciones.Controls.Add(btnModificar);
             flpAcciones.Controls.Add(btnEliminar);
+            flpAcciones.Controls.Add(btnDesbloquear);
             flpAcciones.Controls.Add(btnEntrada);
             flpAcciones.Dock = DockStyle.Fill;
             flpAcciones.Location = new Point(24, 14);
@@ -105,13 +107,24 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
             btnEliminar.UseVisualStyleBackColor = true;
             btnEliminar.Click += btnEliminar_Click;
             // 
+            // btnDesbloquear
+            // 
+            btnDesbloquear.Font = new Font("Segoe UI", 9.75F);
+            btnDesbloquear.Margin = new Padding(0, 0, 8, 0);
+            btnDesbloquear.Name = "btnDesbloquear";
+            btnDesbloquear.Size = new Size(160, 36);
+            btnDesbloquear.TabIndex = 3;
+            btnDesbloquear.Text = "Desbloquear conteo";
+            btnDesbloquear.UseVisualStyleBackColor = true;
+            btnDesbloquear.Click += btnDesbloquear_Click;
+            // 
             // btnEntrada
             // 
             btnEntrada.Font = new Font("Segoe UI", 9.75F);
             btnEntrada.Margin = new Padding(0, 0, 8, 0);
             btnEntrada.Name = "btnEntrada";
             btnEntrada.Size = new Size(153, 36);
-            btnEntrada.TabIndex = 3;
+            btnEntrada.TabIndex = 4;
             btnEntrada.Text = "Registrar entrada";
             btnEntrada.UseVisualStyleBackColor = true;
             btnEntrada.Click += btnEntrada_Click;
@@ -204,6 +217,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.PorRecibir
         private System.Windows.Forms.Button btnAgregar;
         private System.Windows.Forms.Button btnModificar;
         private System.Windows.Forms.Button btnEliminar;
+        private System.Windows.Forms.Button btnDesbloquear;
         private System.Windows.Forms.Button btnEntrada;
         private System.Windows.Forms.Panel pnlBuscar;
         private System.Windows.Forms.TextBox txBuscar;

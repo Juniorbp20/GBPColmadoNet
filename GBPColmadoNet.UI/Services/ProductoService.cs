@@ -13,7 +13,9 @@ namespace GBPColmadoNet.UI.Services
         Registrada,
         ProductoNoEncontrado,
         SinMercanciaPorRecibir,
-        CantidadNoCoincide
+        CantidadNoCoincide,
+        /// <summary>Se acabaron los conteos permitidos: el administrador debe desbloquear la entrada.</summary>
+        ConteoBloqueado
     }
 
     public class ProductoService(ColmadoContext context)
@@ -80,22 +82,68 @@ namespace GBPColmadoNet.UI.Services
             return await context.Productos.AnyAsync(a => a.ProductoId == id);
         }
 
+        /// <summary>Conteos que no coinciden antes de bloquear la entrada de un producto.</summary>
+        public const int MaxConteosFallidos = 3;
+
         /// <summary>
         /// Registra la llegada de mercancía. Solo entra si el producto tiene una cantidad por recibir
         /// y lo contado coincide exactamente con ella; entonces se suma al stock y lo pendiente vuelve a 0.
+        /// Cada conteo que no coincide se anota; al llegar a <see cref="MaxConteosFallidos"/> la entrada
+        /// queda bloqueada hasta que el administrador la desbloquee (así no se puede adivinar el número).
         /// </summary>
         public async Task<ResultadoEntrada> RegistrarEntradaAsync(int productoId, decimal cantidadContada)
         {
             var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
             if (producto == null) return ResultadoEntrada.ProductoNoEncontrado;
             if (producto.CantidadPorRecibir <= 0) return ResultadoEntrada.SinMercanciaPorRecibir;
-            if (cantidadContada != producto.CantidadPorRecibir) return ResultadoEntrada.CantidadNoCoincide;
+            if (producto.ConteosFallidos >= MaxConteosFallidos) return ResultadoEntrada.ConteoBloqueado;
 
-            Kardex.Mover(context, producto, cantidadContada, TiposMovimiento.Entrada, SessionManager.CurrentUser?.UsuarioId);
+            if (cantidadContada != producto.CantidadPorRecibir)
+            {
+                producto.ConteosFallidos++;
+                producto.UltimoConteoFallido = cantidadContada;
+                if (SessionManager.CurrentUser?.UsuarioId is int usuarioId)
+                {
+                    context.Bitacoras.Add(new Bitacora
+                    {
+                        Fecha = DateTime.Now,
+                        UsuarioId = usuarioId,
+                        Modulo = "Inventario",
+                        Accion = "Conteo fallido",
+                        Descripcion = $"{producto.Nombre}: contó {cantidadContada:0.###}, se esperaba {producto.CantidadPorRecibir:0.###} " +
+                                      $"(intento {producto.ConteosFallidos} de {MaxConteosFallidos}).",
+                    });
+                }
+                await context.SaveChangesAsync();
+                return producto.ConteosFallidos >= MaxConteosFallidos ? ResultadoEntrada.ConteoBloqueado : ResultadoEntrada.CantidadNoCoincide;
+            }
+
+            Kardex.Mover(context, producto, cantidadContada, TiposMovimiento.Entrada, SessionManager.CurrentUser?.UsuarioId,
+                nota: producto.ConteosFallidos > 0 ? $"Tras {producto.ConteosFallidos} conteo(s) fallido(s)" : null);
             producto.CantidadPorRecibir = 0;
             producto.FechaPorRecibir = null;
+            producto.ConteosFallidos = 0;
+            producto.UltimoConteoFallido = null;
             await context.SaveChangesAsync();
             return ResultadoEntrada.Registrada;
+        }
+
+        /// <summary>Conteos que le quedan a almacén antes de que se bloquee la entrada del producto.</summary>
+        public async Task<int> ConteosRestantesAsync(int productoId)
+        {
+            int fallidos = await context.Productos.Where(p => p.ProductoId == productoId).Select(p => p.ConteosFallidos).FirstOrDefaultAsync();
+            return Math.Max(0, MaxConteosFallidos - fallidos);
+        }
+
+        /// <summary>El administrador permite contar de nuevo (borra los conteos fallidos sin cambiar lo esperado).</summary>
+        public async Task<bool> DesbloquearConteoAsync(int productoId)
+        {
+            var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
+            if (producto == null) return false;
+            producto.ConteosFallidos = 0;
+            producto.UltimoConteoFallido = null;
+            await context.SaveChangesAsync();
+            return true;
         }
 
         /// <summary>
@@ -207,6 +255,9 @@ namespace GBPColmadoNet.UI.Services
             if (cantidad == producto.CantidadPorRecibir) return;
             producto.CantidadPorRecibir = cantidad;
             producto.FechaPorRecibir = cantidad > 0 ? DateTime.Now : null;
+            // Una cantidad nueva es otra entrada: los conteos empiezan de cero.
+            producto.ConteosFallidos = 0;
+            producto.UltimoConteoFallido = null;
         }
 
         public async Task<bool> Modificar(Data.Models.Producto entidad)
