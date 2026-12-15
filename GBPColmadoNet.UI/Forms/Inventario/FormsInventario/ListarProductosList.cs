@@ -89,6 +89,20 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             await LoadDataAsync();
         }
 
+        private void btnMovimientos_Click(object sender, EventArgs e)
+        {
+            if (productoDataGridView.CurrentRow?.DataBoundItem is not ListarModel entidad)
+            {
+                MessageBox.Show("Seleccione un producto para ver sus movimientos.", "Advertencia",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var form = Program.ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.Historial.HMovimientosList.HMovimientosList>();
+            form.Producto = entidad;
+            form.ShowDialog(this);
+        }
+
         private void btnModificar_Click(object sender, EventArgs e)
         {
             if (productoDataGridView.CurrentRow == null)

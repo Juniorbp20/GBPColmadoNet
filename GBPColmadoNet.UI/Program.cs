@@ -92,6 +92,7 @@ static class Program
         services.AddTransient<HClienteList>();
         services.AddTransient<HProveedorList>();
         services.AddTransient<HVentasList>();
+        services.AddTransient<GBPColmadoNet.UI.Forms.Historial.HMovimientosList.HMovimientosList>();
         services.AddTransient<DevolucionesForm>();
         services.AddTransient<DevolucionesList>();
         services.AddTransient<ListarProductosList>();

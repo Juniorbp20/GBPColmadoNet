@@ -492,6 +492,55 @@ namespace GBPColmadoNet.Data.Migrations
                     b.ToTable("Devoluciones");
                 });
 
+            modelBuilder.Entity("GBPColmadoNet.Data.Models.MovimientoInventario", b =>
+                {
+                    b.Property<int>("MovimientoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MovimientoId"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("decimal(18, 3)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("StockAnterior")
+                        .HasColumnType("decimal(18, 3)");
+
+                    b.Property<decimal>("StockResultante")
+                        .HasColumnType("decimal(18, 3)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VentaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MovimientoId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("VentaId");
+
+                    b.HasIndex("ProductoId", "Fecha");
+
+                    b.ToTable("MovimientosInventario", (string)null);
+                });
+
             modelBuilder.Entity("GBPColmadoNet.Data.Models.Permiso", b =>
                 {
                     b.Property<int>("PermisoId")
@@ -906,6 +955,29 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasForeignKey("VentaId")
                         .IsRequired()
                         .HasConstraintName("FK__Devolucio__Venta");
+
+                    b.Navigation("Usuario");
+
+                    b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("GBPColmadoNet.Data.Models.MovimientoInventario", b =>
+                {
+                    b.HasOne("GBPColmadoNet.Data.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GBPColmadoNet.Data.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId");
+
+                    b.HasOne("GBPColmadoNet.Data.Models.Venta", "Venta")
+                        .WithMany()
+                        .HasForeignKey("VentaId");
+
+                    b.Navigation("Producto");
 
                     b.Navigation("Usuario");
 

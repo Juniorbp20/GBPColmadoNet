@@ -42,6 +42,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             numericUpDownStockIngresado = new NumericUpDown();
             lbProveedor = new Label();
             CboxProveedor = new ComboBox();
+            lbMotivo = new Label();
+            txMotivo = new TextBox();
             barraAcciones = new GBPColmadoNet.UI.Forms.Controles.BarraAcciones();
             btnGuardar = new Button();
             btnLimpiarFormulario = new Button();
@@ -298,6 +300,25 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             CboxProveedor.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             CboxProveedor.AutoCompleteSource = AutoCompleteSource.ListItems;
             // 
+            // lbMotivo
+            // 
+            lbMotivo.AutoSize = true;
+            lbMotivo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lbMotivo.ForeColor = Color.FromArgb(15, 23, 42);
+            lbMotivo.Location = new Point(22, 517);
+            lbMotivo.Name = "lbMotivo";
+            lbMotivo.TabIndex = 24;
+            lbMotivo.Text = "Motivo de la salida";
+            // 
+            // txMotivo
+            // 
+            txMotivo.Font = new Font("Segoe UI", 10F);
+            txMotivo.Location = new Point(24, 539);
+            txMotivo.Name = "txMotivo";
+            txMotivo.Size = new Size(712, 27);
+            txMotivo.TabIndex = 25;
+            txMotivo.PlaceholderText = "Ej.: vencido, dañado, consumo de la casa";
+            // 
             // barraAcciones
             // 
             barraAcciones.Controls.Add(btnGuardar);
@@ -305,11 +326,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             barraAcciones.Controls.Add(btnCerrar);
             barraAcciones.Dock = DockStyle.Bottom;
             barraAcciones.FlowDirection = FlowDirection.RightToLeft;
-            barraAcciones.Location = new Point(0, 521);
+            barraAcciones.Location = new Point(0, 584);
             barraAcciones.Name = "barraAcciones";
             barraAcciones.Padding = new Padding(16, 14, 16, 14);
             barraAcciones.Size = new Size(760, 68);
-            barraAcciones.TabIndex = 24;
+            barraAcciones.TabIndex = 26;
             barraAcciones.WrapContents = false;
             // 
             // btnGuardar
@@ -359,7 +380,9 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCerrar;
-            ClientSize = new Size(760, 589);
+            ClientSize = new Size(760, 652);
+            Controls.Add(txMotivo);
+            Controls.Add(lbMotivo);
             Controls.Add(CboxProveedor);
             Controls.Add(lbProveedor);
             Controls.Add(numericUpDownStockIngresado);
@@ -427,6 +450,8 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
         private System.Windows.Forms.NumericUpDown numericUpDownStockIngresado;
         private System.Windows.Forms.Label lbProveedor;
         private System.Windows.Forms.ComboBox CboxProveedor;
+        private System.Windows.Forms.Label lbMotivo;
+        private System.Windows.Forms.TextBox txMotivo;
         private GBPColmadoNet.UI.Forms.Controles.BarraAcciones barraAcciones;
         private System.Windows.Forms.Button btnGuardar;
         private System.Windows.Forms.Button btnLimpiarFormulario;

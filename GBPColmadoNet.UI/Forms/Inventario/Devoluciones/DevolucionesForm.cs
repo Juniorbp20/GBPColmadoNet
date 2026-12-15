@@ -170,20 +170,12 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
                 decimal montoReembolsado = precioUnitario * numericCantidad.Value;
                 string accionSeleccionada = cmbAccion.SelectedItem?.ToString() ?? "";
                 
-                var producto = await _productoService.Buscar(productoId);
-                if (producto != null)
+                // Si es "Desechar", el stock no cambia (la mercancía se pierde).
+                bool devolver = accionSeleccionada.Contains("Devolver al inventario");
+                if (devolver || accionSeleccionada.Contains("Cambio por artículo nuevo"))
                 {
-                    if (accionSeleccionada.Contains("Devolver al inventario"))
-                    {
-                        producto.Stock += numericCantidad.Value;
-                    }
-                    else if (accionSeleccionada.Contains("Cambio por artículo nuevo"))
-                    {
-                        producto.Stock -= numericCantidad.Value;
-                    }
-                    // Si es "Desechar", no hacemos nada con el stock (se pierde).
-                    
-                    await _productoService.Guardar(producto);
+                    await _productoService.MoverPorDevolucionAsync(productoId, numericCantidad.Value, devolver,
+                        _ventaSeleccionada!.VentaId, txtMotivo.Text.Trim());
                 }
 
                 string motivoFinal = $"[{accionSeleccionada}] " + txtMotivo.Text.Trim();

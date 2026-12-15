@@ -133,6 +133,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             numericUpDownPrecioVenta.Value = 0;
             numericUpDownStock.Value = 0;
             numericUpDownStockIngresado.Value = 0;
+            txMotivo.Clear();
             EbtnNoItebis.Checked = false;
             RbtnItbis10.Checked = false;
             RbtnItbis18.Checked = false;
@@ -156,11 +157,11 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
                 return;
             }
 
-            decimal stockActual = _productoActual.Stock ?? 0;
-            if (numericUpDownStockIngresado.Value > stockActual)
+            if (string.IsNullOrWhiteSpace(txMotivo.Text))
             {
-                MessageBox.Show("No puede retirar más stock del que existe actualmente en inventario.",
+                MessageBox.Show("Escriba el motivo de la salida (queda en el historial del producto).",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txMotivo.Focus();
                 return;
             }
 
@@ -168,21 +169,31 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             {
                 btnGuardar.Enabled = false;
 
-                _productoActual.Stock = stockActual - numericUpDownStockIngresado.Value;
-                _productoActual.FechaModificacion = DateTime.Now;
+                // El servicio lee el stock real (no el de esta pantalla) y deja el movimiento en el historial.
+                var resultado = await _service.RegistrarSalidaAsync(_productoActual.ProductoId,
+                    numericUpDownStockIngresado.Value, txMotivo.Text.Trim());
 
-                bool exito = await _service.Modificar(_productoActual);
-
-                if (exito)
+                switch (resultado)
                 {
-                    MessageBox.Show($"Inventario actualizado con éxito. Nuevo Stock: {_productoActual.Stock}",
-                        "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                }
-                else
-                {
-                    MessageBox.Show("No se pudo actualizar el producto.", "Error");
+                    case ResultadoSalida.Registrada:
+                        var actualizado = await _service.Buscar(_productoActual.ProductoId);
+                        MessageBox.Show($"Salida registrada. Nuevo stock: {actualizado?.Stock:0.##}",
+                            "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.DialogResult = DialogResult.OK;
+                        this.Close();
+                        break;
+                    case ResultadoSalida.StockInsuficiente:
+                        MessageBox.Show("No puede retirar más de lo que hay en inventario (el stock pudo cambiar por una venta).",
+                            "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        await BuscarProducto(_productoActual.CodigoBarras ?? _productoActual.ProductoId.ToString());
+                        break;
+                    case ResultadoSalida.CantidadInvalida:
+                        MessageBox.Show("Este producto no se vende por peso: la cantidad debe ser entera.",
+                            "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        break;
+                    default:
+                        MessageBox.Show("El producto ya no existe.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        break;
                 }
             }
             catch (Exception ex)

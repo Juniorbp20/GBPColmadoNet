@@ -52,6 +52,8 @@ public partial class ColmadoContext : DbContext
 
     public virtual DbSet<Permiso> Permisos { get; set; }
 
+    public virtual DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
     {
@@ -412,6 +414,23 @@ public partial class ColmadoContext : DbContext
             entity.Property(e => e.Cantidad).HasColumnType("decimal(18, 3)");
             entity.Property(e => e.PrecioUnitario).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TasaItbis).HasColumnType("decimal(5, 2)");
+        });
+
+        modelBuilder.Entity<MovimientoInventario>(entity =>
+        {
+            entity.HasKey(e => e.MovimientoId);
+            entity.ToTable("MovimientosInventario");
+            entity.HasIndex(e => new { e.ProductoId, e.Fecha });
+            entity.Property(e => e.Fecha).HasColumnType("datetime");
+            entity.Property(e => e.Tipo).HasMaxLength(30);
+            entity.Property(e => e.Cantidad).HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.StockAnterior).HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.StockResultante).HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.Nota).HasMaxLength(200);
+
+            entity.HasOne(d => d.Producto).WithMany().HasForeignKey(d => d.ProductoId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(d => d.Usuario).WithMany().HasForeignKey(d => d.UsuarioId).OnDelete(DeleteBehavior.ClientSetNull);
+            entity.HasOne(d => d.Venta).WithMany().HasForeignKey(d => d.VentaId).OnDelete(DeleteBehavior.ClientSetNull);
         });
 
         modelBuilder.Entity<Devolucion>(entity =>

@@ -6,6 +6,8 @@ using System.Linq.Expressions;
 
 namespace GBPColmadoNet.UI.Services
 {
+    public enum ResultadoSalida { Registrada, ProductoNoEncontrado, CantidadInvalida, StockInsuficiente }
+
     public enum ResultadoEntrada
     {
         Registrada,
@@ -89,12 +91,60 @@ namespace GBPColmadoNet.UI.Services
             if (producto.CantidadPorRecibir <= 0) return ResultadoEntrada.SinMercanciaPorRecibir;
             if (cantidadContada != producto.CantidadPorRecibir) return ResultadoEntrada.CantidadNoCoincide;
 
-            producto.Stock = (producto.Stock ?? 0) + cantidadContada;
+            Kardex.Mover(context, producto, cantidadContada, TiposMovimiento.Entrada, SessionManager.CurrentUser?.UsuarioId);
             producto.CantidadPorRecibir = 0;
             producto.FechaPorRecibir = null;
-            producto.FechaModificacion = DateTime.Now;
             await context.SaveChangesAsync();
             return ResultadoEntrada.Registrada;
+        }
+
+        /// <summary>
+        /// Saca mercancía del inventario (dañada, vencida, consumo…). Lee el stock real de la base de datos,
+        /// no el de la pantalla, y deja el movimiento en el historial con el motivo.
+        /// </summary>
+        public async Task<ResultadoSalida> RegistrarSalidaAsync(int productoId, decimal cantidad, string? motivo = null)
+        {
+            var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
+            if (producto == null) return ResultadoSalida.ProductoNoEncontrado;
+            if (!UnidadVenta.CantidadValida(producto.UnidadVenta, cantidad)) return ResultadoSalida.CantidadInvalida;
+            if (cantidad > (producto.Stock ?? 0)) return ResultadoSalida.StockInsuficiente;
+
+            Kardex.Mover(context, producto, -cantidad, TiposMovimiento.Salida, SessionManager.CurrentUser?.UsuarioId, nota: motivo);
+            await context.SaveChangesAsync();
+            return ResultadoSalida.Registrada;
+        }
+
+        /// <summary>
+        /// Mueve el stock por una devolución: <paramref name="alInventario"/> true devuelve la mercancía
+        /// (suma); false la entrega como cambio por un artículo nuevo (resta).
+        /// </summary>
+        public async Task<bool> MoverPorDevolucionAsync(int productoId, decimal cantidad, bool alInventario, int? ventaId, string? motivo)
+        {
+            if (cantidad <= 0) throw new ArgumentOutOfRangeException(nameof(cantidad), "La cantidad debe ser mayor que 0.");
+            var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == productoId);
+            if (producto == null) return false;
+
+            var movimiento = Kardex.Mover(context, producto, alInventario ? cantidad : -cantidad,
+                alInventario ? TiposMovimiento.Devolucion : TiposMovimiento.Cambio,
+                SessionManager.CurrentUser?.UsuarioId, nota: motivo);
+            movimiento.VentaId = ventaId;
+            await context.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>Historial de stock, del más reciente al más viejo.</summary>
+        public async Task<List<MovimientoInventario>> GetMovimientosAsync(int? productoId, string? texto, DateTime desde, DateTime hasta, int maximo = 2000)
+        {
+            texto = string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+            return await context.MovimientosInventario
+                .AsNoTracking()
+                .Include(m => m.Producto)
+                .Include(m => m.Usuario)
+                .Where(m => (productoId == null || m.ProductoId == productoId) && m.Fecha >= desde && m.Fecha < hasta)
+                .Where(m => texto == null || m.Producto.Nombre.Contains(texto) || m.Producto.CodigoBarras == texto)
+                .OrderByDescending(m => m.Fecha).ThenByDescending(m => m.MovimientoId)
+                .Take(maximo)
+                .ToListAsync();
         }
 
         /// <summary>Define (o cancela con 0) la cantidad que se espera recibir de un producto.</summary>
