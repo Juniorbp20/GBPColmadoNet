@@ -33,6 +33,8 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
 
             encabezado.Icono = Tema.Iconos.Carrito;
 
+            CrearFilaPeso();
+
             // Enter en la cantidad agrega el producto seleccionado, sin tener que ir al mouse.
             numCantidad.KeyDown += (_, e) =>
             {
@@ -47,7 +49,7 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
         {
             ("Codigo", "Código", 90, null),
             ("Nombre", "Producto", 220, null),
-            ("Cantidad", "Cant.", 70, "N2"),
+            ("Cantidad", "Cant.", 70, "0.###"),
             ("PrecioUnitario", "Precio", 80, "N2"),
             ("Itbis", "ITBIS", 70, "N2"),
             ("Total", "Total", 90, "N2"),
@@ -259,12 +261,15 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                 lblStockDisp.Text = $"{prod.Stock ?? 0:0.##} {prod.UnidadAbreviada}";
                 lblPrecioU.Text = $"{prod.PrecioVenta:C2} / {prod.UnidadAbreviada}";
                 GBPColmadoNet.UI.Forms.Controles.UnidadUI.AjustarCantidad(numCantidad, prod.UnidadVenta);
+                // Al vender por peso se aceptan milésimas (para cobrar justo un monto).
+                if (UnidadVenta.EsPorPeso(prod.UnidadVenta)) numCantidad.DecimalPlaces = VentaPorPeso.DecimalesVenta;
             }
             else
             {
                 lblStockDisp.Text = "-";
                 lblPrecioU.Text = "-";
             }
+            MostrarFilaPeso();
         }
 
         /// <summary>
@@ -364,6 +369,7 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
             numCantidad.Value = 1;
             lblStockDisp.Text = "-";
             lblPrecioU.Text = "-";
+            MostrarFilaPeso();
             cmbProducto.Focus();
 
             CalcularTotales();
@@ -645,7 +651,7 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                                 {
                                     decimal itbisItem = (item.Cantidad * item.PrecioUnitario) * (item.TasaItbis / 100);
                                     table.Cell().Text(item.Producto?.Nombre ?? "Desc");
-                                    table.Cell().AlignCenter().Text(item.Cantidad.ToString("N2"));
+                                    table.Cell().AlignCenter().Text(item.Cantidad.ToString("0.###"));
                                     table.Cell().AlignCenter().Text(itbisItem.ToString("N2"));
                                     table.Cell().AlignRight().Text((item.Cantidad * item.PrecioUnitario).ToString("N2"));
                                 }
@@ -682,6 +688,116 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                 MessageBox.Show($"Error al generar factura: {ex.Message}");
             }
         }
+
+        #region Venta por peso
+
+        // Fila debajo del producto: importe de la cantidad elegida y, si se vende por peso,
+        // botones rápidos (¼ lb, ½ lb...) y "por monto" para dar lo que alcanza con lo que pide el cliente.
+        private FlowLayoutPanel _filaPeso = null!;
+        private Label _lblImporte = null!;
+        private Label _lblRapido = null!;
+        private FlowLayoutPanel _botonesPeso = null!;
+        private TextBox _txtMonto = null!;
+        private bool _ajustandoPeso;
+
+        private void CrearFilaPeso()
+        {
+            PanelTop.Height += 40;
+            _filaPeso = new FlowLayoutPanel
+            {
+                Location = new Point(12, PanelTop.Height - 44),
+                Size = new System.Drawing.Size(PanelTop.Width - 24, 38),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                WrapContents = false,
+                BackColor = System.Drawing.Color.Transparent,
+            };
+            _lblRapido = new Label { Text = "Rápido:", AutoSize = true, Margin = new Padding(4, 9, 6, 0), ForeColor = Tema.TextoTenue };
+            _botonesPeso = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), BackColor = System.Drawing.Color.Transparent };
+            _txtMonto = new TextBox { Name = "txtMontoPeso", Width = 120, Margin = new Padding(8, 4, 0, 0), TextAlign = System.Windows.Forms.HorizontalAlignment.Right, PlaceholderText = "Por monto RD$" };
+            _txtMonto.TextChanged += (_, _) => AplicarMonto();
+            _txtMonto.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.SuppressKeyPress = true;
+                BtnAgregarVenta_Click(btnAgregarVenta, EventArgs.Empty);
+            };
+            new ToolTip().SetToolTip(_txtMonto, "Escriba cuánto quiere gastar el cliente y se calcula el peso (con ITBIS).");
+            _lblImporte = new Label { AutoSize = true, Margin = new Padding(14, 9, 0, 0), Font = new Font(Font, FontStyle.Bold), ForeColor = Tema.Marca };
+            _filaPeso.Controls.AddRange([_lblRapido, _botonesPeso, _txtMonto, _lblImporte]);
+            PanelTop.Controls.Add(_filaPeso);
+            numCantidad.ValueChanged += (_, _) =>
+            {
+                if (!_ajustandoPeso && _txtMonto.Text.Length > 0) { _ajustandoPeso = true; _txtMonto.Clear(); _ajustandoPeso = false; }
+                MostrarImporte();
+            };
+            MostrarFilaPeso();
+        }
+
+        private void MostrarFilaPeso()
+        {
+            if (_filaPeso == null) return;
+            var prod = cmbProducto.SelectedItem as Producto;
+            bool peso = prod != null && UnidadVenta.EsPorPeso(prod.UnidadVenta);
+
+            _botonesPeso.Controls.Clear();
+            if (peso)
+                foreach (decimal c in VentaPorPeso.Rapidas(prod!.UnidadVenta))
+                {
+                    var b = new Button
+                    {
+                        Text = $"{VentaPorPeso.Fraccion(c)} {prod.UnidadAbreviada}",
+                        AutoSize = true,
+                        MinimumSize = new System.Drawing.Size(52, 30),
+                        Height = 30,
+                        Margin = new Padding(0, 2, 6, 0),
+                        FlatStyle = FlatStyle.Flat,
+                        BackColor = System.Drawing.Color.White,
+                        Cursor = Cursors.Hand,
+                        TabStop = false,
+                    };
+                    b.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(214, 222, 230);
+                    decimal cantidad = c;
+                    b.Click += (_, _) =>
+                    {
+                        numCantidad.Value = Math.Clamp(cantidad, numCantidad.Minimum, numCantidad.Maximum);
+                        numCantidad.Focus();
+                    };
+                    _botonesPeso.Controls.Add(b);
+                }
+            _lblRapido.Visible = peso;
+            _botonesPeso.Visible = peso;
+            _txtMonto.Visible = peso;
+            _ajustandoPeso = true;
+            _txtMonto.Clear();
+            _ajustandoPeso = false;
+            MostrarImporte();
+        }
+
+        private void AplicarMonto()
+        {
+            if (_ajustandoPeso || cmbProducto.SelectedItem is not Producto prod) return;
+            if (!InventarioArchivoService.TryNumero(_txtMonto.Text, out decimal monto) || monto <= 0) { MostrarImporte(); return; }
+            decimal cantidad = VentaPorPeso.CantidadPorMonto(monto, prod.PrecioVenta, prod.TasaItbis ?? 0);
+            if (cantidad <= 0) return;
+            _ajustandoPeso = true;
+            numCantidad.Value = Math.Clamp(cantidad, numCantidad.Minimum, numCantidad.Maximum);
+            _ajustandoPeso = false;
+            MostrarImporte();
+        }
+
+        private void MostrarImporte()
+        {
+            if (_lblImporte == null) return;
+            if (cmbProducto.SelectedItem is not Producto prod)
+            {
+                _lblImporte.Text = "";
+                return;
+            }
+            decimal importe = VentaPorPeso.Importe(numCantidad.Value, prod.PrecioVenta, prod.TasaItbis ?? 0);
+            _lblImporte.Text = $"{numCantidad.Value:0.###} {prod.UnidadAbreviada} = RD$ {importe:N2} con ITBIS";
+        }
+
+        #endregion
     }
 }
 

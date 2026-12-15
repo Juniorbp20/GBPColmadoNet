@@ -25,7 +25,7 @@ namespace GBPColmadoNet.UI.Forms.Inventario.Devoluciones
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("ProductoId", "ID", 50),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Nombre", "Producto", 220),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Unidad", "Unidad", 70),
-                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Cantidad", "Cant.", 70, "N2"),
+                new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Cantidad", "Cant.", 70, "0.###"),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("PrecioUnitario", "Precio", 90, "N2"),
                 new GBPColmadoNet.UI.Forms.Controles.ColumnaTabla("Total", "Total", 90, "N2"));
             _devolucionService = Program.ServiceProvider.GetRequiredService<DevolucionService>();
