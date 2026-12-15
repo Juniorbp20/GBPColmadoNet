@@ -154,14 +154,12 @@ namespace GBPColmadoNet.UI.Forms
             decimal precioVenta = numericUpDownPrecioVenta.Value;
             decimal tasa = ObtenerTasaSeleccionada();
 
-            decimal itbisCalculado = precioVenta * (tasa / 100);
-            decimal totalCliente = precioVenta + itbisCalculado;
-            decimal ganancia = precioVenta - precioCompra;
-            decimal margenReal = precioCompra > 0 ? ((precioVenta - precioCompra) / precioCompra) * 100 : 0;
+            var d = CalculoPrecio.Calcular(precioCompra, precioVenta, tasa);
+            decimal margenReal = d.MargenPorcentaje;
 
-            lbInfoItbis.Text = $"ITBIS ({tasa}%): RD$ {itbisCalculado:N2}";
-            lbVentaFinalItbis.Text = $"Total Cliente: RD$ {totalCliente:N2}";
-            lbGanancia.Text = $"Ganancia: RD$ {ganancia:N2} ({margenReal:N1}%)";
+            lbInfoItbis.Text = $"ITBIS ({tasa}%): RD$ {d.Itbis:N2}";
+            lbVentaFinalItbis.Text = $"Total Cliente: RD$ {d.PrecioFinal:N2}";
+            lbGanancia.Text = $"Ganancia: RD$ {d.Ganancia:N2} ({margenReal:N1}%)";
 
             bool margenBajo = precioCompra > 0 && margenReal < _margenConfigurado;
             lbGanancia.ForeColor = margenBajo ? Color.Red : Color.Green;

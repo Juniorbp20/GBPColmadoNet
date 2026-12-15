@@ -101,14 +101,12 @@ namespace GBPColmadoNet.UI.Forms.Inventario.ESForm
             decimal precioBase = numericUpDownPrecioVenta.Value;
             decimal tasa = _productoActual.TasaItbis ?? 0;
 
-            decimal itbisCalculado = precioBase * (tasa / 100);
-            decimal precioFinal = precioBase + itbisCalculado;
-            decimal ganancia = precioBase - costo;
+            var d = CalculoPrecio.Calcular(costo, precioBase, tasa);
 
-            lbInfoItbis.Text = $"ITBIS ({tasa}%): RD$ {itbisCalculado:N2}";
-            lbVentaFinalItbis.Text = $"Total Cliente: RD$ {precioFinal:N2}";
-            lbGanancia.Text = $"Ganancia: RD$ {ganancia:N2}";
-            lbGanancia.ForeColor = ganancia <= 0 ? Color.Red : Color.DarkGreen;
+            lbInfoItbis.Text = $"ITBIS ({tasa}%): RD$ {d.Itbis:N2}";
+            lbVentaFinalItbis.Text = $"Total Cliente: RD$ {d.PrecioFinal:N2}";
+            lbGanancia.Text = $"Ganancia: RD$ {d.Ganancia:N2}";
+            lbGanancia.ForeColor = d.Ganancia <= 0 ? Color.Red : Color.DarkGreen;
         }
 
         private void BloquearCampos(bool productoEncontrado)

@@ -386,6 +386,8 @@ namespace GBPColmadoNet
 
         private async Task CargarConfiguracionAsync()
         {
+            // El logo es un archivo, no depende de la base de datos.
+            _menu.LogoMarca = LogoNegocio.Cargar();
             try
             {
                 var config = await _configuracionService.ObtenerConfiguracionAsync();
