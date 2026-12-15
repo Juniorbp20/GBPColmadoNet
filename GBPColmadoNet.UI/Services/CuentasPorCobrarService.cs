@@ -90,11 +90,26 @@ namespace GBPColmadoNet.UI.Services
                 .ToListAsync();
         }
 
-        public async Task<bool> RegistrarAbonoAsync(int cuentaId, decimal monto, int usuarioId)
+        /// <summary>
+        /// Registra un abono. Solo acepta montos mayores que 0 y que no pasen del balance real
+        /// (leído de la base de datos, no de la pantalla): el cuadre de caja suma los abonos,
+        /// así que un abono de más haría esperar dinero que no entró.
+        /// </summary>
+        public async Task<ResultadoAbono> RegistrarAbonoAsync(int cuentaId, decimal monto, int usuarioId)
         {
-            var cuenta = await context.CuentasPorCobrars.FindAsync(cuentaId);
+            monto = Math.Round(monto, 2, MidpointRounding.AwayFromZero);
+            if (monto <= 0)
+                return ResultadoAbono.MontoInvalido;
+
+            var cuenta = await context.CuentasPorCobrars.FirstOrDefaultAsync(c => c.Id == cuentaId);
             if (cuenta == null)
-                return false;
+                return ResultadoAbono.CuentaNoEncontrada;
+            if (cuenta.Estado != "Pendiente")
+                return ResultadoAbono.CuentaCerrada;
+
+            decimal balance = cuenta.MontoDeuda - (cuenta.MontoAbonado ?? 0);
+            if (monto > balance)
+                return ResultadoAbono.MontoMayorQueBalance;
 
             var abono = new Abono
             {
@@ -116,7 +131,10 @@ namespace GBPColmadoNet.UI.Services
                 cuenta.BalancePendiente = 0;
             }
 
-            return await context.SaveChangesAsync() > 0;
+            await context.SaveChangesAsync();
+            return ResultadoAbono.Registrado;
         }
     }
+
+    public enum ResultadoAbono { Registrado, CuentaNoEncontrada, MontoInvalido, CuentaCerrada, MontoMayorQueBalance }
 }

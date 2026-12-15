@@ -235,22 +235,25 @@ namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
                 return;
             }
 
-            if (numericAbono.Value == 0)
+            if (numericAbono.Value <= 0)
             {
-                MessageBox.Show("El monto del abono debe ser diferente de 0.", "Validación",
+                MessageBox.Show("El monto del abono debe ser mayor que 0.", "Validación",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            // Nunca se registra más de lo que se debe: lo que sobra es cambio para el cliente.
             decimal balanceReal = _cuentaActual.MontoDeuda - (_cuentaActual.MontoAbonado ?? 0);
             if (numericAbono.Value > balanceReal)
             {
                 var resultado = MessageBox.Show(
-                    $"El abono es mayor que el balance pendiente ({balanceReal:N2}). ¿Desea marcar la cuenta como pagada?",
-                    "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    $"El cliente solo debe RD$ {balanceReal:N2}.\n\n¿Registrar un abono de RD$ {balanceReal:N2} y saldar la cuenta? " +
+                    $"Devuelva RD$ {numericAbono.Value - balanceReal:N2} de cambio.",
+                    "Abono mayor que la deuda", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
                 if (resultado != DialogResult.Yes)
                     return;
+                numericAbono.Value = balanceReal;
             }
 
             try
@@ -258,9 +261,9 @@ namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
                 btnRegistrarAbono.Enabled = false;
 
                 var usuarioId = SessionManager.CurrentUser?.UsuarioId ?? 0;
-                bool exito = await _service.RegistrarAbonoAsync(_cuentaActual.Id, numericAbono.Value, usuarioId);
+                var resultadoAbono = await _service.RegistrarAbonoAsync(_cuentaActual.Id, numericAbono.Value, usuarioId);
 
-                if (exito)
+                if (resultadoAbono == ResultadoAbono.Registrado)
                 {
                     MessageBox.Show("Abono registrado correctamente.", "Éxito",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -284,8 +287,18 @@ namespace GBPColmadoNet.UI.Forms.Clientes.CuentasPorCobrar
                 }
                 else
                 {
-                    MessageBox.Show("Error al registrar el abono.", "Error",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    // Otro usuario pudo abonar o saldar la cuenta mientras esta pantalla estaba abierta.
+                    MessageBox.Show(resultadoAbono switch
+                    {
+                        ResultadoAbono.CuentaCerrada => "La cuenta ya está saldada. No se registró el abono.",
+                        ResultadoAbono.MontoMayorQueBalance => "El abono es mayor que lo que se debe ahora (otro usuario pudo haber abonado). No se registró nada.",
+                        ResultadoAbono.CuentaNoEncontrada => "La cuenta ya no existe.",
+                        _ => "El monto del abono no es válido.",
+                    }, "Abono no registrado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                    _cuentaActual = await _service.Buscar(_cuentaActual.Id);
+                    ActualizarBalance();
+                    MostrarAbonos();
                 }
             }
             catch (Exception ex)
