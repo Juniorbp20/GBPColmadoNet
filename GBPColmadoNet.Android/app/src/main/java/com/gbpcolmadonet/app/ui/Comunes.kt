@@ -81,3 +81,18 @@ fun Renglon(etiqueta: String, valor: String, fuerte: Boolean = false, color: Col
         Text(valor, fontWeight = if (fuerte) FontWeight.Bold else FontWeight.Normal, fontSize = if (fuerte) 17.sp else 14.sp, color = color)
     }
 }
+
+/** Abre el menú de Android para mandar un texto por WhatsApp, SMS, correo… */
+fun compartirTexto(contexto: Context, texto: String) {
+    val envio = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_TEXT, texto)
+    contexto.startActivity(android.content.Intent.createChooser(envio, "Compartir"))
+}
+
+/** Abre un enlace (por ejemplo wa.me); si no hay app para abrirlo, devuelve false. */
+fun abrirEnlace(contexto: Context, url: String): Boolean = try {
+    contexto.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+    true
+} catch (_: android.content.ActivityNotFoundException) {
+    false
+}

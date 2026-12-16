@@ -193,6 +193,19 @@ data class FichaProducto(
 data class SolicitudCantidad(val cantidad: Decimal, val motivo: String? = null)
 
 @Serializable
+data class Catalogos(
+    val categorias: List<String> = emptyList(), val proveedores: List<String> = emptyList(),
+    val tasasItbis: List<Decimal> = listOf(BigDecimal.ZERO, BigDecimal(10), BigDecimal(18), BigDecimal(28)),
+)
+
+@Serializable
+data class SolicitudProducto(
+    val codigo: String, val nombre: String, val categoria: String, val proveedor: String, val seVendePor: String,
+    val unidadesPorPaquete: Int?, val precioCompra: Decimal, val precioVenta: Decimal, val tasaItbis: Decimal,
+    val stockMinimo: Decimal?, val porRecibir: Decimal = BigDecimal.ZERO,
+)
+
+@Serializable
 data class SolicitudPrecio(val precioVenta: Decimal, val stockMinimo: Decimal?)
 
 // ---------- Caja ----------

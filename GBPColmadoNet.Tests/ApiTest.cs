@@ -394,5 +394,37 @@ namespace GBPColmadoNet.Tests
             Assert.Equal(9m, c.Productos.Single(x => x.ProductoId == 2).Stock);
             Assert.Equal(190m, c.Devoluciones.Single(d => d.Motivo!.StartsWith("[Devolver")).MontoReembolsado);
         }
+    
+        [Fact]
+        public async Task Inventario_CrearProducto_ConCategoriaYProveedorNuevos()
+        {
+            var almacen = await ClienteAsync("luis");
+            var admin = await ClienteAsync("admin");
+            var datos = new SolicitudProducto("7460005555", " Leche 1 L ", "Lácteos", "Distribuidora Norte", "Unidad", null, 60, 75, 18, 6, PorRecibir: 24);
+
+            Assert.Equal(HttpStatusCode.BadRequest, (await almacen.PostAsJsonAsync("/api/inventario/productos", datos with { PrecioVenta = 50 })).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await almacen.PostAsJsonAsync("/api/inventario/productos", datos with { TasaItbis = 16 })).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await almacen.PostAsJsonAsync("/api/inventario/productos", datos with { SeVendePor = "Paquete" })).StatusCode);
+            var repetido = await almacen.PostAsJsonAsync("/api/inventario/productos", datos with { Codigo = "7460009999" });
+            Assert.Contains("inactivo", (await repetido.Content.ReadFromJsonAsync<Problema>())!.Error);
+
+            // Almacén no define lo esperado: el producto empieza sin nada por recibir.
+            var r = await almacen.PostAsJsonAsync("/api/inventario/productos", datos);
+            Assert.Equal(HttpStatusCode.Created, r.StatusCode);
+            var ficha = await r.Content.ReadFromJsonAsync<FichaProducto>();
+            Assert.Equal("Leche 1 L", ficha!.Producto.Nombre);
+            Assert.Equal(0m, ficha.Producto.Stock);
+            Assert.False(ficha.HayPorRecibir);
+
+            var r2 = await admin.PostAsJsonAsync("/api/inventario/productos", datos with { Codigo = "7460005556", Nombre = "Leche 2 L" });
+            Assert.Equal(24m, (await r2.Content.ReadFromJsonAsync<FichaProducto>())!.CantidadPorRecibir);
+
+            var catalogos = await almacen.GetFromJsonAsync<Catalogos>("/api/inventario/catalogos");
+            Assert.Equal(["Lácteos"], catalogos!.Categorias);
+            Assert.Equal(["Distribuidora Norte"], catalogos.Proveedores);
+
+            var cajero = await ClienteAsync("maria");
+            Assert.Equal(HttpStatusCode.Forbidden, (await cajero.PostAsJsonAsync("/api/inventario/productos", datos)).StatusCode);
+        }
     }
 }

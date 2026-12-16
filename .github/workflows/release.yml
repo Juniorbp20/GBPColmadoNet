@@ -1,9 +1,29 @@
 name: .NET CD - Publish Release
 
+# Publica el programa de Windows solo: cada vez que llega a master un cambio del programa o del
+# servidor, lee <Version> de GBPColmadoNet.UI.csproj y, si todavía no existe el Release vX.Y.Z,
+# compila, crea la etiqueta en ese mismo commit y publica el zip. Si la versión ya está publicada,
+# no hace nada. Para sacar una versión basta con subir <Version> y fusionar el PR.
+# También sirve subir una etiqueta vX.Y.Z a mano (debe coincidir con <Version>) o ejecutarlo
+# desde la pestaña Actions. Las etiquetas android-v* usan otro flujo (android-release.yml).
 on:
   push:
+    branches:
+      - master
+    paths:
+      - 'GBPColmadoNet.UI/**'
+      - 'GBPColmadoNet.Api/**'
+      - 'GBPColmadoNet.Core/**'
+      - 'GBPColmadoNet.Data/**'
+      - '.github/workflows/release.yml'
     tags:
       - 'v*' # El pipeline solo arranca si el tag empieza con 'v' (ej. v1.0.0, v2.1.3)
+  workflow_dispatch:
+
+# Dos fusiones seguidas no publican la misma versión dos veces.
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
 
 permissions:
   contents: write # Necesario para crear el Release en GitHub
@@ -16,35 +36,62 @@ jobs:
       - name: Checkout código
         uses: actions/checkout@v4
 
+      - name: Ver qué versión publicar
+        id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # La versión sale del proyecto, no de la etiqueta: así nunca se publica código viejo con número nuevo.
+          $v = ([xml](Get-Content "GBPColmadoNet.UI/GBPColmadoNet.UI.csproj")).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if (-not $v) { Write-Output "::error::No se encontró <Version> en GBPColmadoNet.UI.csproj."; exit 1 }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "etiqueta=v$v" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            # Etiqueta subida a mano: tiene que coincidir con la versión del programa en ese commit.
+            if ($env:GITHUB_REF_NAME.TrimStart('v', '.') -ne $v) {
+              Write-Output "::error::La etiqueta es $($env:GITHUB_REF_NAME), pero <Version> en GBPColmadoNet.UI.csproj es $v. ¿Se creó desde una carpeta o rama vieja? Bórrela y créela desde master actualizado."
+              exit 1
+            }
+            "publicar=true" >> $env:GITHUB_OUTPUT
+          } else {
+            $publicadas = gh api "repos/$($env:GITHUB_REPOSITORY)/releases?per_page=100" --jq '.[].tag_name'
+            if ($LASTEXITCODE -ne 0) { Write-Output "::error::No se pudo leer la lista de Releases."; exit 1 }
+            if ($publicadas -contains "v$v") {
+              Write-Output "La versión $v ya está publicada: no hay nada que hacer. Para publicar otra, suba <Version>."
+              "publicar=false" >> $env:GITHUB_OUTPUT
+            } else {
+              "publicar=true" >> $env:GITHUB_OUTPUT
+            }
+          }
+
       - name: Setup .NET
+        if: steps.version.outputs.publicar == 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
           include-prerelease: true
 
-      - name: Versión desde la etiqueta
-        id: version
-        shell: pwsh
-        run: |
-          # v1.2.0 -> 1.2.0 (sale en "Acerca del sistema" y en el nombre del Release)
-          $v = "${{ github.ref_name }}".TrimStart('v', '.')
-          "version=$v" >> $env:GITHUB_OUTPUT
-
       - name: Publicar proyecto Windows Forms
-        # Al igual que antes, ajusta la ruta a tu .csproj
-        run: dotnet publish "GBPColmadoNet.Ui/GBPColmadoNet.Ui.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o ./publish_output -p:Version=${{ steps.version.outputs.version }}
+        if: steps.version.outputs.publicar == 'true'
+        run: dotnet publish "GBPColmadoNet.UI/GBPColmadoNet.UI.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o ./publish_output -p:Version=${{ steps.version.outputs.version }}
 
       - name: Publicar el servidor para la app Android
+        if: steps.version.outputs.publicar == 'true'
         # Va en la carpeta Api junto al programa: Configuración → "Servidor para la app Android" lo enciende.
         run: dotnet publish "GBPColmadoNet.Api/GBPColmadoNet.Api.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o ./publish_output/Api -p:Version=${{ steps.version.outputs.version }}
 
       - name: Comprimir artefactos de publicación
-        run: Compress-Archive -Path ./publish_output/* -DestinationPath ./CuadraPOS-Windows-${{ github.ref_name }}.zip
+        if: steps.version.outputs.publicar == 'true'
+        run: Compress-Archive -Path ./publish_output/* -DestinationPath ./CuadraPOS-Windows-${{ steps.version.outputs.etiqueta }}.zip
 
       - name: Crear GitHub Release
+        if: steps.version.outputs.publicar == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          # github.ref_name tomará automáticamente el nombre del tag (ej. v1.0.0)
-          name: "Cuadra POS Windows ${{ steps.version.outputs.version }}" 
-          files: ./CuadraPOS-Windows-${{ github.ref_name }}.zip
+          # Crea la etiqueta vX.Y.Z en este mismo commit si todavía no existe.
+          tag_name: ${{ steps.version.outputs.etiqueta }}
+          target_commitish: ${{ github.sha }}
+          name: "Cuadra POS Windows ${{ steps.version.outputs.version }}"
+          files: ./CuadraPOS-Windows-${{ steps.version.outputs.etiqueta }}.zip
           generate_release_notes: true

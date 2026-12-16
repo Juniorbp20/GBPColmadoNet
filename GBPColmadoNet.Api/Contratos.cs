@@ -60,6 +60,16 @@ namespace GBPColmadoNet.Api
     public sealed record SolicitudCantidad(decimal Cantidad, string? Motivo = null);
     public sealed record SolicitudPrecio(decimal PrecioVenta, decimal? StockMinimo);
 
+    /// <summary>Las categorías y proveedores que ya existen, para elegir al crear un producto.</summary>
+    public sealed record Catalogos(IReadOnlyList<string> Categorias, IReadOnlyList<string> Proveedores, IReadOnlyList<decimal> TasasItbis);
+
+    /// <summary>
+    /// Producto nuevo, con las reglas de Crear producto del programa. Categoría y proveedor se eligen
+    /// por nombre; si no existen se crean. PorRecibir solo lo toma en cuenta el administrador.
+    /// </summary>
+    public sealed record SolicitudProducto(string Codigo, string Nombre, string Categoria, string Proveedor, string SeVendePor,
+        int? UnidadesPorPaquete, decimal PrecioCompra, decimal PrecioVenta, decimal TasaItbis, decimal? StockMinimo, decimal PorRecibir = 0);
+
     // ---------- Caja ----------
 
     public sealed record EstadoCaja(bool Abierta, int? CierreId, DateTime? FechaApertura, decimal MontoInicial,

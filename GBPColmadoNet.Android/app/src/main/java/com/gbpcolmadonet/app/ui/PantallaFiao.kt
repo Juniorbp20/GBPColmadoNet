@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,9 @@ import com.gbpcolmadonet.app.datos.CuentaPendiente
 import com.gbpcolmadonet.app.datos.FiaoCliente
 import com.gbpcolmadonet.app.logica.antiguedad
 import com.gbpcolmadonet.app.logica.dinero
+import com.gbpcolmadonet.app.logica.enlaceWhatsApp
 import com.gbpcolmadonet.app.logica.fechaHora
+import com.gbpcolmadonet.app.logica.recordatorioFiao
 
 /** Fiao: quién debe y cuánto; tocar un cliente abre sus cuentas para abonar. */
 @Composable
@@ -80,6 +83,17 @@ private fun DetalleFiao(f: FiaoCliente, vm: AppViewModel) {
             f.telefono?.let { Text(it, color = Colores.TextoTenue) }
             Text(if (f.balance.signum() > 0) "Debe RD$ ${f.balance.dinero()}" else "Está al día",
                 fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (f.balance.signum() > 0) Colores.Ambar else Colores.Verde)
+            if (f.balance.signum() > 0) {
+                val contexto = LocalContext.current
+                val mensaje = recordatorioFiao(vm.negocio, f.nombre, f.balance)
+                val enlace = enlaceWhatsApp(f.telefono, mensaje)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                    if (enlace != null) OutlinedButton(onClick = {
+                        if (!abrirEnlace(contexto, enlace)) compartirTexto(contexto, mensaje)
+                    }) { Text("Recordar por WhatsApp") }
+                    OutlinedButton(onClick = { compartirTexto(contexto, mensaje) }) { Text(if (enlace == null) "Enviar recordatorio" else "Otra app") }
+                }
+            }
         }
         if (f.cuentas.isNotEmpty()) item { Text("Cuentas pendientes", fontWeight = FontWeight.Bold) }
         items(f.cuentas, key = { it.cuentaId }) { c ->

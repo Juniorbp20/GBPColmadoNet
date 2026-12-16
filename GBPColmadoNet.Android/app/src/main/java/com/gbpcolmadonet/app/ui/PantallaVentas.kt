@@ -28,6 +28,7 @@ import com.gbpcolmadonet.app.logica.corta
 import com.gbpcolmadonet.app.logica.dinero
 import com.gbpcolmadonet.app.logica.fechaHora
 import com.gbpcolmadonet.app.logica.hora
+import com.gbpcolmadonet.app.logica.textoFactura
 import java.time.LocalDate
 
 /** Ventas de un día (el cajero ve las suyas; el administrador, todas). */
@@ -81,7 +82,12 @@ private fun DialogoVenta(v: VentaDetalle, vm: AppViewModel) {
         title = { Text("Factura #${v.ventaId}") },
         text = { DetalleFactura(v) },
         confirmButton = { TextButton(onClick = { vm.cerrarVenta() }) { Text("Cerrar") } },
-        dismissButton = if (puedeDevolver) ({ TextButton(onClick = { vm.devolverDeVenta(v.ventaId) }) { Text("Devolución") } }) else null,
+        dismissButton = {
+            Row {
+                TextButton(onClick = { vm.aCompartir = textoFactura(vm.negocio, v) }) { Text("Compartir") }
+                if (puedeDevolver) TextButton(onClick = { vm.devolverDeVenta(v.ventaId) }) { Text("Devolución") }
+            }
+        },
     )
 }
 

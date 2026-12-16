@@ -12,6 +12,8 @@ import com.gbpcolmadonet.app.datos.Ajustes
 import com.gbpcolmadonet.app.datos.ApiCliente
 import com.gbpcolmadonet.app.datos.BuscadorServidores
 import com.gbpcolmadonet.app.datos.Cliente
+import com.gbpcolmadonet.app.datos.SolicitudProducto
+import com.gbpcolmadonet.app.datos.Catalogos
 import com.gbpcolmadonet.app.datos.SolicitudDevolucion
 import com.gbpcolmadonet.app.datos.SolicitudCliente
 import com.gbpcolmadonet.app.datos.LineaVendida
@@ -97,6 +99,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var servidor by mutableStateOf(ajustes.servidor)
     var usuario by mutableStateOf(ajustes.ultimoUsuario)
     var sesion by mutableStateOf<Sesion?>(null); private set
+    /** Nombre del negocio que da el servidor (para la factura y los mensajes). */
+    var negocio by mutableStateOf<String?>(null); private set
+    /** Texto listo para el menú de compartir de Android (la pantalla lo abre y lo limpia). */
+    var aCompartir by mutableStateOf<String?>(null)
 
     // Venta
     var textoBusqueda by mutableStateOf(""); private set
@@ -260,7 +266,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (base == null) { error = "Escriba la dirección del servidor, por ejemplo 192.168.1.10:5080."; return }
         tarea {
             val cliente = ApiCliente(base)
-            cliente.estado()
+            negocio = cliente.estado().negocio
             api = cliente
             ajustes.servidor = servidor.trim()
             sinConexion = null
@@ -303,7 +309,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         panel = null
         resumen = null
         masVendidos = emptyList()
-        inventario = emptyList(); invTexto = ""; invFiltro = FiltroInventario.PorPedir; productoInv = null
+        inventario = emptyList(); invTexto = ""; invFiltro = FiltroInventario.PorPedir; productoInv = null; productoNuevo = null
         caja = null; cajaCerrada = null
         listaClientes = null; cliTexto = ""; clienteEditado = null
         devoluciones = null; facturaDevolver = null
@@ -331,6 +337,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         when {
             fiaoCliente != null -> fiaoCliente = null
             ventaVista != null -> ventaVista = null
+            productoNuevo != null -> productoNuevo = null
             productoInv != null -> productoInv = null
             facturaDevolver != null -> facturaDevolver = null
             pantalla in extras && pantalla !in secciones -> ir(Pantalla.Mas)
@@ -401,15 +408,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (clientes.isEmpty()) viewModelScope.launch { llamar { clientes = api!!.clientes() } }
     }
 
-    fun cobrar(credito: Boolean, montoRecibido: BigDecimal?, clienteId: Int?) {
+    fun cobrar(credito: Boolean, montoRecibido: BigDecimal?, clienteId: Int?, descuento: BigDecimal? = BigDecimal.ZERO) {
         val recibido = montoRecibido ?: BigDecimal.ZERO
-        if (!credito && recibido < carrito.total) { error = "El dinero recibido no cubre el total."; return }
+        val rebaja = descuento ?: BigDecimal.ZERO
+        if (rebaja.signum() < 0 || rebaja > carrito.total) { error = "El descuento no puede ser negativo ni mayor que el total."; return }
+        if (!credito && recibido < carrito.total - rebaja) { error = "El dinero recibido no cubre el total."; return }
         if (credito && clienteId == null) { error = "Elija el cliente para vender a crédito."; return }
         tarea {
             ventaHecha = api!!.vender(SolicitudVenta(
                 lineas = carrito.lineas.map { LineaVenta(it.producto.productoId, it.cantidad) },
                 tipoPago = if (credito) TiposPago.CREDITO else TiposPago.EFECTIVO,
                 clienteId = if (credito) clienteId else null,
+                descuento = rebaja,
                 montoRecibido = recibido,
             ))
             cobrando = false
@@ -418,6 +428,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             textoBusqueda = ""
         }
     }
+
+    /** Trae la factura de la venta y la deja lista para compartir. */
+    fun compartirVenta(ventaId: Int) = tarea { aCompartir = com.gbpcolmadonet.app.logica.textoFactura(negocio, api!!.venta(ventaId)) }
 
     // ---------- Panel ----------
 
@@ -468,11 +481,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Código escaneado en Inventario: abre la ficha del producto. */
+    /** Código escaneado en Inventario: abre la ficha; si no existe, ofrece crearlo con ese código. */
     fun inventarioPorCodigo(codigo: String) = tarea {
         val p = api!!.productoPorCodigo(codigo)
-        if (p == null) error = "No hay un producto activo con el código $codigo."
+        if (p == null) nuevoProducto(codigo.trim())
         else productoInv = api!!.ficha(p.productoId)
+    }
+
+    /** Formulario de producto nuevo abierto (con el código ya puesto, si vino del escáner). */
+    var productoNuevo by mutableStateOf<String?>(null)
+    var catalogos by mutableStateOf(Catalogos()); private set
+
+    fun nuevoProducto(codigo: String = "") {
+        productoNuevo = codigo
+        viewModelScope.launch { llamar { catalogos = api!!.catalogos() } }
+    }
+
+    fun crearProducto(datos: SolicitudProducto) {
+        when {
+            datos.codigo.isBlank() -> { error = "El código de barras es obligatorio."; return }
+            datos.nombre.isBlank() -> { error = "Escriba el nombre del producto."; return }
+            datos.categoria.isBlank() -> { error = "Elija o escriba la categoría."; return }
+            datos.proveedor.isBlank() -> { error = "Elija o escriba el proveedor."; return }
+            datos.precioVenta.signum() <= 0 -> { error = "Escriba el precio de venta."; return }
+            datos.precioVenta < datos.precioCompra -> { error = "El precio de venta no debe ser menor que el de compra."; return }
+        }
+        tarea {
+            productoInv = api!!.crearProducto(datos)
+            productoNuevo = null
+            error = "Producto ${datos.nombre.trim()} creado." +
+                if (productoInv?.hayPorRecibir == true) " Registre la entrada cuando llegue." else " El stock empieza en 0."
+        }
     }
 
     fun abrirProducto(p: Producto) = tarea { productoInv = api!!.ficha(p.productoId) }

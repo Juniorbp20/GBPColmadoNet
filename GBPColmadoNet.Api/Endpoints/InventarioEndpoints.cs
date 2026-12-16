@@ -21,6 +21,51 @@ namespace GBPColmadoNet.Api.Endpoints
                     .OrderBy(p => p.FechaPorRecibir).ThenBy(p => p.Nombre).ToListAsync())
                 .Select(ProductosEndpoints.Dto));
 
+            // GET /api/inventario/catalogos : para el formulario de producto nuevo.
+            g.MapGet("/catalogos", async (ColmadoContext db) => new Catalogos(
+                await db.Categorias.AsNoTracking().OrderBy(c => c.Nombre).Select(c => c.Nombre).ToListAsync(),
+                await db.Proveedores.AsNoTracking().OrderBy(p => p.Nombre).Select(p => p.Nombre).ToListAsync(),
+                TasasItbis));
+
+            // POST /api/inventario/productos : crear un producto (stock en 0; lo esperado entra con la Entrada).
+            g.MapPost("/productos", async (SolicitudProducto d, ColmadoContext db, ClaimsPrincipal quien) =>
+            {
+                bool admin = quien.IsInRole(Roles.Admin);
+                if (ErrorProducto(d, admin) is string error) return Results.BadRequest(new Problema(error));
+                string codigo = d.Codigo.Trim();
+                if (await db.Productos.AnyAsync(p => p.CodigoBarras == codigo))
+                    return Results.BadRequest(new Problema($"El código {codigo} ya es de otro producto (puede estar inactivo)."));
+
+                string cat = d.Categoria.Trim(), prov = d.Proveedor.Trim();
+                var categoria = await db.Categorias.FirstOrDefaultAsync(c => c.Nombre == cat)
+                    ?? db.Categorias.Add(new Categoria { Nombre = cat, FechaRegistro = DateTime.Now }).Entity;
+                var proveedor = await db.Proveedores.FirstOrDefaultAsync(p => p.Nombre == prov)
+                    ?? db.Proveedores.Add(new Proveedore { Nombre = prov }).Entity;
+                decimal porRecibir = admin ? d.PorRecibir : 0;
+                var producto = new Producto
+                {
+                    CodigoBarras = codigo,
+                    Nombre = d.Nombre.Trim(),
+                    PrecioCompra = d.PrecioCompra,
+                    PrecioVenta = d.PrecioVenta,
+                    Stock = 0,
+                    CantidadPorRecibir = porRecibir,
+                    FechaPorRecibir = porRecibir > 0 ? DateTime.Now : null,
+                    TasaItbis = d.TasaItbis,
+                    UnidadVenta = d.SeVendePor,
+                    UnidadesPorPaquete = d.SeVendePor == UnidadVenta.Paquete ? d.UnidadesPorPaquete : null,
+                    StockMinimo = d.StockMinimo ?? Producto.StockMinimoPredeterminado,
+                    Activo = true,
+                    Categoria = categoria,
+                    Proveedor = proveedor,
+                    FechaRegistro = DateTime.Now,
+                    FechaModificacion = DateTime.Now,
+                };
+                db.Productos.Add(producto);
+                await db.SaveChangesAsync();
+                return Results.Created($"/api/inventario/{producto.ProductoId}", await Ficha(producto, db, admin));
+            });
+
             // GET /api/inventario/5 : ficha con los últimos movimientos.
             g.MapGet("/{id:int}", async (int id, ColmadoContext db, ClaimsPrincipal quien) =>
             {
@@ -104,6 +149,27 @@ namespace GBPColmadoNet.Api.Endpoints
                 return Results.Ok();
             }).RequireAuthorization(Roles.SoloAdmin);
         }
+
+        public static readonly decimal[] TasasItbis = [0m, 10m, 18m, 28m];
+
+        internal static string? ErrorProducto(SolicitudProducto d, bool admin) => d switch
+        {
+            _ when string.IsNullOrWhiteSpace(d.Codigo) => "El código de barras es obligatorio.",
+            _ when d.Codigo.Trim().Length > 50 => "El código es demasiado largo.",
+            _ when string.IsNullOrWhiteSpace(d.Nombre) => "El nombre del producto es obligatorio.",
+            _ when d.Nombre.Trim().Length > 100 => "El nombre es demasiado largo.",
+            _ when string.IsNullOrWhiteSpace(d.Categoria) => "Elija o escriba la categoría.",
+            _ when string.IsNullOrWhiteSpace(d.Proveedor) => "Elija o escriba el proveedor.",
+            _ when d.Categoria.Trim().Length > 50 || d.Proveedor.Trim().Length > 100 => "La categoría o el proveedor tiene un nombre demasiado largo.",
+            _ when ProductoService.ErrorUnidad(d.SeVendePor, d.UnidadesPorPaquete) is string e => e,
+            _ when d.PrecioCompra < 0 || d.PrecioVenta <= 0 => "Escriba los precios de compra y de venta.",
+            _ when d.PrecioVenta < d.PrecioCompra => "El precio de venta no debe ser menor que el de compra.",
+            _ when !TasasItbis.Contains(d.TasaItbis) => "El ITBIS debe ser 0, 10, 18 o 28 %.",
+            _ when d.StockMinimo < 0 => "El mínimo no puede ser negativo.",
+            _ when admin && (d.PorRecibir < 0 || (d.PorRecibir > 0 && !UnidadVenta.CantidadValida(d.SeVendePor, d.PorRecibir)))
+                => "La cantidad esperada no es válida para esa unidad.",
+            _ => null,
+        };
 
         internal static async Task<FichaProducto> Ficha(Producto p, ColmadoContext db, bool admin)
         {
