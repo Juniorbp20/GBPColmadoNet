@@ -286,7 +286,7 @@ namespace GBPColmadoNet.UI.Forms
                 valid = false;
             }
 
-            if (GBPColmadoNet.UI.Services.ProductoService.ErrorUnidad(UnidadElegida, UnidadesPorPaqueteElegidas) is { } errorUnidad)
+            if (GBPColmadoNet.Core.Services.ProductoService.ErrorUnidad(UnidadElegida, UnidadesPorPaqueteElegidas) is { } errorUnidad)
             {
                 errorProviderES.SetError(UnidadElegida == UnidadVenta.Paquete ? numUnidadesPaquete : cmbUnidad, errorUnidad);
                 valid = false;

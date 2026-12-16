@@ -26,12 +26,17 @@ La estructura del proyecto sigue un patrón de Arquitectura Multinivel (N-Tier),
 # **Estructura de la Solución**
 ```Plaintext
 GBPColmadoNet/
+├── GBPColmadoNet.Api/            (Servidor para apps: Android, web)
+│   ├── Endpoints/                <-- Rutas: estado, login, productos, ventas, panel, reportes
+│   └── Seguridad/                <-- Tokens de sesión (JWT) y roles
+├── GBPColmadoNet.Core/           (Reglas del negocio, compartidas)
+│   └── Services/                 <-- Ventas, inventario, kardex, fiados, reportes...
 ├── GBPColmadoNet.Data/           (Acceso a Datos / Entidades)
 │   ├── Context/                  <-- Configuración de EF Core
 │   ├── Migrations/              <-- Historial de Migraciones
 │   └── Models/                   <-- Entidades del Dominio
 ├── GBPColmadoNet.UI/             (Capa de Presentación - WinForms)
-│   ├── Services/                 <-- Lógica de Reglas de Negocio
+│   ├── Services/                 <-- Respaldos, actualización de la base e inactividad
 │   ├── Forms/                    (Módulos Administrativos)
 │   │   ├── LoginForm/            <-- Autenticación de Usuarios
 │   │   ├── Clientes/             
@@ -123,8 +128,38 @@ dotnet ef database update --project GBPColmadoNet.Data --startup-project GBPColm
 
 El logo del negocio se guarda en `C:\GBPColmado\SystemLogo.png` y se copia junto a cada respaldo.
 
+# API para aplicaciones (Android, web)
+`GBPColmadoNet.Api` es un servidor que deja usar el sistema desde otras aplicaciones, como una app de Android. Usa la misma base de datos y las mismas reglas que el programa de escritorio, y puede correr en una PC de la red local o en la nube. La app **no guarda datos**: si no llega al servidor, o el servidor no llega a la base de datos, no funciona.
+
+**Ponerlo en marcha:**
+1. En `GBPColmadoNet.Api/appsettings.json`, revise `ConnectionStrings:GBPColmado` (por defecto, la misma base del programa).
+2. Ponga en `Jwt:Clave` una clave secreta de al menos 32 caracteres. Sin ella, las sesiones se cierran cada vez que se reinicia el servidor.
+3. Arránquelo:
+
+```powershell
+dotnet run --project GBPColmadoNet.Api
+```
+
+Queda escuchando en el puerto 5080 de todas las tarjetas de red: desde un teléfono en la misma red se usa la IP de la PC, por ejemplo `http://192.168.1.10:5080`. Permita ese puerto en el Firewall de Windows. En la nube, publíquelo siempre con **HTTPS**.
+
+**Rutas:**
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /api/estado` | Cualquiera | Si el servidor y la base de datos responden (503 si no hay base). La app lo consulta antes de dejar entrar. |
+| `POST /api/auth/login` | Cualquiera | Usuario y contraseña del programa → token de sesión (12 horas). Máximo 10 intentos por minuto. |
+| `GET /api/productos?buscar=` | Todos | Productos activos por nombre o código, con precio final. |
+| `GET /api/productos/codigo/{codigo}` | Todos | Un producto por código de barras. |
+| `GET /api/productos/por-pedir` | Admin, Almacén | Lo que está en su stock mínimo o por debajo. |
+| `GET /api/clientes?buscar=` | Admin, Cajero | Clientes activos, para vender a crédito. |
+| `POST /api/ventas` | Admin, Cajero | Registra una venta con las reglas de Venta rápida. |
+| `GET /api/panel` | Admin | Lo mismo que el panel principal. |
+| `GET /api/reportes/resumen`, `/por-dia`, `/productos` | Admin | Reportes de un período (`?desde=2026-12-01&hasta=2026-12-31`). |
+
+Las demás rutas piden el token en la cabecera `Authorization: Bearer <token>`. En una venta, la app solo manda el producto y la cantidad. El precio y el ITBIS los pone el servidor, y la venta queda a nombre del usuario del token.
+
 # Pruebas
-El proyecto `GBPColmadoNet.Tests` tiene 234 pruebas automáticas (xUnit, con una base de datos en memoria) que cubren los servicios: ventas, venta por peso, inventario y kardex, conteo a ciegas, paquetes, stock mínimo, importación y exportación, fiados y abonos, respaldos, panel principal y reportes. Para correrlas:
+El proyecto `GBPColmadoNet.Tests` tiene 273 pruebas automáticas (xUnit, con una base de datos en memoria) que cubren los servicios: ventas, venta por peso, inventario y kardex, conteo a ciegas, paquetes, stock mínimo, importación y exportación, fiados y abonos, respaldos, panel principal, reportes y la API (inicio de sesión, permisos por rol y ventas). Para correrlas:
 
 ```powershell
 dotnet test

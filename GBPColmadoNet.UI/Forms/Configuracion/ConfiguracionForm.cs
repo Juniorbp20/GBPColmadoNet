@@ -250,7 +250,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             }
             else
             {
-                MessageBox.Show("Ocurrió un error al intentar guardar la configuración.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ocurrió un error al intentar guardar la configuración:\n\n" + _configService.UltimoError, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
