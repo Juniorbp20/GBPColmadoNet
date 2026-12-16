@@ -39,11 +39,12 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Instalar Java 17
+      # Java 21: Robolectric (las pruebas que abren la app) lo exige para Android 15 en adelante.
+      - name: Instalar Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Instalar la plataforma Android que usa la app
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null
