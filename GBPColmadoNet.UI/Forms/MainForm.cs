@@ -399,9 +399,9 @@ namespace GBPColmadoNet
                 var config = await _configuracionService.ObtenerConfiguracionAsync();
                 if (config != null)
                 {
-                    var nombre = string.IsNullOrWhiteSpace(config.NombreComercial) ? "GBPColmadoNet" : config.NombreComercial;
+                    var nombre = string.IsNullOrWhiteSpace(config.NombreComercial) ? "Cuadra POS" : config.NombreComercial;
                     _menu.TituloMarca = nombre;
-                    Text = $"Sistema Colmado {nombre}";
+                    Text = nombre == "Cuadra POS" ? nombre : $"{nombre} - Cuadra POS";
                     if (!string.IsNullOrWhiteSpace(config.Descripcion))
                         _descripcionNegocio = config.Descripcion;
                     _minutosBloqueo = config.MinutosBloqueo;

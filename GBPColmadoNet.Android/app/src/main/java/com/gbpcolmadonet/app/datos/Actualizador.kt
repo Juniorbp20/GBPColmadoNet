@@ -50,7 +50,7 @@ class Actualizador(
     /** Descarga el APK a la caché de la app, avisando el avance (0..1). */
     suspend fun descargar(a: Actualizacion, avance: (Float) -> Unit): File = withContext(Dispatchers.IO) {
         val carpeta = File(context.cacheDir, "actualizacion").apply { deleteRecursively(); mkdirs() }
-        val destino = File(carpeta, "GBPColmado-${a.version}.apk")
+        val destino = File(carpeta, "CuadraPOS-${a.version}.apk")
         http.newCall(Request.Builder().url(a.urlApk).build()).execute().use { r ->
             if (!r.isSuccessful) error("No se pudo descargar la actualización (${r.code}).")
             val total = r.body.contentLength().takeIf { it > 0 } ?: a.tamano

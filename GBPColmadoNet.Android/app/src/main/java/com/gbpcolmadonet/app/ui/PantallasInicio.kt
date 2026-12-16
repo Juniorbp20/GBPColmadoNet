@@ -57,7 +57,7 @@ private fun Portada(subtitulo: String, contenido: @Composable ColumnScope.() -> 
         contentAlignment = Alignment.Center,
     ) {
         Column(Modifier.padding(24.dp).widthIn(max = 460.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("GBP Colmado", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text("Cuadra POS", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text(subtitulo, color = Color.White.copy(alpha = 0.85f), modifier = Modifier.padding(top = 4.dp, bottom = 24.dp))
             Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { contenido() }

@@ -3,6 +3,9 @@
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net10.0-windows</TargetFramework>
+		<Product>Cuadra POS</Product>
+		<AssemblyTitle>Cuadra POS</AssemblyTitle>
+		<Version>1.2.0</Version>
 		<Nullable>enable</Nullable>
 		<UseWindowsForms>true</UseWindowsForms>
 		<ImplicitUsings>enable</ImplicitUsings>

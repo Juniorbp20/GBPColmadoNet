@@ -22,21 +22,29 @@ jobs:
           dotnet-version: '10.0.x'
           include-prerelease: true
 
+      - name: Versión desde la etiqueta
+        id: version
+        shell: pwsh
+        run: |
+          # v1.2.0 -> 1.2.0 (sale en "Acerca del sistema" y en el nombre del Release)
+          $v = "${{ github.ref_name }}".TrimStart('v', '.')
+          "version=$v" >> $env:GITHUB_OUTPUT
+
       - name: Publicar proyecto Windows Forms
         # Al igual que antes, ajusta la ruta a tu .csproj
-        run: dotnet publish "GBPColmadoNet.Ui/GBPColmadoNet.Ui.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish_output
+        run: dotnet publish "GBPColmadoNet.Ui/GBPColmadoNet.Ui.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish_output -p:Version=${{ steps.version.outputs.version }}
 
       - name: Publicar el servidor para la app Android
         # Va en la carpeta Api junto al programa: Configuración → "Servidor para la app Android" lo enciende.
         run: dotnet publish "GBPColmadoNet.Api/GBPColmadoNet.Api.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish_output/Api
 
       - name: Comprimir artefactos de publicación
-        run: Compress-Archive -Path ./publish_output/* -DestinationPath ./WinFormsApp-${{ github.ref_name }}.zip
+        run: Compress-Archive -Path ./publish_output/* -DestinationPath ./CuadraPOS-Windows-${{ github.ref_name }}.zip
 
       - name: Crear GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           # github.ref_name tomará automáticamente el nombre del tag (ej. v1.0.0)
-          name: "Release ${{ github.ref_name }}" 
-          files: ./WinFormsApp-${{ github.ref_name }}.zip
+          name: "Cuadra POS Windows ${{ steps.version.outputs.version }}" 
+          files: ./CuadraPOS-Windows-${{ github.ref_name }}.zip
           generate_release_notes: true

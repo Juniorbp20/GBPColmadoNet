@@ -71,7 +71,7 @@ namespace GBPColmadoNet.UI.Forms.LoginForm
             lblMarca.Name = "lblMarca";
             lblMarca.Size = new Size(252, 60);
             lblMarca.TabIndex = 1;
-            lblMarca.Text = "GBP Colmado";
+            lblMarca.Text = "Cuadra POS";
             lblMarca.TextAlign = ContentAlignment.BottomCenter;
             //
             // picLogo
