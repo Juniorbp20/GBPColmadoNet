@@ -43,6 +43,18 @@ namespace GBPColmadoNet.UI.Forms.Controles
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
+        /// <summary>El logo como bytes (para la factura en PDF). Null si no hay logo o no se puede leer.</summary>
+        public static byte[]? LeerBytes()
+        {
+            foreach (var ruta in new[] { Ruta, RutaAnterior })
+            {
+                if (!File.Exists(ruta)) continue;
+                try { return File.ReadAllBytes(ruta); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            return null;
+        }
+
         public static Bitmap? Cargar(string ruta)
         {
             if (!File.Exists(ruta)) return null;

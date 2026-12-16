@@ -7,9 +7,6 @@ using System.Windows.Forms;
 using System.Threading.Tasks;
 using System.IO;
 using System.Diagnostics;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
 
 namespace GBPColmadoNet.UI.Forms.Historial.HVentasForm
 {
@@ -114,93 +111,12 @@ namespace GBPColmadoNet.UI.Forms.Historial.HVentasForm
         {
             try
             {
-                QuestPDF.Settings.License = LicenseType.Community;
-
                 var config = await _configuracionService.ObtenerConfiguracionAsync();
-                var ventas = await _ventasService.GetListWithDetails(v => v.VentaId == ventaId);
-                var venta = ventas.FirstOrDefault();
-
+                var venta = (await _ventasService.GetListWithDetails(v => v.VentaId == ventaId)).FirstOrDefault();
                 if (venta == null) return;
 
-                var document = Document.Create(container =>
-                {
-                    container.Page(page =>
-                    {
-                        page.ContinuousSize(58, Unit.Millimetre);
-                        page.Margin(4, Unit.Millimetre);
-                        page.PageColor(Colors.White);
-                        page.DefaultTextStyle(x => x.FontSize(10).FontFamily(Fonts.Arial));
-
-                        page.Content().Column(col =>
-                        {
-                            // Encabezado
-                            col.Item().AlignCenter().Text(config?.NombreComercial ?? "Mi Negocio").Bold().FontSize(12);
-                            if (!string.IsNullOrEmpty(config?.Direccion))
-                                col.Item().AlignCenter().Text(config.Direccion);
-                            if (!string.IsNullOrEmpty(config?.Telefono))
-                                col.Item().AlignCenter().Text($"Tel: {config.Telefono}");
-                            if (!string.IsNullOrEmpty(config?.Rnc))
-                                col.Item().AlignCenter().Text($"RNC: {config.Rnc}");
-
-                            col.Item().PaddingVertical(2).LineHorizontal(1).LineColor(Colors.Grey.Medium);
-
-                            // Info Factura
-                            col.Item().Text($"Factura #: {venta.VentaId}");
-                            col.Item().Text($"Fecha: {venta.Fecha:yyyy-MM-dd HH:mm:ss}");
-                            col.Item().Text($"Cliente: {(venta.Cliente != null ? venta.Cliente.Nombre : "Consumidor Final")}");
-
-                            col.Item().PaddingVertical(2).LineHorizontal(1).LineColor(Colors.Grey.Medium);
-
-                            // Productos Header
-                            col.Item().Table(table =>
-                            {
-                                table.ColumnsDefinition(columns =>
-                                {
-                                    columns.RelativeColumn(3); // Producto
-                                    columns.RelativeColumn(1); // Cant
-                                    columns.RelativeColumn(2); // Total
-                                });
-
-                                table.Header(header =>
-                                {
-                                    header.Cell().Text("Producto").Bold();
-                                    header.Cell().Text("Cant.").Bold();
-                                    header.Cell().AlignRight().Text("Total").Bold();
-                                });
-
-                                foreach (var item in venta.VentasDetalles)
-                                {
-                                    table.Cell().Text(item.Producto?.Nombre ?? "Desc");
-                                    table.Cell().Text(item.Cantidad.ToString("0.###"));
-                                    table.Cell().AlignRight().Text((item.Cantidad * item.PrecioUnitario).ToString("N2"));
-                                }
-                            });
-
-                            col.Item().PaddingVertical(2).LineHorizontal(1).LineColor(Colors.Grey.Medium);
-
-                            // Totales
-                            decimal subtotal = venta.TotalNeto;
-                            col.Item().Text($"Subtotal: RD$ {subtotal:N2}");
-
-                            decimal totalPagado = venta.TotalNeto + venta.TotalItbis;
-                            col.Item().Text($"Total: RD$ {totalPagado:N2}").Bold();
-                            col.Item().Text($"ITBIS: RD$ {venta.TotalItbis:N2}");
-
-                            col.Item().PaddingVertical(2).LineHorizontal(1).LineColor(Colors.Grey.Medium);
-
-                            col.Item().AlignCenter().Text(config?.MensajeTicket ?? "¡Gracias por su compra!");
-                        });
-                    });
-                });
-
-                string tempPath = Path.Combine(Path.GetTempPath(), $"Factura_{ventaId}_{DateTime.Now:yyyyMMddHHmmss}.pdf");
-                document.GeneratePdf(tempPath);
-
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = tempPath,
-                    UseShellExecute = true
-                });
+                string ruta = Factura.GuardarPdf(config, venta, null, LogoNegocio.LeerBytes());
+                Process.Start(new ProcessStartInfo { FileName = ruta, UseShellExecute = true });
             }
             catch (Exception ex)
             {
