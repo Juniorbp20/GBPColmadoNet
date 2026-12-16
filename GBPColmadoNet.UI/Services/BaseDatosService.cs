@@ -5,7 +5,11 @@ namespace GBPColmadoNet.UI.Services
 {
     /// <param name="Pendientes">Migraciones que faltan por aplicar.</param>
     /// <param name="Existe">Si la base ya tenía migraciones aplicadas (tiene datos que cuidar).</param>
-    public sealed record EstadoBaseDatos(IReadOnlyList<string> Pendientes, bool Existe)
+    /// <param name="SinHistorial">
+    /// La base tiene tablas pero ninguna migración registrada (se creó a mano o con un script).
+    /// Aplicar las migraciones fallaría al intentar crear tablas que ya existen.
+    /// </param>
+    public sealed record EstadoBaseDatos(IReadOnlyList<string> Pendientes, bool Existe, bool SinHistorial = false)
     {
         public bool AlDia => Pendientes.Count == 0;
     }
@@ -21,9 +25,22 @@ namespace GBPColmadoNet.UI.Services
             if (!context.Database.IsRelational())
                 return new EstadoBaseDatos([], true);
 
-            var aplicadas = await context.Database.GetAppliedMigrationsAsync();
-            var pendientes = await context.Database.GetPendingMigrationsAsync();
-            return new EstadoBaseDatos(pendientes.ToList(), aplicadas.Any());
+            var aplicadas = (await context.Database.GetAppliedMigrationsAsync()).ToList();
+            var pendientes = (await context.Database.GetPendingMigrationsAsync()).ToList();
+            bool sinHistorial = aplicadas.Count == 0 && pendientes.Count > 0 && await TieneTablasAsync();
+            return new EstadoBaseDatos(pendientes, aplicadas.Count > 0, sinHistorial);
+        }
+
+        /// <summary>True si la base existe y tiene tablas propias (sin contar el historial de migraciones).</summary>
+        private async Task<bool> TieneTablasAsync()
+        {
+            if (!await context.Database.CanConnectAsync()) return false;
+            var tablas = await context.Database
+                .SqlQueryRaw<int>(
+                    "SELECT COUNT(*) AS [Value] FROM INFORMATION_SCHEMA.TABLES " +
+                    "WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> '__EFMigrationsHistory'")
+                .SingleAsync();
+            return tablas > 0;
         }
 
         /// <summary>

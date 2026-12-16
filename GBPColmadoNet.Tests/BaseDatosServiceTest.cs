@@ -24,6 +24,15 @@ namespace GBPColmadoNet.Tests
         {
             var estado = new EstadoBaseDatos(["20261215202958_AgregarPaqueteSueltoYStockMinimo"], true);
             Assert.False(estado.AlDia);
+            Assert.False(estado.SinHistorial);
+        }
+
+        [Fact]
+        public async Task Revisar_InMemory_NoMarcaSinHistorial()
+        {
+            using var contexto = TestDbContextFactory.CreateContext(TestDbContextFactory.NewDataBaseName());
+            var estado = await new BaseDatosService(contexto).RevisarAsync();
+            Assert.False(estado.SinHistorial);
         }
     }
 }

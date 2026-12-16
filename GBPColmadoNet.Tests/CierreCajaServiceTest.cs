@@ -203,6 +203,56 @@ namespace GBPColmadoNet.Tests
             Assert.Equal(EstadosCaja.Abierta, estado.GetDefaultValue());
         }
 
+        [Theory]
+        [InlineData("Admin", true)]
+        [InlineData("Cajero", true)]
+        [InlineData("Almacen", false)]
+        [InlineData(null, false)]
+        public void UsaCaja_SoloAdminYCajero(string? rol, bool esperado)
+        {
+            Assert.Equal(esperado, CierreCajaService.UsaCaja(rol));
+        }
+
+        [Theory]
+        [InlineData("Cajero", "Abierta", false, false)]
+        [InlineData("Admin", "Abierta", false, false)]
+        [InlineData("Cajero", "Cerrada", true, true)]
+        [InlineData("Almacen", "Abierta", true, false)]
+        public async Task PuedeSalir_Y_NecesitaAbrirCaja_SegunRolYCaja(string rol, string estado, bool puedeSalir, bool necesitaAbrir)
+        {
+            var dbName = TestDbContextFactory.NewDataBaseName();
+            await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
+            {
+                seedContext.CierresCajas.Add(CreateCierre(id: 1, estado: estado));
+                await seedContext.SaveChangesAsync();
+            }
+
+            await using var context = TestDbContextFactory.CreateContext(dbName);
+            var service = new CierreCajaService(context);
+            var usuario = new Usuario { UsuarioId = 1, Rol = rol };
+
+            Assert.Equal(puedeSalir, await service.PuedeSalirAsync(usuario));
+            Assert.Equal(necesitaAbrir, await service.NecesitaAbrirCajaAsync(usuario));
+        }
+
+        [Fact]
+        public async Task PuedeSalir_CajaAbiertaDeOtroUsuario_NoBloquea()
+        {
+            var dbName = TestDbContextFactory.NewDataBaseName();
+            await using (var seedContext = TestDbContextFactory.CreateContext(dbName))
+            {
+                seedContext.CierresCajas.Add(CreateCierre(id: 1, estado: "Abierta"));
+                await seedContext.SaveChangesAsync();
+            }
+
+            await using var context = TestDbContextFactory.CreateContext(dbName);
+            var service = new CierreCajaService(context);
+
+            Assert.True(await service.PuedeSalirAsync(new Usuario { UsuarioId = 2, Rol = "Cajero" }));
+            Assert.True(await service.PuedeSalirAsync(null));
+            Assert.False(await service.NecesitaAbrirCajaAsync(null));
+        }
+
         private static CierresCaja CreateCierre(int id, string estado = "Abierta", decimal montoInicial = 1000m, decimal esperado = 1000m)
         {
             return new CierresCaja
