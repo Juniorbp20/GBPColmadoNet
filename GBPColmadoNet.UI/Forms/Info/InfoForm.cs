@@ -24,10 +24,10 @@ namespace GBPColmadoNet.UI.Forms.Ayuda
         private async void CargarDatos()
         {
             var config = await _configuracionService.ObtenerConfiguracionAsync();
-            lbNombreSistema.Text = config?.NombreComercial ?? "JB Solutions";
+            lbNombreSistema.Text = config?.NombreComercial ?? "JB_Solutions";
             lbCreador.Text = "Gustavo Junior Bonifacio Peña";
             lbProfesor.Text = "Enel Ramon Almonte Pichardo";
-            lbVersion.Text = "v1.0.0";
+            lbVersion.Text = "v1.1.0";
         }
     }
 }
