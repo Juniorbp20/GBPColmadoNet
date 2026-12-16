@@ -14,6 +14,12 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    # Las contraseñas de la clave van a todo el trabajo: Gradle las pide en cuanto hay clave,
+    # también al correr las pruebas.
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     defaults:
       run:
         working-directory: GBPColmadoNet.Android
@@ -53,17 +59,18 @@ jobs:
             echo "::warning::No está el secreto ANDROID_KEYSTORE_BASE64: el APK se firma con una clave de prueba distinta en cada ejecución y no se instalará encima de la versión anterior."
             exit 0
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/colmado.jks"
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Falta alguno de los secretos ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS o ANDROID_KEY_PASSWORD."
+            exit 1
+          fi
+          # tr: quita espacios y saltos de línea que se cuelan al pegar el secreto.
+          echo "$ANDROID_KEYSTORE_BASE64" | tr -d ' \r\n' | base64 --decode > "$RUNNER_TEMP/colmado.jks"
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/colmado.jks" >> "$GITHUB_ENV"
 
       - name: Pruebas
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Compilar el APK
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "GBPColmado-${{ steps.version.outputs.version }}.apk"
