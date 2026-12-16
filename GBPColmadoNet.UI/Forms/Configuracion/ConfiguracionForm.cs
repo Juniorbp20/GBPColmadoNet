@@ -17,13 +17,120 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         private ConfiguracionesNegocio? _configuracionActual;
         private string? _nuevaRutaLogo;
 
+        private readonly ServidorApp _servidorApp;
+        private bool _cargandoServidor;
+
         public ConfiguracionForm()
         {
             InitializeComponent();
             encabezado.Icono = GBPColmadoNet.UI.Forms.Controles.Tema.Iconos.Ajustes;
             _configService = Program.ServiceProvider.GetRequiredService<ConfiguracionService>();
             _respaldoService = Program.ServiceProvider.GetRequiredService<RespaldoService>();
+            _servidorApp = new ServidorApp(Program.ConnectionString);
         }
+
+        #region Servidor para la app Android
+
+        private void CargarInicioAutomatico()
+        {
+            _cargandoServidor = true;
+            try
+            {
+                var activo = _servidorApp.InicioAutomatico;
+                chkInicioAutomatico.Checked = activo;
+                // Si el programa cambió de carpeta o de base, el inicio de Windows apunta a lo nuevo.
+                if (activo && _servidorApp.Instalado) _servidorApp.CambiarInicioAutomatico(true);
+            }
+            finally { _cargandoServidor = false; }
+
+            if (!_servidorApp.Instalado)
+            {
+                chkInicioAutomatico.Enabled = false;
+                btnEncenderServidor.Enabled = false;
+                lblAyudaServidor.Text = "El servidor no está junto al programa (carpeta \"Api\"). Viene incluido en el instalador; " +
+                    "si usa el código fuente, arránquelo con: dotnet run --project GBPColmadoNet.Api";
+            }
+        }
+
+        private async Task MostrarEstadoServidorAsync()
+        {
+            lblEstadoServidor.Text = "Comprobando...";
+            lblEstadoServidor.ForeColor = GBPColmadoNet.UI.Forms.Controles.Tema.TextoTenue;
+            var encendido = await ServidorApp.EstaEncendidoAsync();
+            if (IsDisposed) return;
+            if (encendido)
+            {
+                var ips = ServidorApp.DireccionesLocales();
+                var donde = ips.Count > 0 ? string.Join(", ", ips.Select(ip => $"{ip}:{ServidorApp.Puerto}")) : $"puerto {ServidorApp.Puerto}";
+                lblEstadoServidor.Text = $"● Encendido en {donde}";
+                lblEstadoServidor.ForeColor = GBPColmadoNet.UI.Forms.Controles.Tema.Verde;
+                btnEncenderServidor.Enabled = false;
+                btnEncenderServidor.Text = "Encendido";
+            }
+            else
+            {
+                lblEstadoServidor.Text = "● Apagado: la app del teléfono no puede conectarse.";
+                lblEstadoServidor.ForeColor = GBPColmadoNet.UI.Forms.Controles.Tema.Rojo;
+                btnEncenderServidor.Enabled = _servidorApp.Instalado;
+                btnEncenderServidor.Text = "Encender ahora";
+            }
+        }
+
+        private async void chkInicioAutomatico_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (_cargandoServidor) return;
+            try
+            {
+                _servidorApp.CambiarInicioAutomatico(chkInicioAutomatico.Checked);
+                // Al activarlo también se enciende ya, sin esperar a reiniciar la PC.
+                if (chkInicioAutomatico.Checked) await EncenderServidorAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo cambiar el inicio automático: {ex.GetBaseException().Message}", "Servidor para la app",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                CargarInicioAutomatico();
+            }
+        }
+
+        private async void btnEncenderServidor_Click(object? sender, EventArgs e) => await EncenderServidorAsync();
+
+        private async Task EncenderServidorAsync()
+        {
+            btnEncenderServidor.Enabled = false;
+            btnEncenderServidor.Text = "Encendiendo...";
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                if (!await _servidorApp.EncenderAsync())
+                    MessageBox.Show("El servidor no respondió. Revise que SQL Server esté encendido y que el puerto 5080 " +
+                        "no lo use otro programa.", "Servidor para la app", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo encender el servidor: {ex.GetBaseException().Message}", "Servidor para la app",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+                if (!IsDisposed) await MostrarEstadoServidorAsync();
+            }
+        }
+
+        private void btnFirewall_Click(object? sender, EventArgs e)
+        {
+            if (ServidorApp.PermitirEnFirewall())
+                MessageBox.Show($"Listo: el puerto {ServidorApp.Puerto} quedó permitido en el Firewall para redes privadas.\n\n" +
+                    "Si el teléfono aún no encuentra la PC, revise que la red Wi-Fi de la PC esté como \"Privada\" " +
+                    "(Configuración → Red e Internet → Wi-Fi → su red → Tipo de perfil de red).",
+                    "Servidor para la app", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            else
+                MessageBox.Show("No se cambió el Firewall: hace falta aceptar el permiso de administrador de Windows.",
+                    "Servidor para la app", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        #endregion
 
         #region Respaldo
 
@@ -122,6 +229,10 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             _configuracionActual = await _configService.ObtenerConfiguracionAsync();
             try { await MostrarEstadoRespaldoAsync(); }
             catch (Exception ex) { lblUltimoRespaldo.Text = $"No se pudo leer la carpeta de respaldos: {ex.GetBaseException().Message}"; }
+
+            try { CargarInicioAutomatico(); }
+            catch (Exception ex) { lblAyudaServidor.Text = $"No se pudo leer el inicio automático: {ex.GetBaseException().Message}"; }
+            _ = MostrarEstadoServidorAsync();
 
             if (_configuracionActual != null)
             {

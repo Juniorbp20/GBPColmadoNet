@@ -132,7 +132,15 @@ El logo del negocio se guarda en `C:\GBPColmado\SystemLogo.png` y se copia junto
 # API para aplicaciones (Android, web)
 `GBPColmadoNet.Api` es un servidor que deja usar el sistema desde otras aplicaciones, como una app de Android. Usa la misma base de datos y las mismas reglas que el programa de escritorio, y puede correr en una PC de la red local o en la nube. La app **no guarda datos**: si no llega al servidor, o el servidor no llega a la base de datos, no funciona.
 
-**Ponerlo en marcha:**
+**Encenderlo desde el programa (recomendado):** en **Configuración → Servidor para la app Android**:
+- **Encender el servidor automáticamente al iniciar Windows:** al marcarlo, el servidor se enciende de una vez y desde entonces arranca solo, en segundo plano y sin ventana, cada vez que se inicia sesión en la PC. Al desmarcarlo deja de arrancar solo. No pide permisos de administrador.
+- **Encender ahora:** lo enciende sin reiniciar la PC.
+- **Permitir en el Firewall:** abre el puerto 5080 para redes privadas (Windows pide permiso de administrador). La red Wi-Fi de la PC debe estar como **Privada**.
+- Muestra si está encendido y en qué dirección (por ejemplo `192.168.1.25:5080`).
+
+El servidor viaja con el programa en la carpeta `Api` del instalador y usa la misma base de datos que el programa.
+
+**Ponerlo en marcha a mano (desde el código fuente):**
 1. En `GBPColmadoNet.Api/appsettings.json`, revise `ConnectionStrings:GBPColmado` (por defecto, la misma base del programa).
 2. Ponga en `Jwt:Clave` una clave secreta de al menos 32 caracteres. Sin ella, las sesiones se cierran cada vez que se reinicia el servidor.
 3. Arránquelo:

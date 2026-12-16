@@ -6,7 +6,19 @@ using GBPColmadoNet.Data.Context;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 
+// Al arrancar con Windows (desde el programa de escritorio) la carpeta actual no es la de la API:
+// se usa la del ejecutable para encontrar appsettings.json.
+if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json")) &&
+    File.Exists(Path.Combine(AppContext.BaseDirectory, "appsettings.json")))
+{
+    Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+}
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Puerto 5080 en todas las tarjetas de red, salvo que se indique otro (launchSettings.json, --urls).
+if (string.IsNullOrEmpty(builder.Configuration["urls"]))
+    builder.WebHost.UseUrls("http://0.0.0.0:5080");
 
 // Base de datos: la misma del programa de escritorio (appsettings.json → ConnectionStrings:GBPColmado).
 builder.Services.AddDbContext<ColmadoContext>(o =>
