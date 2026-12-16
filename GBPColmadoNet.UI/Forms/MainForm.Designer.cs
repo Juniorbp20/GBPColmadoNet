@@ -40,7 +40,7 @@ namespace GBPColmadoNet
             MinimizeBox = true;
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Sistema Colmado GBPColmadoNet";
+            Text = "Cuadra POS";
             WindowState = FormWindowState.Maximized;
             Load += MainForm_Load;
             ResumeLayout(false);

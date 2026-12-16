@@ -47,7 +47,7 @@ fun DialogoActualizacion(vm: AppViewModel) {
                         LinearProgressIndicator(progress = { avance }, modifier = Modifier.fillMaxWidth())
                     }
                     vm.apkListo != null -> Text(
-                        "Descargada. Si Android lo pide, permita \"instalar apps desconocidas\" para GBP Colmado y toque Instalar.",
+                        "Descargada. Si Android lo pide, permita \"instalar apps desconocidas\" para Cuadra POS y toque Instalar.",
                         fontWeight = FontWeight.Bold,
                     )
                 }

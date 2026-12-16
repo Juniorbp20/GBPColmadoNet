@@ -1,5 +1,5 @@
-# GBPColmadoNet
-Sistema de Gestión Integral para Colmados y Pequeños Negocios.
+# Cuadra POS
+Sistema de punto de venta e inventario para colmados y pequeños negocios (código fuente: GBPColmadoNet).
 
 Este sistema ha sido diseñado para centralizar la operación de ventas, inventario y gestión de créditos (fiaos) en negocios de venta al detalle. Utiliza una arquitectura desacoplada para garantizar que la lógica de negocio sea independiente de la interfaz de usuario.
 

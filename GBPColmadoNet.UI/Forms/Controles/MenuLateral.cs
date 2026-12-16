@@ -49,7 +49,7 @@ namespace GBPColmadoNet.UI.Forms.Controles
             };
             _lblMarca = new Label
             {
-                Text = "GBPColmadoNet",
+                Text = "Cuadra POS",
                 Font = new Font(FuenteTexto, 12F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoEllipsis = true,
