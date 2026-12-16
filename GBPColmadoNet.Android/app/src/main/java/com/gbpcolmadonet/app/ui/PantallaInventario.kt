@@ -45,15 +45,17 @@ import com.gbpcolmadonet.app.logica.fechaHora
 /** Inventario: lo que hay que pedir, lo que se espera recibir y el stock de cualquier producto. */
 @Composable
 fun PantallaInventario(vm: AppViewModel) {
+    vm.productoNuevo?.let { FormProducto(it, vm); return }
     vm.productoInv?.let { FichaInventario(it, vm); return }
     Column(Modifier.fillMaxSize()) {
         Buscador(vm.invTexto, vm::buscarInventario, "Buscar producto o código", vm, vm::inventarioPorCodigo)
-        if (vm.invTexto.isBlank()) {
-            Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FiltroInventario.entries.forEach { f ->
-                    FilterChip(selected = vm.invFiltro == f, onClick = { vm.filtrarInventario(f) }, label = { Text(f.titulo) })
-                }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (vm.invTexto.isBlank()) FiltroInventario.entries.forEach { f ->
+                FilterChip(selected = vm.invFiltro == f, onClick = { vm.filtrarInventario(f) }, label = { Text(f.titulo) })
             }
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            TextButton(onClick = { vm.nuevoProducto(vm.invTexto.trim().takeIf { t -> t.all(Char::isDigit) }.orEmpty()) }) { Text("+ Nuevo") }
         }
         LazyColumn(Modifier.weight(1f)) {
             if (vm.inventario.isEmpty()) item {
@@ -234,4 +236,111 @@ private fun DialogoPrecio(f: FichaProducto, vm: AppViewModel, cerrar: () -> Unit
         },
         dismissButton = { TextButton(onClick = cerrar) { Text("Cancelar") } },
     )
+}
+
+/** Producto nuevo, con las mismas reglas que Crear producto del programa. El stock empieza en 0. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FormProducto(codigoInicial: String, vm: AppViewModel) {
+    val admin = vm.sesion?.esAdmin == true
+    val contexto = androidx.compose.ui.platform.LocalContext.current
+    var codigo by remember { mutableStateOf(codigoInicial) }
+    var nombre by remember { mutableStateOf("") }
+    var categoria by remember { mutableStateOf("") }
+    var proveedor by remember { mutableStateOf("") }
+    var unidad by remember { mutableStateOf("Unidad") }
+    var porPaquete by remember { mutableStateOf("") }
+    var compra by remember { mutableStateOf("") }
+    var venta by remember { mutableStateOf("") }
+    var tasa by remember { mutableStateOf(java.math.BigDecimal(18)) }
+    var minimo by remember { mutableStateOf("5") }
+    var esperado by remember { mutableStateOf("") }
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            TextButton(onClick = { vm.productoNuevo = null }) { Text("← Cancelar") }
+            Text("Producto nuevo", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            if (codigoInicial.isNotEmpty()) Text("El código $codigoInicial no está registrado. Complete los datos para crearlo.", color = Colores.TextoTenue)
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(codigo, { codigo = it }, label = { Text("Código de barras") }, singleLine = true, modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                TextButton(onClick = { escanear(contexto, { codigo = it }) { vm.error = it } }) { Text("Escanear") }
+            }
+        }
+        item { OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+        item { CampoConSugerencias("Categoría", categoria, { categoria = it }, vm.catalogos.categorias) }
+        item { CampoConSugerencias("Proveedor", proveedor, { proveedor = it }, vm.catalogos.proveedores) }
+        item {
+            Text("Se vende por", fontWeight = FontWeight.SemiBold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Unidad", "Libra", "Onza", "Paquete").forEach { u ->
+                    FilterChip(selected = unidad == u, onClick = { unidad = u }, label = { Text(u) })
+                }
+            }
+            if (unidad == "Paquete") OutlinedTextField(porPaquete, { porPaquete = it }, label = { Text("Unidades por paquete") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(compra, { compra = it }, label = { Text("Costo RD$") }, singleLine = true, modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(venta, { venta = it }, label = { Text("Precio RD$") }, singleLine = true, modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            }
+        }
+        item {
+            Text("ITBIS", fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                vm.catalogos.tasasItbis.forEach { t ->
+                    FilterChip(selected = tasa.compareTo(t) == 0, onClick = { tasa = t }, label = { Text(if (t.signum() == 0) "Exento" else "${t.cantidad()}%") })
+                }
+            }
+            val c = leerMonto(compra)
+            val v = leerMonto(venta)
+            if (v != null) {
+                val final = v + v * tasa / java.math.BigDecimal(100)
+                Text("Precio final: RD$ ${final.dinero()}" + (c?.let { " · ganancia RD$ ${(v - it).dinero()}" } ?: ""),
+                    color = if (c != null && v < c) Colores.Rojo else Colores.TextoTenue)
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(minimo, { minimo = it }, label = { Text("Stock mínimo") }, singleLine = true, modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                if (admin) OutlinedTextField(esperado, { esperado = it }, label = { Text("Por recibir") }, singleLine = true, modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            }
+            Text(if (admin) "El stock empieza en 0. Lo que ponga en \"Por recibir\" se suma cuando almacén registre la entrada."
+                else "El stock empieza en 0. El administrador define cuánto se espera recibir.", color = Colores.TextoTenue, fontSize = 13.sp)
+        }
+        item {
+            BotonPrincipal("Crear producto", vm.ocupado) {
+                vm.crearProducto(com.gbpcolmadonet.app.datos.SolicitudProducto(
+                    codigo = codigo.trim(), nombre = nombre.trim(), categoria = categoria.trim(), proveedor = proveedor.trim(),
+                    seVendePor = unidad, unidadesPorPaquete = porPaquete.toIntOrNull()?.takeIf { unidad == "Paquete" },
+                    precioCompra = leerMonto(compra) ?: java.math.BigDecimal.ZERO, precioVenta = leerMonto(venta) ?: java.math.BigDecimal.ZERO,
+                    tasaItbis = tasa, stockMinimo = leerMonto(minimo), porRecibir = if (admin) leerMonto(esperado) ?: java.math.BigDecimal.ZERO else java.math.BigDecimal.ZERO,
+                ))
+            }
+        }
+    }
+}
+
+/** Campo de texto que sugiere lo que ya existe; si se escribe algo nuevo, se crea al guardar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CampoConSugerencias(titulo: String, valor: String, alCambiar: (String) -> Unit, opciones: List<String>) {
+    Column {
+        OutlinedTextField(valor, alCambiar, label = { Text(titulo) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        val t = valor.trim()
+        val sugeridas = opciones.filter { it.contains(t, ignoreCase = true) && !it.equals(t, ignoreCase = true) }.take(6)
+        if (sugeridas.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            sugeridas.forEach { o -> androidx.compose.material3.AssistChip(onClick = { alCambiar(o) }, label = { Text(o) }) }
+        }
+        if (t.isNotEmpty() && opciones.none { it.equals(t, ignoreCase = true) })
+            Text("\"$t\" es nueva: se creará al guardar.", color = Colores.TextoTenue, fontSize = 12.sp)
+    }
 }

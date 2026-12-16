@@ -106,6 +106,11 @@ class ApiCliente(val base: HttpUrl) {
         post("api/inventario/$productoId/$accion", json.encodeToString(SolicitudCantidad(cantidad, motivo)))
     }
 
+    suspend fun catalogos(): Catalogos = json.decodeFromString(get(url("api/inventario/catalogos")))
+
+    suspend fun crearProducto(datos: SolicitudProducto): FichaProducto =
+        json.decodeFromString(post("api/inventario/productos", json.encodeToString(datos)))
+
     suspend fun desbloquearConteo(productoId: Int) { post("api/inventario/$productoId/desbloquear", "{}") }
 
     suspend fun cambiarPrecio(productoId: Int, precio: java.math.BigDecimal, minimo: java.math.BigDecimal?) {

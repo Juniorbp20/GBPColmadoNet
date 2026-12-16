@@ -122,6 +122,7 @@ fun PantallaVenta(vm: AppViewModel) {
         AlertDialog(
             onDismissRequest = { vm.ventaHecha = null },
             confirmButton = { TextButton(onClick = { vm.ventaHecha = null }) { Text("Nueva venta") } },
+            dismissButton = { TextButton(onClick = { vm.compartirVenta(v.ventaId) }) { Text("Compartir factura") } },
             title = { Text("Venta #${v.ventaId} registrada") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -210,8 +211,10 @@ private fun DialogoCobro(vm: AppViewModel) {
     var credito by remember { mutableStateOf(false) }
     var recibido by remember { mutableStateOf("") }
     var clienteId by remember { mutableStateOf<Int?>(null) }
-    val monto = recibido.replace(',', '.').toBigDecimalOrNull()
-    val total = vm.carrito.total
+    var textoDescuento by remember { mutableStateOf("") }
+    val monto = leerMonto(recibido)
+    val descuento = leerMonto(textoDescuento) ?: BigDecimal.ZERO
+    val total = (vm.carrito.total - descuento).max(BigDecimal.ZERO)
 
     AlertDialog(
         onDismissRequest = { vm.cobrando = false },
@@ -222,6 +225,12 @@ private fun DialogoCobro(vm: AppViewModel) {
                     FilterChip(selected = !credito, onClick = { credito = false }, label = { Text("Efectivo") })
                     FilterChip(selected = credito, onClick = { credito = true }, label = { Text("Crédito (fiao)") })
                 }
+                OutlinedTextField(
+                    value = textoDescuento, onValueChange = { textoDescuento = it }, singleLine = true,
+                    label = { Text("Descuento RD$ (opcional)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                if (descuento.signum() > 0) Text("Total con descuento: RD$ ${total.dinero()}", fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(
                     value = recibido, onValueChange = { recibido = it }, singleLine = true,
                     label = { Text(if (credito) "Abono inicial RD$ (opcional)" else "Dinero recibido RD$") },
@@ -255,7 +264,7 @@ private fun DialogoCobro(vm: AppViewModel) {
             }
         },
         confirmButton = {
-            TextButton(enabled = !vm.ocupado, onClick = { vm.cobrar(credito, monto ?: BigDecimal.ZERO, clienteId) }) {
+            TextButton(enabled = !vm.ocupado, onClick = { vm.cobrar(credito, monto ?: BigDecimal.ZERO, clienteId, leerMonto(textoDescuento)) }) {
                 Text(if (credito) "Fiar" else "Cobrar", fontWeight = FontWeight.Bold)
             }
         },

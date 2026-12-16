@@ -43,6 +43,7 @@ import com.gbpcolmadonet.app.ui.PantallaClientes
 import com.gbpcolmadonet.app.ui.PantallaDevoluciones
 import com.gbpcolmadonet.app.ui.PantallaFiao
 import com.gbpcolmadonet.app.ui.PantallaMas
+import com.gbpcolmadonet.app.ui.compartirTexto
 import com.gbpcolmadonet.app.ui.icono
 import com.gbpcolmadonet.app.ui.PantallaInventario
 import com.gbpcolmadonet.app.ui.PantallaLogin
@@ -71,6 +72,10 @@ fun App(vm: AppViewModel) {
         if (vm.faltaPermisoRed && !PermisoRedLocal.falta(contexto)) vm.permisoRedRespondido(true)
         // Cada vez que la app vuelve al frente se revisa si hay versión nueva en GitHub.
         vm.revisarActualizacion()
+    }
+
+    LaunchedEffect(vm.aCompartir) {
+        vm.aCompartir?.let { compartirTexto(contexto, it); vm.aCompartir = null }
     }
 
     LaunchedEffect(vm.error) {

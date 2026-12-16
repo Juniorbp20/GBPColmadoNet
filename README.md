@@ -129,6 +129,8 @@ dotnet ef database update --project GBPColmadoNet.Data --startup-project GBPColm
 
 El logo del negocio se guarda en `C:\GBPColmado\SystemLogo.png` y se copia junto a cada respaldo.
 
+**Publicar una versión de Windows (Release automático):** el flujo `.github/workflows/release.yml` publica solo. Cada vez que llega a `master` un cambio del programa, del servidor, de `Core` o de `Data`, lee `<Version>` de `GBPColmadoNet.UI/GBPColmadoNet.UI.csproj`. Si esa versión todavía no tiene Release, compila el programa y el servidor, crea la etiqueta `vX.Y.Z` en ese mismo commit y publica `CuadraPOS-Windows-vX.Y.Z.zip`. Si ya está publicada, no hace nada. Para sacar una versión nueva basta con subir `<Version>` y fusionar el PR: no hace falta crear etiquetas. Una etiqueta `vX.Y.Z` subida a mano solo se publica si coincide con `<Version>` de ese commit; así una etiqueta creada desde una carpeta o rama vieja falla en vez de publicar código viejo.
+
 # API para aplicaciones (Android, web)
 `GBPColmadoNet.Api` es un servidor que deja usar el sistema desde otras aplicaciones, como una app de Android. Usa la misma base de datos y las mismas reglas que el programa de escritorio, y puede correr en una PC de la red local o en la nube. La app **no guarda datos**: si no llega al servidor, o el servidor no llega a la base de datos, no funciona.
 
@@ -168,6 +170,7 @@ Queda escuchando en el puerto 5080 de todas las tarjetas de red: desde un teléf
 | `POST /api/fiao/abonos` | Admin, Cajero | Abono a una cuenta (no más que su balance). |
 | `GET /api/caja`, `POST /api/caja/abrir`, `/api/caja/cerrar` | Admin, Cajero | Apertura y cuadre de caja con las cuentas del programa. |
 | `GET /api/inventario/{id}`, `/api/inventario/por-recibir` | Admin, Almacén | Ficha del producto con sus movimientos; lo que se espera recibir. Almacén no ve cuánto se espera (cuenta a ciegas). |
+| `GET /api/inventario/catalogos`, `POST /api/inventario/productos` | Admin, Almacén | Crear un producto con las reglas de Crear producto (stock en 0; categoría y proveedor nuevos se crean). |
 | `POST /api/inventario/{id}/entrada`, `/salida`, `/abrir-paquete` | Admin, Almacén | Entrada contada (3 intentos), salida con motivo, abrir paquetes. |
 | `POST /api/inventario/{id}/por-recibir`, `/desbloquear`, `PUT /precio` | Admin | Lo que se espera recibir, desbloquear el conteo, precio y mínimo. |
 | `GET /api/devoluciones`, `/api/devoluciones/venta/{id}`, `POST /api/devoluciones` | Admin, Almacén | Devoluciones de una factura: al inventario, cambio o desechar; nunca más de lo vendido. |
@@ -181,11 +184,11 @@ Las demás rutas piden el token en la cabecera `Authorization: Bearer <token>`. 
 
 - **Servidor:** al abrir, la app busca sola la API en el Wi-Fi del teléfono (prueba cada dirección de la red en el puerto 5080) y muestra los servidores que encuentra con el nombre del negocio y de la PC; se toca uno para conectarse. También se puede escribir la dirección a mano (por ejemplo `192.168.1.10`; si no se pone puerto, usa el 5080) o la de un servidor en la nube. Si no aparece, revise que la API esté encendida y que el puerto 5080 esté permitido en el Firewall de Windows.
 - **Inicio de sesión** con los usuarios del programa. Cada rol ve sus secciones en la barra de abajo, como en el menú del programa.
-- **Venta rápida** (Admin, Cajero): buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, cobro en efectivo con cambio o a crédito a un cliente. Pide la caja abierta para cobrar.
+- **Venta rápida** (Admin, Cajero): buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, descuento, cobro en efectivo con cambio o a crédito a un cliente. Pide la caja abierta para cobrar. La factura se puede compartir por WhatsApp u otra app.
 - **Caja** (Admin, Cajero): abrir con el monto inicial y cuadrar al final, con faltante o sobrante.
-- **Fiao** (Admin, Cajero): quién debe y cuánto, sus cuentas y abonos.
+- **Fiao** (Admin, Cajero): quién debe y cuánto, sus cuentas y abonos, y un recordatorio por WhatsApp con el balance.
 - **Ventas del día** (Admin, Cajero): facturas de cualquier día con su detalle.
-- **Inventario** (Admin, Almacén): por pedir, por recibir y todo; ficha con stock y movimientos; entrada contada, salida, abrir paquete. El administrador también define lo que se espera recibir, desbloquea conteos y cambia precio y mínimo.
+- **Inventario** (Admin, Almacén): por pedir, por recibir y todo; ficha con stock y movimientos; entrada contada, salida, abrir paquete; crear productos (si se escanea un código que no existe, ofrece registrarlo). El administrador también define lo que se espera recibir, desbloquea conteos y cambia precio y mínimo.
 - **Devoluciones** (Admin, Almacén): por número de factura, sin pasar de lo vendido.
 - **Clientes** (todos): registrar, editar y desactivar.
 - **Panel** (Admin): lo del día, stock crítico y reportes de hoy, 7 días o el mes con lo más vendido.
