@@ -110,7 +110,7 @@ GBPColmadoNet/
 
 **Configuración:** datos del negocio, ticket, impresora, usuarios, comprobantes fiscales y respaldos.
 
-**Comprobantes fiscales (NCF):** en Configuración → Comprobantes fiscales se registran los rangos que autoriza la DGII (B02 consumo, B01 crédito fiscal) con su fecha de vencimiento. Al cobrar se elige el comprobante (B02 por defecto; B01 pide el RNC o la cédula y la razón social) y el sistema pone el próximo número, sin repetirlo aunque cobren dos cajas a la vez. La factura imprime el tipo, el NCF, "Válido hasta" y los datos del cliente. El panel avisa cuando quedan menos de 50 números o el rango vence en menos de 30 días. Sin rangos registrados, se vende como antes, sin comprobante.
+**Comprobantes fiscales (NCF):** en Configuración → Comprobantes fiscales se registran los rangos que autoriza la DGII (B02 consumo, B01 crédito fiscal) con su fecha de vencimiento. Al cobrar siempre se pregunta por el comprobante (B02 por defecto; B01 pide el RNC o la cédula y la razón social) y el sistema pone el próximo número, sin repetirlo aunque cobren dos cajas a la vez. La factura imprime el tipo, el NCF, "Válido hasta" y los datos del cliente. El panel avisa cuando quedan menos de 50 números o el rango vence en menos de 30 días. Sin rangos disponibles, la pregunta avisa que no hay números y la venta sale sin comprobante.
 
 # Instalación
 1. Instale **SQL Server Express** y el **SDK de .NET 10**.

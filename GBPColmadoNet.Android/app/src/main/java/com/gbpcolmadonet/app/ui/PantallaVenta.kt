@@ -231,22 +231,24 @@ private fun DialogoCobro(vm: AppViewModel) {
         title = { Text("Cobrar RD$ ${total.dinero()}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (vm.tiposNcf.isNotEmpty()) {
-                    Text("Comprobante fiscal", fontWeight = FontWeight.SemiBold)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        vm.tiposNcf.sortedByDescending { it.tipo }.forEach { t ->
-                            FilterChip(selected = tipoNcf == t.tipo, onClick = { tipoNcf = t.tipo },
-                                label = { Text(if (t.tipo == "B02") "Consumo (B02)" else if (t.tipo == "B01") "Crédito fiscal (B01)" else t.tipo) })
-                        }
-                        FilterChip(selected = tipoNcf.isEmpty(), onClick = { tipoNcf = "" }, label = { Text("Sin comprobante") })
+                // Siempre se pregunta por el comprobante; un tipo sin números se ve pero no se puede elegir.
+                Text("Comprobante fiscal", fontWeight = FontWeight.SemiBold)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("B02" to "Consumo (B02)", "B01" to "Crédito fiscal (B01)").forEach { (t, nombre) ->
+                        FilterChip(selected = tipoNcf == t, onClick = { tipoNcf = t }, label = { Text(nombre) },
+                            enabled = vm.tiposNcf.any { it.tipo == t })
                     }
-                    if (tipoNcf == "B01") {
-                        OutlinedTextField(value = rnc, onValueChange = { rnc = it }, singleLine = true,
-                            label = { Text("RNC o cédula del cliente") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                        OutlinedTextField(value = razonSocial, onValueChange = { razonSocial = it }, singleLine = true,
-                            label = { Text("Razón social") })
-                    }
+                    FilterChip(selected = tipoNcf.isEmpty(), onClick = { tipoNcf = "" }, label = { Text("Sin comprobante") })
+                }
+                if (vm.tiposNcf.isEmpty())
+                    Text("⚠️ No hay comprobantes disponibles (sin registrar, agotados o vencidos). Esta venta saldrá sin comprobante. " +
+                        "El administrador los registra en Más → Comprobantes fiscales o en la PC.", color = Colores.Ambar, fontSize = 13.sp)
+                if (tipoNcf == "B01") {
+                    OutlinedTextField(value = rnc, onValueChange = { rnc = it }, singleLine = true,
+                        label = { Text("RNC o cédula del cliente") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                    OutlinedTextField(value = razonSocial, onValueChange = { razonSocial = it }, singleLine = true,
+                        label = { Text("Razón social") })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !credito, onClick = { credito = false }, label = { Text("Efectivo") })

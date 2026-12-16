@@ -534,23 +534,17 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                                       "¿Confirmar y guardar la venta?";
             }
 
-            // Con comprobantes fiscales registrados se elige el tipo al confirmar; si no, la pregunta de siempre.
+            // Siempre se pregunta por el comprobante fiscal; si no hay números disponibles, la ventana lo avisa.
             List<string> tiposNcf;
             try { tiposNcf = await Program.ServiceProvider.GetRequiredService<NcfService>().TiposDisponiblesAsync(); }
             catch { tiposNcf = []; }
 
-            string? tipoNcf = null, rncCliente = null, razonSocial = null;
-            if (tiposNcf.Count > 0)
+            string? tipoNcf, rncCliente, razonSocial;
+            string? clienteNombre = clienteId.HasValue ? cmbCliente.Text : null;
+            using (var dialogo = new ConfirmarVentaForm(mensajeConfirmacion.Replace("\n\n", "\n").Split("¿")[0].TrimEnd(), tiposNcf, clienteNombre))
             {
-                string? clienteNombre = clienteId.HasValue ? cmbCliente.Text : null;
-                using var dialogo = new ConfirmarVentaForm(mensajeConfirmacion.Replace("\n\n", "\n").Split("¿")[0].TrimEnd(), tiposNcf, clienteNombre);
                 if (dialogo.ShowDialog(this) != DialogResult.OK) return;
                 (tipoNcf, rncCliente, razonSocial) = (dialogo.TipoNcf, dialogo.RncCliente, dialogo.RazonSocial);
-            }
-            else
-            {
-                var confirmacion = MessageBox.Show(mensajeConfirmacion, "Confirmar Venta Final", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                if (confirmacion != DialogResult.Yes) return;
             }
 
             try
