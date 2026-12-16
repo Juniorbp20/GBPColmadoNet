@@ -134,6 +134,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
                 txtDescripcion.Text = _configuracionActual.Descripcion;
                 txtMensajeTicket.Text = _configuracionActual.MensajeTicket;
                 numMargenGanancia.Value = _configuracionActual.MargenGananciaDefecto;
+                numMinutosBloqueo.Value = Math.Clamp(_configuracionActual.MinutosBloqueo, (int)numMinutosBloqueo.Minimum, (int)numMinutosBloqueo.Maximum);
 
                 if (!string.IsNullOrEmpty(_configuracionActual.ImpresoraPredeterminada) &&
                     cmbImpresora.Items.Contains(_configuracionActual.ImpresoraPredeterminada))
@@ -215,6 +216,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             _configuracionActual.Descripcion = txtDescripcion.Text;
             _configuracionActual.MensajeTicket = txtMensajeTicket.Text;
             _configuracionActual.MargenGananciaDefecto = numMargenGanancia.Value;
+            _configuracionActual.MinutosBloqueo = (int)numMinutosBloqueo.Value;
 
             if (cmbImpresora.SelectedItem != null)
             {

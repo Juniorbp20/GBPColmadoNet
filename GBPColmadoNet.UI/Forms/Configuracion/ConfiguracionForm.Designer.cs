@@ -36,6 +36,8 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             lblImpresora = new Label();
             cmbImpresora = new ComboBox();
             lblMargenGanancia = new Label();
+            lblMinutosBloqueo = new Label();
+            numMinutosBloqueo = new NumericUpDown();
             numMargenGanancia = new NumericUpDown();
             lblMensajeTicket = new Label();
             txtMensajeTicket = new TextBox();
@@ -61,6 +63,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             btnCancelar = new Button();
             encabezado = new GBPColmadoNet.UI.Forms.Controles.EncabezadoFormulario();
             ((System.ComponentModel.ISupportInitialize)numMargenGanancia).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numMinutosBloqueo).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picLogoPreview).BeginInit();
             grpDatosNegocio.SuspendLayout();
             grpParametros.SuspendLayout();
@@ -273,8 +276,29 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             txtMensajeTicket.Location = new Point(0, 119);
             txtMensajeTicket.Name = "txtMensajeTicket";
             txtMensajeTicket.PlaceholderText = "¡Gracias por su compra!";
-            txtMensajeTicket.Size = new Size(536, 27);
+            txtMensajeTicket.Size = new Size(360, 27);
             txtMensajeTicket.TabIndex = 6;
+            // 
+            // lblMinutosBloqueo
+            // 
+            lblMinutosBloqueo.AutoSize = true;
+            lblMinutosBloqueo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblMinutosBloqueo.ForeColor = Color.FromArgb(15, 23, 42);
+            lblMinutosBloqueo.Location = new Point(374, 97);
+            lblMinutosBloqueo.Name = "lblMinutosBloqueo";
+            lblMinutosBloqueo.TabIndex = 7;
+            lblMinutosBloqueo.Text = "Bloquear sin uso (min)";
+            // 
+            // numMinutosBloqueo
+            // 
+            numMinutosBloqueo.Font = new Font("Segoe UI", 10F);
+            numMinutosBloqueo.Location = new Point(376, 119);
+            numMinutosBloqueo.Maximum = new decimal(new int[] { 240, 0, 0, 0 });
+            numMinutosBloqueo.Name = "numMinutosBloqueo";
+            numMinutosBloqueo.Size = new Size(160, 27);
+            numMinutosBloqueo.TabIndex = 8;
+            numMinutosBloqueo.TextAlign = HorizontalAlignment.Right;
+            numMinutosBloqueo.Value = new decimal(new int[] { 10, 0, 0, 0 });
             // 
             // lblSeccionLogo
             // 
@@ -433,6 +457,8 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpParametros.Controls.Add(numMargenGanancia);
             grpParametros.Controls.Add(lblMensajeTicket);
             grpParametros.Controls.Add(txtMensajeTicket);
+            grpParametros.Controls.Add(lblMinutosBloqueo);
+            grpParametros.Controls.Add(numMinutosBloqueo);
             grpParametros.Location = new Point(24, 443);
             grpParametros.Name = "grpParametros";
             grpParametros.Size = new Size(536, 150);
@@ -538,6 +564,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             Text = "Configuración del sistema";
             Load += ConfiguracionForm_Load;
             ((System.ComponentModel.ISupportInitialize)numMargenGanancia).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numMinutosBloqueo).EndInit();
             ((System.ComponentModel.ISupportInitialize)picLogoPreview).EndInit();
             grpDatosNegocio.ResumeLayout(false);
             grpDatosNegocio.PerformLayout();
@@ -574,6 +601,8 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         private System.Windows.Forms.Label lblImpresora;
         private System.Windows.Forms.ComboBox cmbImpresora;
         private System.Windows.Forms.Label lblMargenGanancia;
+        private System.Windows.Forms.Label lblMinutosBloqueo;
+        private System.Windows.Forms.NumericUpDown numMinutosBloqueo;
         private System.Windows.Forms.NumericUpDown numMargenGanancia;
         private System.Windows.Forms.Label lblMensajeTicket;
         private System.Windows.Forms.TextBox txtMensajeTicket;

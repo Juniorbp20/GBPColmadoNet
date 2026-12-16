@@ -49,6 +49,8 @@ namespace GBPColmadoNet
         private bool _cargando;
         private bool _recargaPendiente;
         private bool _organizando;
+        private int _minutosBloqueo = 10;
+        private bool _bloqueado;
 
         public MainForm(DashboardService dashboardService, ConfiguracionService configuracionService)
         {
@@ -63,8 +65,13 @@ namespace GBPColmadoNet
             ConstruirInterfaz();
             ConfigurarMenu();
 
-            _timer.Tick += (_, _) => ActualizarReloj();
+            _timer.Tick += (_, _) =>
+            {
+                ActualizarReloj();
+                RevisarInactividad();
+            };
             ActualizarReloj();
+            Inactividad.Instancia.Activar();
             _timer.Start();
         }
 
@@ -397,6 +404,7 @@ namespace GBPColmadoNet
                     Text = $"Sistema Colmado {nombre}";
                     if (!string.IsNullOrWhiteSpace(config.Descripcion))
                         _descripcionNegocio = config.Descripcion;
+                    _minutosBloqueo = config.MinutosBloqueo;
                 }
             }
             catch
@@ -549,14 +557,37 @@ namespace GBPColmadoNet
         private bool CajaCuadrada()
         {
             var currentUser = SessionManager.CurrentUser;
-            if (currentUser == null || (currentUser.Rol != "Admin" && currentUser.Rol != "Cajero")) return true;
-
             var cierreCajaService = Program.ServiceProvider.GetRequiredService<CierreCajaService>();
-            var cajaAbierta = Task.Run(() => cierreCajaService.ObtenerCajaAbiertaAsync(currentUser.UsuarioId)).GetAwaiter().GetResult();
-            if (cajaAbierta == null) return true;
+            if (Task.Run(() => cierreCajaService.PuedeSalirAsync(currentUser)).GetAwaiter().GetResult()) return true;
 
             MessageBox.Show("No puede cerrar el sistema ni la sesión sin antes realizar el cuadre de caja.", "Caja Abierta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
+        }
+
+        /// <summary>
+        /// Sin teclado ni ratón por los minutos de Configuración: tapa la pantalla hasta que el usuario
+        /// (o un administrador) ponga su contraseña. No cierra nada, así que una venta a medias sigue ahí.
+        /// </summary>
+        private void RevisarInactividad()
+        {
+            var usuario = SessionManager.CurrentUser;
+            if (_bloqueado || usuario == null ||
+                !Inactividad.Vencido(Inactividad.Instancia.UltimaActividad, DateTime.Now, _minutosBloqueo)) return;
+
+            _bloqueado = true;
+            try
+            {
+                // Encima de la ventana que esté al frente (puede ser un modal abierto).
+                var dueño = Application.OpenForms.Cast<Form>().LastOrDefault(f => f.Visible && !f.IsDisposed) ?? this;
+                var pantalla = Screen.FromControl(dueño).Bounds;
+                using var bloqueo = new GBPColmadoNet.UI.Forms.BloqueoForm(usuario, _minutosBloqueo, pantalla);
+                bloqueo.ShowDialog(dueño);
+            }
+            finally
+            {
+                Inactividad.Instancia.Registrar();
+                _bloqueado = false;
+            }
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

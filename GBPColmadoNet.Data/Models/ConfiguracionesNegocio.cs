@@ -31,4 +31,7 @@ public partial class ConfiguracionesNegocio
 
     /// <summary>Carpeta de los respaldos de la base de datos (null = la predeterminada).</summary>
     public string? CarpetaRespaldos { get; set; }
+
+    /// <summary>Minutos sin usar el sistema antes de bloquearlo con la contraseña (0 = no bloquear).</summary>
+    public int MinutosBloqueo { get; set; } = 10;
 }

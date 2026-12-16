@@ -81,6 +81,27 @@ namespace GBPColmadoNet.UI.Services
                 .FirstOrDefaultAsync(c => c.UsuarioId == usuarioId && c.Estado == EstadosCaja.Abierta);
         }
 
+        /// <summary>Admin y Cajero trabajan con caja: necesitan abrirla para vender y cuadrarla para salir.</summary>
+        public static bool UsaCaja(string? rol) => rol is "Admin" or "Cajero";
+
+        /// <summary>
+        /// True si el usuario puede cerrar sesión o el sistema: no usa caja o no tiene una caja abierta.
+        /// </summary>
+        public async Task<bool> PuedeSalirAsync(Usuario? usuario)
+        {
+            if (usuario == null || !UsaCaja(usuario.Rol)) return true;
+            return await ObtenerCajaAbiertaAsync(usuario.UsuarioId) == null;
+        }
+
+        /// <summary>
+        /// True si al entrar hay que mostrar la apertura de caja: usa caja y no tiene una abierta.
+        /// </summary>
+        public async Task<bool> NecesitaAbrirCajaAsync(Usuario? usuario)
+        {
+            if (usuario == null || !UsaCaja(usuario.Rol)) return false;
+            return await ObtenerCajaAbiertaAsync(usuario.UsuarioId) == null;
+        }
+
         public async Task<bool> CerrarCajaAsync(CierresCaja cierre)
         {
             cierre.Estado = EstadosCaja.Cerrada;

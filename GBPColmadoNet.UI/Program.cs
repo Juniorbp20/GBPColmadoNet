@@ -72,11 +72,8 @@ static class Program
             InitializePermissions();
 
             var currentUser = SessionManager.CurrentUser;
-            if (currentUser == null || (currentUser.Rol != "Admin" && currentUser.Rol != "Cajero")) return true;
-
             var cierreCajaService = ServiceProvider.GetRequiredService<CierreCajaService>();
-            var cajaAbierta = Task.Run(() => cierreCajaService.ObtenerCajaAbiertaAsync(currentUser.UsuarioId)).GetAwaiter().GetResult();
-            if (cajaAbierta != null) return true;
+            if (!Task.Run(() => cierreCajaService.NecesitaAbrirCajaAsync(currentUser)).GetAwaiter().GetResult()) return true;
 
             using var aperturaForm = ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.Ventas.AperturaCajaForm>();
             if (aperturaForm.ShowDialog() == DialogResult.OK) return true;
@@ -179,6 +176,21 @@ static class Program
                 Cursor.Current = Cursors.WaitCursor;
                 var estado = Task.Run(servicio.RevisarAsync).GetAwaiter().GetResult();
                 if (estado.AlDia) return true;
+
+                if (estado.SinHistorial)
+                {
+                    // MigrateAsync intentaría crear tablas que ya existen y fallaría a medias: no se toca nada.
+                    Cursor.Current = Cursors.Default;
+                    var nombreBase = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(ConnectionString).InitialCatalog;
+                    return MessageBox.Show(
+                        $"La base de datos \"{nombreBase}\" ya tiene tablas, pero no fue creada por este programa " +
+                        "(no tiene el historial de cambios), así que no se puede actualizar sola.\n\n" +
+                        "No se modificó nada. Si alguna pantalla falla, haga un respaldo de la base y pida que la " +
+                        "actualicen, o restaure un respaldo hecho por el programa.\n\n" +
+                        "¿Abrir el programa de todos modos?",
+                        "Base de datos sin historial", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                        MessageBoxDefaultButton.Button1) == DialogResult.Yes;
+                }
 
                 string? respaldo = null;
                 if (estado.Existe)

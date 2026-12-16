@@ -62,6 +62,10 @@ namespace GBPColmadoNet.UI.Forms.Controles
         /// Elige el tamaño de letra más grande (entre máximo y mínimo) con el que el texto cabe
         /// completo en la etiqueta, en varias líneas si hace falta.
         /// </summary>
+        /// <summary>Ancho de una palabra en una línea, con el margen interno que deja el Label al dibujarla.</summary>
+        public static int AnchoPalabra(string palabra, Font fuente) =>
+            TextRenderer.MeasureText(palabra, fuente, Size.Empty, TextFormatFlags.SingleLine).Width;
+
         public static void AjustarFuente(Label etiqueta, float maximo, float minimo)
         {
             var estilo = etiqueta.Font.Style;
@@ -73,7 +77,11 @@ namespace GBPColmadoNet.UI.Forms.Controles
             {
                 var fuente = new Font(familia, tam, estilo);
                 var medida = TextRenderer.MeasureText(etiqueta.Text, fuente, disponible, flags);
-                bool cabe = medida.Height <= etiqueta.Height && medida.Width <= etiqueta.Width;
+                // Cada palabra debe caber entera en una línea: si no, WordBreak la parte por la mitad
+                // ("GBPColmadoNe" / "t") en vez de achicar la letra.
+                bool cabe = medida.Height <= etiqueta.Height && medida.Width <= etiqueta.Width &&
+                    etiqueta.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                        .All(palabra => AnchoPalabra(palabra, fuente) <= etiqueta.ClientSize.Width - etiqueta.Padding.Horizontal);
                 if (cabe || tam - 0.5f < minimo)
                 {
                     // La fuente anterior no se libera: puede ser la heredada del contenedor.

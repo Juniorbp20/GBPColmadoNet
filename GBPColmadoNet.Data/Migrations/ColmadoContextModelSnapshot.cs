@@ -369,6 +369,9 @@ namespace GBPColmadoNet.Data.Migrations
                     b.Property<string>("MensajeTicket")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("MinutosBloqueo")
+                        .HasColumnType("int");
+
                     b.Property<string>("NombreComercial")
                         .IsRequired()
                         .HasMaxLength(200)
