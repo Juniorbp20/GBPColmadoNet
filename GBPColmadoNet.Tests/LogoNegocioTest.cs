@@ -97,6 +97,25 @@ namespace GBPColmadoNet.Tests
         }
 
         [Fact]
+        public void AjustarFuente_NombreDeUnaPalabra_AchicaLaLetraEnVezDePartirla()
+        {
+            // Como en el menú lateral: "GBPColmadoNet" no cabe a 12 pt y salía "GBPColmadoNe" / "t".
+            using var etiqueta = new Label
+            {
+                Text = "GBPColmadoNet",
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                Size = new Size(110, 48)
+            };
+            float antes = LogoNegocio.AnchoPalabra(etiqueta.Text, etiqueta.Font);
+            Assert.True(antes > etiqueta.Width, "la prueba necesita una palabra que no quepa a 12 pt");
+
+            LogoNegocio.AjustarFuente(etiqueta, 12F, 7F);
+
+            Assert.True(etiqueta.Font.Size < 12F);
+            Assert.True(LogoNegocio.AnchoPalabra(etiqueta.Text, etiqueta.Font) <= etiqueta.ClientSize.Width);
+        }
+
+        [Fact]
         public void Cargar_SinArchivo_DevuelveNull()
         {
             Assert.Null(LogoNegocio.Cargar(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".png")));

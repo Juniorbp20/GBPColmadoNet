@@ -13,6 +13,7 @@ namespace GBPColmadoNet.UI.Services
             WM_NCMOUSEMOVE = 0x00A0, WM_NCLBUTTONDOWN = 0x00A1;
 
         private bool _activa;
+        private Point _ultimaPosicion = Cursor.Position;
 
         private Inactividad() { }
 
@@ -39,9 +40,19 @@ namespace GBPColmadoNet.UI.Services
         {
             switch (m.Msg)
             {
-                case WM_KEYDOWN or WM_SYSKEYDOWN or WM_MOUSEMOVE or WM_LBUTTONDOWN or WM_RBUTTONDOWN
-                    or WM_MBUTTONDOWN or WM_MOUSEWHEEL or WM_NCMOUSEMOVE or WM_NCLBUTTONDOWN:
+                case WM_KEYDOWN or WM_SYSKEYDOWN or WM_LBUTTONDOWN or WM_RBUTTONDOWN
+                    or WM_MBUTTONDOWN or WM_MOUSEWHEEL or WM_NCLBUTTONDOWN:
                     Registrar();
+                    break;
+                case WM_MOUSEMOVE or WM_NCMOUSEMOVE:
+                    // Windows manda WM_MOUSEMOVE aunque el ratón esté quieto (al repintar o cambiar
+                    // ventanas): solo cuenta si el cursor de verdad cambió de sitio.
+                    var posicion = Cursor.Position;
+                    if (posicion != _ultimaPosicion)
+                    {
+                        _ultimaPosicion = posicion;
+                        Registrar();
+                    }
                     break;
             }
             return false;

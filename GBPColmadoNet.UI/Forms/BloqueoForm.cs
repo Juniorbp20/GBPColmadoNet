@@ -33,7 +33,7 @@ namespace GBPColmadoNet.UI.Forms
             KeyPreview = true;
             if (IconoApp != null) Icon = IconoApp;
 
-            var tarjeta = new Panel { BackColor = Tarjeta, Size = new Size(S(400), S(330)) };
+            var tarjeta = new Panel { BackColor = Tarjeta, Size = new Size(S(400), S(350)) };
             var titulo = new Label
             {
                 Text = "Sistema bloqueado",
@@ -49,7 +49,7 @@ namespace GBPColmadoNet.UI.Forms
                 Font = new Font("Segoe UI", 9.5F),
                 ForeColor = TextoTenue,
                 AutoSize = false,
-                Bounds = new Rectangle(S(28), S(62), S(344), S(44))
+                Bounds = new Rectangle(S(28), S(62), S(344), S(64))
             };
             var lblUsuario = new Label
             {
@@ -57,13 +57,13 @@ namespace GBPColmadoNet.UI.Forms
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Texto,
                 AutoSize = true,
-                Location = new Point(S(26), S(114))
+                Location = new Point(S(26), S(134))
             };
             _txtUsuario = new TextBox
             {
                 Text = usuario.Username,
                 Font = new Font("Segoe UI", 11F),
-                Bounds = new Rectangle(S(28), S(136), S(344), S(27))
+                Bounds = new Rectangle(S(28), S(156), S(344), S(27))
             };
             var lblClave = new Label
             {
@@ -71,20 +71,20 @@ namespace GBPColmadoNet.UI.Forms
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Texto,
                 AutoSize = true,
-                Location = new Point(S(26), S(174))
+                Location = new Point(S(26), S(194))
             };
             _txtClave = new TextBox
             {
                 UseSystemPasswordChar = true,
                 Font = new Font("Segoe UI", 11F),
-                Bounds = new Rectangle(S(28), S(196), S(344), S(27))
+                Bounds = new Rectangle(S(28), S(216), S(344), S(27))
             };
             _lblError = new Label
             {
                 ForeColor = Rojo,
                 Font = new Font("Segoe UI", 9F),
                 AutoSize = false,
-                Bounds = new Rectangle(S(28), S(228), S(344), S(22))
+                Bounds = new Rectangle(S(28), S(248), S(344), S(22))
             };
             _btnDesbloquear = new Button
             {
@@ -94,7 +94,7 @@ namespace GBPColmadoNet.UI.Forms
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                Bounds = new Rectangle(S(28), S(258), S(344), S(42))
+                Bounds = new Rectangle(S(28), S(278), S(344), S(42))
             };
             _btnDesbloquear.FlatAppearance.BorderSize = 0;
             _btnDesbloquear.Click += async (_, _) => await DesbloquearAsync();
