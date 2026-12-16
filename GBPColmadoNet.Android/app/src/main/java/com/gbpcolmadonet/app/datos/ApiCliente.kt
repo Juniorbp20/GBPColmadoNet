@@ -92,6 +92,12 @@ class ApiCliente(val base: HttpUrl) {
     suspend fun resumen(desde: java.time.LocalDate, hasta: java.time.LocalDate): ResumenReporte =
         json.decodeFromString(get(periodo("api/reportes/resumen", desde, hasta)))
 
+    suspend fun porDia(desde: java.time.LocalDate, hasta: java.time.LocalDate): List<FilaDia> =
+        json.decodeFromString(get(periodo("api/reportes/por-dia", desde, hasta)))
+
+    suspend fun porHora(desde: java.time.LocalDate, hasta: java.time.LocalDate): List<FilaHora> =
+        json.decodeFromString(get(periodo("api/reportes/por-hora", desde, hasta)))
+
     suspend fun masVendidos(desde: java.time.LocalDate, hasta: java.time.LocalDate): List<ProductoVendido> =
         json.decodeFromString(get(periodo("api/reportes/productos", desde, hasta)))
 
@@ -126,6 +132,24 @@ class ApiCliente(val base: HttpUrl) {
 
     suspend fun cerrarCaja(monto: java.math.BigDecimal): CajaCerrada =
         json.decodeFromString(post("api/caja/cerrar", json.encodeToString(SolicitudMonto(monto))))
+
+    suspend fun cierres(dias: Int = 7): List<CierreCaja> =
+        json.decodeFromString(get(url("api/caja/cierres").newBuilder().addQueryParameter("dias", dias.toString()).build()))
+
+    // ---------- Comprobantes fiscales ----------
+
+    /** Los tipos que se pueden poner al cobrar. Con una API vieja (sin NCF) no hay ninguno. */
+    suspend fun tiposNcf(): List<TipoComprobante> = try {
+        json.decodeFromString(get(url("api/ncf/disponibles")))
+    } catch (_: NoEncontrado) { emptyList() }
+
+    suspend fun comprobantes(): ComprobantesInfo = json.decodeFromString(get(url("api/ncf")))
+
+    suspend fun agregarSecuencia(datos: SolicitudSecuencia) { post("api/ncf", json.encodeToString(datos)) }
+
+    suspend fun activarSecuencia(id: Int, activa: Boolean) {
+        post("api/ncf/$id/activa", json.encodeToString(SolicitudActiva(activa)))
+    }
 
     // ---------- Clientes ----------
 

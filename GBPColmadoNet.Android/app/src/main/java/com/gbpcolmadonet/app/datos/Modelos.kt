@@ -76,10 +76,14 @@ data class SolicitudVenta(
     val clienteId: Int? = null,
     val descuento: Decimal = BigDecimal.ZERO,
     val montoRecibido: Decimal = BigDecimal.ZERO,
+    /** "B02", "B01" o null (sin comprobante fiscal). */
+    val tipoNcf: String? = null,
+    val rncCliente: String? = null,
+    val razonSocial: String? = null,
 )
 
 @Serializable
-data class VentaRegistrada(val ventaId: Int, val fecha: String, val total: Decimal, val itbis: Decimal, val cambio: Decimal)
+data class VentaRegistrada(val ventaId: Int, val fecha: String, val total: Decimal, val itbis: Decimal, val cambio: Decimal, val ncf: String? = null)
 
 @Serializable
 data class ProductoCritico(val nombre: String, val stock: Decimal, val minimo: Decimal, val unidad: String)
@@ -94,6 +98,8 @@ data class Panel(
     val fiadosPendientes: Decimal = BigDecimal.ZERO,
     val cuentasPendientes: Int = 0,
     val productosStockCritico: List<ProductoCritico> = emptyList(),
+    /** Comprobantes fiscales que se acaban o vencen (API 1.5.0 en adelante). */
+    val avisosNcf: List<String> = emptyList(),
 )
 
 // ---------- Fiao (cuentas por cobrar) ----------
@@ -130,7 +136,7 @@ data class AbonoRegistrado(val cuentaId: Int, val monto: Decimal, val balanceCue
 @Serializable
 data class VentaResumen(
     val ventaId: Int, val fecha: String? = null, val cliente: String, val cajero: String? = null,
-    val total: Decimal, val credito: Boolean, val articulos: Int,
+    val total: Decimal, val credito: Boolean, val articulos: Int, val ncf: String? = null,
 )
 
 @Serializable
@@ -145,6 +151,8 @@ data class VentaDetalle(
     val ventaId: Int, val fecha: String? = null, val cliente: String, val cajero: String? = null, val credito: Boolean,
     val subtotal: Decimal, val descuento: Decimal, val itbis: Decimal, val total: Decimal,
     val lineas: List<LineaVendida> = emptyList(),
+    val ncf: String? = null, val tipoComprobante: String? = null, val ncfVence: String? = null,
+    val rncCliente: String? = null, val razonSocial: String? = null,
 )
 
 // ---------- Reportes (administrador) ----------
@@ -222,6 +230,47 @@ data class SolicitudMonto(val monto: Decimal)
 
 @Serializable
 data class CajaCerrada(val cierreId: Int, val esperado: Decimal, val entregado: Decimal, val diferencia: Decimal)
+
+/** Un cuadre ya cerrado (para verlo o mandarlo por WhatsApp). */
+@Serializable
+data class CierreCaja(
+    val cierreId: Int, val cajero: String? = null, val apertura: String, val cierre: String? = null,
+    val montoInicial: Decimal = BigDecimal.ZERO, val ventasEfectivo: Decimal = BigDecimal.ZERO,
+    val ventasCredito: Decimal = BigDecimal.ZERO, val abonos: Decimal = BigDecimal.ZERO,
+    val esperado: Decimal = BigDecimal.ZERO, val entregado: Decimal? = null, val diferencia: Decimal? = null,
+)
+
+// ---------- Comprobantes fiscales (NCF) ----------
+
+@Serializable
+data class TipoComprobante(val tipo: String, val nombre: String)
+
+@Serializable
+data class SecuenciaNcf(
+    val secuenciaNcfId: Int, val tipo: String, val desde: Long, val hasta: Long, val siguiente: Long, val restantes: Long,
+    val vence: String? = null, val activa: Boolean, val usable: Boolean, val aviso: String? = null,
+)
+
+@Serializable
+data class ComprobantesInfo(
+    val tipos: List<TipoComprobante> = emptyList(),
+    val secuencias: List<SecuenciaNcf> = emptyList(),
+    val avisos: List<String> = emptyList(),
+)
+
+@Serializable
+data class SolicitudSecuencia(val tipo: String, val desde: Long, val hasta: Long, val vence: String?)
+
+@Serializable
+data class SolicitudActiva(val activa: Boolean)
+
+// ---------- Gráficas ----------
+
+@Serializable
+data class FilaDia(val dia: String, val ventas: Int, val vendido: Decimal, val itbis: Decimal = BigDecimal.ZERO, val ganancia: Decimal = BigDecimal.ZERO)
+
+@Serializable
+data class FilaHora(val hora: Int, val ventas: Int, val vendido: Decimal)
 
 // ---------- Clientes y devoluciones ----------
 

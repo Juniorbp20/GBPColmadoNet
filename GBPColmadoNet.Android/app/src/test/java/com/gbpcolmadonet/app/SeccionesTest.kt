@@ -25,7 +25,7 @@ class SeccionesTest {
     @Test
     fun cadaRolVeSusSecciones() {
         assertEquals(listOf(Pantalla.Venta, Pantalla.Inventario, Pantalla.Fiao, Pantalla.Panel, Pantalla.Mas), Pantalla.de(sesion("Admin")))
-        assertEquals(listOf(Pantalla.Caja, Pantalla.Ventas, Pantalla.Clientes, Pantalla.Devoluciones), Pantalla.extras(sesion("Admin")))
+        assertEquals(listOf(Pantalla.Caja, Pantalla.Ventas, Pantalla.Clientes, Pantalla.Devoluciones, Pantalla.Comprobantes), Pantalla.extras(sesion("Admin")))
 
         assertEquals(listOf(Pantalla.Venta, Pantalla.Fiao, Pantalla.Ventas, Pantalla.Mas), Pantalla.de(sesion("Cajero")))
         assertEquals(listOf(Pantalla.Caja, Pantalla.Clientes), Pantalla.extras(sesion("Cajero")))

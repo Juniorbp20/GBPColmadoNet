@@ -115,8 +115,7 @@ namespace GBPColmadoNet.UI.Forms.Historial.HVentasForm
                 var venta = (await _ventasService.GetListWithDetails(v => v.VentaId == ventaId)).FirstOrDefault();
                 if (venta == null) return;
 
-                string ruta = Factura.GuardarPdf(config, venta, null, LogoNegocio.LeerBytes());
-                Process.Start(new ProcessStartInfo { FileName = ruta, UseShellExecute = true });
+                GBPColmadoNet.UI.Forms.Ventas.VistaFacturaForm.Mostrar(this, config, venta, null);
             }
             catch (Exception ex)
             {

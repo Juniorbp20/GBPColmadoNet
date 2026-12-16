@@ -97,6 +97,10 @@ fun DetalleFactura(v: VentaDetalle, alTocarLinea: ((Int) -> Unit)? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("${fechaHora(v.fecha)} · ${if (v.credito) "Crédito" else "Contado"}", color = Colores.TextoTenue)
         Text("Cliente: ${v.cliente}" + (v.cajero?.let { " · Cajero: $it" } ?: ""), color = Colores.TextoTenue, fontSize = 13.sp)
+        v.ncf?.let { ncf ->
+            Text("${v.tipoComprobante ?: "Comprobante"} · NCF $ncf", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            if (!v.rncCliente.isNullOrBlank()) Text("RNC ${v.rncCliente} · ${v.razonSocial ?: ""}", color = Colores.TextoTenue, fontSize = 13.sp)
+        }
         HorizontalDivider()
         LazyColumn(Modifier.heightIn(max = 260.dp)) {
             items(v.lineas.size) { i ->

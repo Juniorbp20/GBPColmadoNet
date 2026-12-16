@@ -1,5 +1,6 @@
 package com.gbpcolmadonet.app.logica
 
+import com.gbpcolmadonet.app.datos.CierreCaja
 import com.gbpcolmadonet.app.datos.VentaDetalle
 import java.math.BigDecimal
 
@@ -9,6 +10,13 @@ fun textoFactura(negocio: String?, v: VentaDetalle): String = buildString {
     appendLine("Factura No. ${v.ventaId.toString().padStart(6, '0')} · ${if (v.credito) "CRÉDITO" else "CONTADO"}")
     appendLine(fechaHora(v.fecha))
     if (v.cliente != "Consumidor final") appendLine("Cliente: ${v.cliente}")
+    if (!v.ncf.isNullOrBlank()) {
+        appendLine("${v.tipoComprobante ?: "Comprobante fiscal"}")
+        appendLine("NCF: ${v.ncf}")
+        fechaApi(v.ncfVence)?.let { appendLine("Válido hasta: ${it.toLocalDate().corta()}") }
+        if (!v.rncCliente.isNullOrBlank()) appendLine("RNC cliente: ${v.rncCliente}")
+        if (!v.razonSocial.isNullOrBlank()) appendLine("Razón social: ${v.razonSocial}")
+    }
     appendLine()
     v.lineas.forEach { l ->
         appendLine(l.producto)
@@ -21,6 +29,28 @@ fun textoFactura(negocio: String?, v: VentaDetalle): String = buildString {
     appendLine("*TOTAL: RD$ ${v.total.dinero()}*")
     appendLine()
     append("¡Gracias por su compra!")
+}
+
+/** El cuadre de caja en texto, para mandárselo al dueño por WhatsApp. */
+fun textoCuadre(negocio: String?, c: CierreCaja): String = buildString {
+    appendLine("*Cuadre de caja · ${negocio?.takeIf { it.isNotBlank() } ?: "Cuadra POS"}*")
+    c.cajero?.let { appendLine("Cajero: $it") }
+    appendLine("Abrió: ${fechaHora(c.apertura)}")
+    if (c.cierre != null) appendLine("Cerró: ${fechaHora(c.cierre)}")
+    appendLine()
+    appendLine("Fondo inicial: RD$ ${c.montoInicial.dinero()}")
+    appendLine("Ventas en efectivo: RD$ ${c.ventasEfectivo.dinero()}")
+    appendLine("Abonos de fiao: RD$ ${c.abonos.dinero()}")
+    appendLine("Ventas a crédito: RD$ ${c.ventasCredito.dinero()} (no entra efectivo)")
+    appendLine()
+    appendLine("Debía haber: RD$ ${c.esperado.dinero()}")
+    c.entregado?.let { appendLine("Entregó: RD$ ${it.dinero()}") }
+    val d = c.diferencia ?: return@buildString
+    append(when {
+        d.signum() == 0 -> "*Cuadró exacto* ✅"
+        d.signum() > 0 -> "*Sobrante: RD$ ${d.dinero()}*"
+        else -> "*Faltante: RD$ ${d.negate().dinero()}* ⚠️"
+    })
 }
 
 /** Mensaje amable para recordar lo que debe un cliente. */

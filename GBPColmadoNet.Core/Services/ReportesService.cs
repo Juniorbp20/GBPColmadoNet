@@ -15,6 +15,9 @@ namespace GBPColmadoNet.Core.Services
         public decimal Margen => Neto == 0 ? 0 : Math.Round(Ganancia / Neto * 100, 1);
     }
 
+    /// <summary>Ventas de una hora del día (0 a 23), sumando todos los días del período.</summary>
+    public sealed record FilaHora(int Hora, int Ventas, decimal Vendido);
+
     public sealed record FilaDia(DateTime Dia, int Ventas, decimal Vendido, decimal Itbis, decimal Ganancia);
 
     public sealed record FilaProductoVendido(string? Codigo, string Producto, string SeVendePor, decimal Cantidad,
@@ -118,6 +121,20 @@ namespace GBPColmadoNet.Core.Services
                     Math.Round(neto - costoPorDia.GetValueOrDefault(dia), 2)));
             }
             return dias;
+        }
+
+        /// <summary>Las 24 horas del día con lo vendido en cada una (para ver las horas fuertes).</summary>
+        public async Task<List<FilaHora>> VentasPorHoraAsync(DateTime desde, DateTime hasta)
+        {
+            var (d, h) = Rango(desde, hasta);
+            var ventas = await context.Ventas.AsNoTracking()
+                .Where(v => v.Fecha >= d && v.Fecha < h)
+                .Select(v => new { Fecha = v.Fecha!.Value, Total = v.TotalNeto + v.TotalItbis })
+                .ToListAsync();
+            var porHora = ventas.GroupBy(v => v.Fecha.Hour).ToDictionary(g => g.Key, g => (g.Count(), g.Sum(v => v.Total)));
+            return Enumerable.Range(0, 24)
+                .Select(hr => porHora.TryGetValue(hr, out var x) ? new FilaHora(hr, x.Item1, x.Item2) : new FilaHora(hr, 0, 0))
+                .ToList();
         }
 
         /// <summary>Productos vendidos, del que más vendió (en dinero, sin ITBIS) al que menos.</summary>

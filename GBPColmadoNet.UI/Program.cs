@@ -138,6 +138,7 @@ static class Program
         services.AddTransient<BitacoraService>();
         services.AddTransient<CategoriaService>();
         services.AddTransient<CierreCajaService>();
+        services.AddTransient<NcfService>();
         services.AddTransient<ClienteService>();
         services.AddTransient<ComprasService>();
         services.AddTransient<CuentasPorCobrarService>();

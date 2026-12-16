@@ -39,6 +39,15 @@ import com.gbpcolmadonet.app.datos.SinConexion
 import com.gbpcolmadonet.app.datos.SolicitudVenta
 import com.gbpcolmadonet.app.datos.TiposPago
 import com.gbpcolmadonet.app.datos.VentaRegistrada
+import com.gbpcolmadonet.app.datos.TipoComprobante
+import com.gbpcolmadonet.app.datos.CierreCaja
+import com.gbpcolmadonet.app.datos.ComprobantesInfo
+import com.gbpcolmadonet.app.datos.SolicitudSecuencia
+import com.gbpcolmadonet.app.logica.AlertaStock
+import com.gbpcolmadonet.app.logica.Barra
+import com.gbpcolmadonet.app.logica.alertaStock
+import com.gbpcolmadonet.app.logica.barrasPorDia
+import com.gbpcolmadonet.app.logica.barrasPorHora
 import com.gbpcolmadonet.app.logica.Carrito
 import com.gbpcolmadonet.app.logica.Periodo
 import com.gbpcolmadonet.app.logica.dinero
@@ -55,7 +64,7 @@ import java.time.LocalDate
 enum class Pantalla(val titulo: String) {
     Servidor(""), Login(""),
     Venta("Venta rápida"), Inventario("Inventario"), Fiao("Fiao"), Ventas("Ventas del día"), Panel("Panel"), Mas("Más"),
-    Caja("Caja"), Clientes("Clientes"), Devoluciones("Devoluciones");
+    Caja("Caja"), Clientes("Clientes"), Devoluciones("Devoluciones"), Comprobantes("Comprobantes fiscales");
 
     companion object {
         /** Las secciones de la barra de abajo de cada rol (como mucho cinco). */
@@ -73,6 +82,7 @@ enum class Pantalla(val titulo: String) {
             if (s.esAdmin) add(Ventas)
             add(Clientes)
             if (s.puedeVerInventario) add(Devoluciones)
+            if (s.esAdmin) add(Comprobantes)
         }
     }
 }
@@ -112,11 +122,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var cobrando by mutableStateOf(false)
     var clientes by mutableStateOf<List<Cliente>>(emptyList()); private set
     var ventaHecha by mutableStateOf<VentaRegistrada?>(null)
+    /** Comprobantes fiscales que se pueden poner al cobrar (vacío: el negocio no los usa). */
+    var tiposNcf by mutableStateOf<List<TipoComprobante>>(emptyList()); private set
 
     var panel by mutableStateOf<Panel?>(null); private set
     var periodo by mutableStateOf(Periodo.HOY); private set
     var resumen by mutableStateOf<ResumenReporte?>(null); private set
     var masVendidos by mutableStateOf<List<ProductoVendido>>(emptyList()); private set
+    /** Gráficas del panel: lo vendido por día y por hora del período. */
+    var barrasDia by mutableStateOf<List<Barra>>(emptyList()); private set
+    var barrasHora by mutableStateOf<List<Barra>>(emptyList()); private set
+
+    /** Productos agotados o por pedir (admin y almacén): número en la pestaña y aviso al entrar. */
+    var alerta by mutableStateOf<AlertaStock?>(null); private set
+    var verAlerta by mutableStateOf(false)
+
+    /** Comprobantes fiscales (solo admin). */
+    var comprobantes by mutableStateOf<ComprobantesInfo?>(null); private set
 
     // Inventario
     var invTexto by mutableStateOf(""); private set
@@ -129,6 +151,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // Caja: null = no se sabe (o el programa de la PC no maneja caja todavía).
     var caja by mutableStateOf<EstadoCaja?>(null); private set
     var cajaCerrada by mutableStateOf<CajaCerrada?>(null)
+    /** Cuadres cerrados recientes (el admin ve los de todos; el cajero, los suyos). null = no se sabe. */
+    var cierres by mutableStateOf<List<CierreCaja>?>(null); private set
 
     // Clientes
     var cliTexto by mutableStateOf(""); private set
@@ -296,6 +320,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             vigilar()
             ir(inicio)
+            if (s.puedeVerInventario) revisarStock(avisar = true)
         }
     }
 
@@ -310,7 +335,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         resumen = null
         masVendidos = emptyList()
         inventario = emptyList(); invTexto = ""; invFiltro = FiltroInventario.PorPedir; productoInv = null; productoNuevo = null
-        caja = null; cajaCerrada = null
+        caja = null; cajaCerrada = null; cierres = null
+        alerta = null; verAlerta = false; comprobantes = null; barrasDia = emptyList(); barrasHora = emptyList()
         listaClientes = null; cliTexto = ""; clienteEditado = null
         devoluciones = null; facturaDevolver = null
         deudores = null; fiaoCliente = null; fiaoTexto = ""
@@ -321,7 +347,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun ir(p: Pantalla) {
         pantalla = p
         when (p) {
-            Pantalla.Venta, Pantalla.Caja -> cargarCaja()
+            Pantalla.Venta -> cargarCaja()
+            Pantalla.Caja -> { cargarCaja(); cargarCierres() }
+            Pantalla.Comprobantes -> cargarComprobantes()
             Pantalla.Clientes -> cargarClientes()
             Pantalla.Devoluciones -> { facturaDevolver = null; cargarDevoluciones() }
             Pantalla.Panel -> cargarPanel()
@@ -406,14 +434,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (cajaFaltaAbrir) { error = "Abra la caja antes de cobrar."; return }
         cobrando = true
         if (clientes.isEmpty()) viewModelScope.launch { llamar { clientes = api!!.clientes() } }
+        viewModelScope.launch { llamar { tiposNcf = api!!.tiposNcf() } }
     }
 
-    fun cobrar(credito: Boolean, montoRecibido: BigDecimal?, clienteId: Int?, descuento: BigDecimal? = BigDecimal.ZERO) {
+    fun cobrar(
+        credito: Boolean, montoRecibido: BigDecimal?, clienteId: Int?, descuento: BigDecimal? = BigDecimal.ZERO,
+        tipoNcf: String? = null, rnc: String = "", razonSocial: String = "",
+    ) {
         val recibido = montoRecibido ?: BigDecimal.ZERO
         val rebaja = descuento ?: BigDecimal.ZERO
         if (rebaja.signum() < 0 || rebaja > carrito.total) { error = "El descuento no puede ser negativo ni mayor que el total."; return }
         if (!credito && recibido < carrito.total - rebaja) { error = "El dinero recibido no cubre el total."; return }
         if (credito && clienteId == null) { error = "Elija el cliente para vender a crédito."; return }
+        if (tipoNcf == "B01" && rnc.count(Char::isDigit) !in listOf(9, 11)) { error = "Escriba el RNC (9 dígitos) o la cédula (11) del cliente."; return }
+        if (tipoNcf == "B01" && razonSocial.isBlank()) { error = "Escriba la razón social del cliente."; return }
         tarea {
             ventaHecha = api!!.vender(SolicitudVenta(
                 lineas = carrito.lineas.map { LineaVenta(it.producto.productoId, it.cantidad) },
@@ -421,6 +455,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 clienteId = if (credito) clienteId else null,
                 descuento = rebaja,
                 montoRecibido = recibido,
+                tipoNcf = tipoNcf,
+                rncCliente = rnc.takeIf { tipoNcf == "B01" },
+                razonSocial = razonSocial.trim().takeIf { tipoNcf == "B01" },
             ))
             cobrando = false
             carrito = Carrito()
@@ -446,6 +483,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val hoy = LocalDate.now()
                 resumen = api!!.resumen(p.desde(hoy), hoy)
                 masVendidos = api!!.masVendidos(p.desde(hoy), hoy).sortedByDescending { it.vendido }.take(10)
+                // Por día: con "Hoy" se ve la semana, para tener con qué comparar.
+                val desdeDias = if (p == Periodo.HOY) Periodo.SIETE_DIAS.desde(hoy) else p.desde(hoy)
+                barrasDia = try { barrasPorDia(api!!.porDia(desdeDias, hoy)) } catch (_: com.gbpcolmadonet.app.datos.NoEncontrado) { emptyList() }
+                barrasHora = try { barrasPorHora(api!!.porHora(p.desde(hoy), hoy)) } catch (_: com.gbpcolmadonet.app.datos.NoEncontrado) { emptyList() }
             }
         }
     }
@@ -471,11 +512,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         busquedaInv = viewModelScope.launch { llamar { cargarInventarioAhora() } }
     }
 
+    /** Cuenta lo agotado y por pedir; con avisar = true muestra el aviso (al entrar). */
+    fun revisarStock(avisar: Boolean = false) {
+        if (sesion?.puedeVerInventario != true) return
+        viewModelScope.launch {
+            llamar {
+                alerta = alertaStock(api!!.porPedir())
+                if (avisar && alerta != null) verAlerta = true
+            }
+        }
+    }
+
+    fun verPorPedir() {
+        verAlerta = false
+        invTexto = ""
+        invFiltro = FiltroInventario.PorPedir
+        productoInv = null
+        ir(Pantalla.Inventario)
+    }
+
     private suspend fun cargarInventarioAhora() {
         val t = invTexto.trim()
         inventario = when {
             t.isNotEmpty() -> api!!.buscarProductos(t)
-            invFiltro == FiltroInventario.PorPedir -> api!!.porPedir()
+            invFiltro == FiltroInventario.PorPedir -> api!!.porPedir().also { alerta = alertaStock(it) }
             invFiltro == FiltroInventario.PorRecibir -> api!!.porRecibir()
             else -> api!!.buscarProductos("")
         }
@@ -589,7 +649,45 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         tarea {
             cajaCerrada = api!!.cerrarCaja(monto)
             caja = api!!.caja()
+            cierres = try { api!!.cierres() } catch (_: com.gbpcolmadonet.app.datos.NoEncontrado) { null }
         }
+    }
+
+    fun cargarCierres() {
+        viewModelScope.launch {
+            cierres = try { api?.cierres() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        }
+    }
+
+    /** El cuadre en texto para WhatsApp (lo busca en la lista; si no está, la vuelve a pedir). */
+    fun compartirCuadre(cierreId: Int) = tarea {
+        val c = cierres?.firstOrNull { it.cierreId == cierreId }
+            ?: api!!.cierres().also { cierres = it }.firstOrNull { it.cierreId == cierreId }
+            ?: throw Rechazo("No se encontró el cuadre. Actualice Cuadra POS en la PC.")
+        aCompartir = com.gbpcolmadonet.app.logica.textoCuadre(negocio, c)
+    }
+
+    // ---------- Comprobantes fiscales ----------
+
+    fun cargarComprobantes() {
+        viewModelScope.launch { llamar { comprobantes = api!!.comprobantes() } }
+    }
+
+    fun agregarSecuencia(tipo: String, desde: String, hasta: String, vence: LocalDate?, alTerminar: () -> Unit) {
+        val d = desde.trim().toLongOrNull()
+        val h = hasta.trim().toLongOrNull()
+        if (d == null || h == null) { error = "Escriba los números desde y hasta (solo dígitos, sin la letra)."; return }
+        tarea {
+            api!!.agregarSecuencia(SolicitudSecuencia(tipo, d, h, vence?.toString()))
+            comprobantes = api!!.comprobantes()
+            error = "Rango de $tipo registrado."
+            alTerminar()
+        }
+    }
+
+    fun activarSecuencia(id: Int, activa: Boolean) = tarea {
+        api!!.activarSecuencia(id, activa)
+        comprobantes = api!!.comprobantes()
     }
 
     // ---------- Clientes ----------

@@ -69,6 +69,8 @@ namespace GBPColmadoNet.UI.Services
                     if (venta.Usuario != null) Par(col, "Cajero:", venta.Usuario.Username);
                     Par(col, "Cliente:", venta.Cliente?.Nombre ?? "Consumidor final");
                     if (!string.IsNullOrWhiteSpace(venta.Cliente?.Telefono)) Par(col, "Tel. cliente:", venta.Cliente!.Telefono!);
+                    foreach (var (etiqueta, valor) in DatosFiscales(venta))
+                        Par(col, etiqueta, valor);
 
                     Separador(col);
 
@@ -132,6 +134,21 @@ namespace GBPColmadoNet.UI.Services
                         col.Item().AlignCenter().Text($"Reimpresión: {DateTime.Now:dd/MM/yyyy hh:mm tt}").FontSize(7).FontColor(Colors.Grey.Darken1);
                 });
             }));
+        }
+
+        /// <summary>Las líneas del comprobante fiscal (NCF) que pide la DGII; vacío si la venta no lleva comprobante.</summary>
+        public static IReadOnlyList<(string Etiqueta, string Valor)> DatosFiscales(Venta venta)
+        {
+            if (string.IsNullOrWhiteSpace(venta.Ncf)) return [];
+            var lineas = new List<(string, string)>
+            {
+                ("Comprobante:", TiposNcf.Nombre(venta.Ncf[..3])),
+                ("NCF:", venta.Ncf),
+            };
+            if (venta.NcfVence.HasValue) lineas.Add(("Válido hasta:", venta.NcfVence.Value.ToString("dd/MM/yyyy")));
+            if (!string.IsNullOrWhiteSpace(venta.RncCliente)) lineas.Add(("RNC cliente:", venta.RncCliente));
+            if (!string.IsNullOrWhiteSpace(venta.RazonSocial)) lineas.Add(("Razón social:", venta.RazonSocial));
+            return lineas;
         }
 
         /// <summary>Genera el PDF en la carpeta temporal y devuelve su ruta.</summary>

@@ -47,6 +47,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             lblSeccionUsuarios = new Label();
             btnVerUsuarios = new Button();
             btnCrearUsuario = new Button();
+            btnComprobantes = new Button();
             lblSeccionRespaldo = new Label();
             lblUltimoRespaldo = new Label();
             btnRespaldarAhora = new Button();
@@ -347,7 +348,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             lblSeccionUsuarios.Name = "lblSeccionUsuarios";
             lblSeccionUsuarios.Size = new Size(252, 24);
             lblSeccionUsuarios.TabIndex = 0;
-            lblSeccionUsuarios.Text = "Usuarios";
+            lblSeccionUsuarios.Text = "Usuarios y comprobantes";
             // 
             // btnVerUsuarios
             // 
@@ -370,6 +371,17 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             btnCrearUsuario.Text = "Nuevo usuario";
             btnCrearUsuario.UseVisualStyleBackColor = true;
             btnCrearUsuario.Click += btnCrearUsuario_Click_1;
+            // 
+            // btnComprobantes
+            // 
+            btnComprobantes.Font = new Font("Segoe UI", 9.75F);
+            btnComprobantes.Location = new Point(0, 78);
+            btnComprobantes.Name = "btnComprobantes";
+            btnComprobantes.Size = new Size(252, 36);
+            btnComprobantes.TabIndex = 3;
+            btnComprobantes.Text = "Comprobantes fiscales (NCF)";
+            btnComprobantes.UseVisualStyleBackColor = true;
+            btnComprobantes.Click += btnComprobantes_Click;
             // 
             // lblSeccionRespaldo
             // 
@@ -487,9 +499,10 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpUsuarios.Controls.Add(lblSeccionUsuarios);
             grpUsuarios.Controls.Add(btnVerUsuarios);
             grpUsuarios.Controls.Add(btnCrearUsuario);
+            grpUsuarios.Controls.Add(btnComprobantes);
             grpUsuarios.Location = new Point(584, 322);
             grpUsuarios.Name = "grpUsuarios";
-            grpUsuarios.Size = new Size(252, 70);
+            grpUsuarios.Size = new Size(252, 114);
             grpUsuarios.TabIndex = 4;
             // 
             // grpRespaldo
@@ -500,7 +513,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpRespaldo.Controls.Add(btnAbrirRespaldos);
             grpRespaldo.Controls.Add(btnCarpetaRespaldos);
             grpRespaldo.Controls.Add(lblCarpetaRespaldos);
-            grpRespaldo.Location = new Point(584, 402);
+            grpRespaldo.Location = new Point(584, 446);
             grpRespaldo.Name = "grpRespaldo";
             grpRespaldo.Size = new Size(252, 186);
             grpRespaldo.TabIndex = 5;
@@ -576,7 +589,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpServidorApp.Controls.Add(lblAyudaServidor);
             grpServidorApp.Controls.Add(btnEncenderServidor);
             grpServidorApp.Controls.Add(btnFirewall);
-            grpServidorApp.Location = new Point(24, 603);
+            grpServidorApp.Location = new Point(24, 647);
             grpServidorApp.Name = "grpServidorApp";
             grpServidorApp.Size = new Size(812, 114);
             grpServidorApp.TabIndex = 6;
@@ -587,7 +600,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             barraAcciones.Controls.Add(btnCancelar);
             barraAcciones.Dock = DockStyle.Bottom;
             barraAcciones.FlowDirection = FlowDirection.RightToLeft;
-            barraAcciones.Location = new Point(0, 725);
+            barraAcciones.Location = new Point(0, 769);
             barraAcciones.Name = "barraAcciones";
             barraAcciones.Padding = new Padding(16, 14, 16, 14);
             barraAcciones.Size = new Size(860, 68);
@@ -621,7 +634,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             encabezado.Location = new Point(0, 0);
             encabezado.Name = "encabezado";
             encabezado.Size = new Size(860, 76);
-            encabezado.Subtitulo = "Datos del negocio, ticket, impresora, usuarios, respaldos y servidor de la app.";
+            encabezado.Subtitulo = "Datos del negocio, ticket, impresora, usuarios, comprobantes, respaldos y servidor de la app.";
             encabezado.TabIndex = 0;
             encabezado.Titulo = "Configuración";
             // 
@@ -632,7 +645,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCancelar;
-            ClientSize = new Size(860, 793);
+            ClientSize = new Size(860, 837);
             Controls.Add(grpServidorApp);
             Controls.Add(grpRespaldo);
             Controls.Add(grpUsuarios);
@@ -704,6 +717,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         private System.Windows.Forms.Button btnAbrirRespaldos;
         private System.Windows.Forms.Button btnCarpetaRespaldos;
         private System.Windows.Forms.Label lblCarpetaRespaldos;
+        private System.Windows.Forms.Button btnComprobantes;
         private System.Windows.Forms.Panel grpDatosNegocio;
         private System.Windows.Forms.Panel grpParametros;
         private System.Windows.Forms.Panel grpLogo;

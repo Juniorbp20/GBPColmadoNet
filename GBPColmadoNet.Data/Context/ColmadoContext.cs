@@ -54,6 +54,8 @@ public partial class ColmadoContext : DbContext
 
     public virtual DbSet<MovimientoInventario> MovimientosInventario { get; set; }
 
+    public virtual DbSet<SecuenciaNcf> SecuenciasNcf { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
     {
@@ -382,6 +384,12 @@ public partial class ColmadoContext : DbContext
                 .HasColumnType("decimal(18, 2)")
                 .HasColumnName("TotalITBIS");
             entity.Property(e => e.TotalNeto).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Ncf).HasMaxLength(13).HasColumnName("NCF");
+            entity.Property(e => e.NcfVence).HasColumnType("date");
+            entity.Property(e => e.RncCliente).HasMaxLength(11);
+            entity.Property(e => e.RazonSocial).HasMaxLength(150);
+            // Un NCF no se repite (las ventas sin comprobante quedan en null).
+            entity.HasIndex(e => e.Ncf).IsUnique().HasFilter("[NCF] IS NOT NULL");
 
             entity.HasOne(d => d.Cliente).WithMany(p => p.Venta)
                 .HasForeignKey(d => d.ClienteId)
@@ -419,6 +427,17 @@ public partial class ColmadoContext : DbContext
             entity.Property(e => e.Cantidad).HasColumnType("decimal(18, 3)");
             entity.Property(e => e.PrecioUnitario).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TasaItbis).HasColumnType("decimal(5, 2)");
+        });
+
+        modelBuilder.Entity<SecuenciaNcf>(entity =>
+        {
+            entity.HasKey(e => e.SecuenciaNcfId);
+            entity.ToTable("SecuenciasNcf");
+            entity.Property(e => e.Tipo).HasMaxLength(3);
+            entity.Property(e => e.Siguiente).IsConcurrencyToken();
+            entity.Property(e => e.Vence).HasColumnType("date");
+            entity.Property(e => e.FechaRegistro).HasColumnType("datetime");
+            entity.Ignore(e => e.Restantes);
         });
 
         modelBuilder.Entity<MovimientoInventario>(entity =>

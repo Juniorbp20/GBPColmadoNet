@@ -33,6 +33,9 @@ namespace GBPColmadoNet.Api.Endpoints
                     TipoPago = datos.TipoPago ?? TiposPago.Efectivo,
                     Descuento = datos.Descuento,
                     MontoRecibido = datos.MontoRecibido,
+                    TipoNcf = string.IsNullOrWhiteSpace(datos.TipoNcf) ? null : datos.TipoNcf.Trim().ToUpperInvariant(),
+                    RncCliente = datos.RncCliente,
+                    RazonSocial = datos.RazonSocial,
                     Lineas = datos.Lineas.Select(l => new LineaVenta(l.ProductoId, l.Cantidad, precios[l.ProductoId].PrecioVenta, precios[l.ProductoId].Tasa)).ToList(),
                 });
                 if (!resultado.Exito || resultado.Venta == null)
@@ -40,7 +43,7 @@ namespace GBPColmadoNet.Api.Endpoints
 
                 var v = resultado.Venta;
                 return Results.Created($"/api/ventas/{v.VentaId}",
-                    new VentaRegistrada(v.VentaId, v.Fecha ?? DateTime.Now, resultado.TotalPagar, v.TotalItbis, resultado.Cambio));
+                    new VentaRegistrada(v.VentaId, v.Fecha ?? DateTime.Now, resultado.TotalPagar, v.TotalItbis, resultado.Cambio, v.Ncf));
             }).RequireAuthorization(Roles.PuedeVender);
 
             // GET /api/ventas?fecha=2026-12-16 : ventas del día (sin fecha: hoy). El cajero ve solo las suyas.
@@ -52,7 +55,7 @@ namespace GBPColmadoNet.Api.Endpoints
                 return await q.OrderByDescending(v => v.Fecha)
                     .Select(v => new VentaResumen(v.VentaId, v.Fecha, v.Cliente != null ? v.Cliente.Nombre : "Consumidor final",
                         v.Usuario != null ? v.Usuario.Username : null, v.TotalNeto + v.TotalItbis,
-                        v.CuentasPorCobrars.Any(), v.VentasDetalles.Count))
+                        v.CuentasPorCobrars.Any(), v.VentasDetalles.Count, v.Ncf))
                     .ToListAsync();
             }).RequireAuthorization(Roles.PuedeVender);
 
@@ -80,7 +83,8 @@ namespace GBPColmadoNet.Api.Endpoints
             var lineas = v.VentasDetalles.Select(d => new LineaVendida(d.Producto?.Nombre ?? $"Producto {d.ProductoId}",
                 d.Producto?.UnidadVenta ?? UnidadVenta.Unidad, d.Cantidad, d.PrecioUnitario, d.TasaItbis, R(d.Cantidad * d.PrecioUnitario), d.ProductoId)).ToList();
             return new VentaDetalle(v.VentaId, v.Fecha, v.Cliente?.Nombre ?? "Consumidor final", v.Usuario?.Username,
-                v.CuentasPorCobrars.Any(), subtotal, descuento, v.TotalItbis, R(subtotalExacto + itbisExacto) - descuento, lineas);
+                v.CuentasPorCobrars.Any(), subtotal, descuento, v.TotalItbis, R(subtotalExacto + itbisExacto) - descuento, lineas,
+                v.Ncf, v.Ncf == null ? null : TiposNcf.Nombre(v.Ncf[..3]), v.NcfVence, v.RncCliente, v.RazonSocial);
         }
     }
 }

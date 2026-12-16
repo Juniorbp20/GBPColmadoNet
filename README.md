@@ -90,7 +90,7 @@ GBPColmadoNet/
 
 **Historial de movimientos (kardex):** cada cambio de stock (venta, entrada, salida con motivo, devolución, ajuste, paquete abierto) queda registrado con el stock anterior y el resultante, el usuario y la fecha.
 
-**Venta rápida:** despacho con lector de código de barras o búsqueda por nombre, carrito, ITBIS por producto, descuento, cambio y ticket. Muestra el importe de la cantidad antes de agregarla. Atajos: F2 buscar, F12 cobrar, Supr quitar artículo.
+**Venta rápida:** despacho con lector de código de barras o búsqueda por nombre, carrito, ITBIS por producto, descuento, cambio y ticket. La factura se ve e imprime dentro del programa, en una ventana que se cierra al imprimir (también al reimprimir desde el historial); no abre el visor de PDF de Windows. Muestra el importe de la cantidad antes de agregarla. Atajos: F2 buscar, F12 cobrar, Supr quitar artículo.
 
 **Venta por peso:** botones rápidos (¼, ½, ¾, 1, 1½ y 2 lb; 1 a 16 oz) y venta **por monto**: se escribe lo que quiere gastar el cliente ("50 pesos de queso") y se calcula el peso, con milésimas de libra.
 
@@ -108,7 +108,9 @@ GBPColmadoNet/
 
 **Historial y bitácora:** consulta de ventas (con reimpresión del ticket), clientes, proveedores y movimientos de inventario, y un registro de auditoría de las operaciones importantes.
 
-**Configuración:** datos del negocio, ticket, impresora, usuarios y respaldos.
+**Configuración:** datos del negocio, ticket, impresora, usuarios, comprobantes fiscales y respaldos.
+
+**Comprobantes fiscales (NCF):** en Configuración → Comprobantes fiscales se registran los rangos que autoriza la DGII (B02 consumo, B01 crédito fiscal) con su fecha de vencimiento. Al cobrar se elige el comprobante (B02 por defecto; B01 pide el RNC o la cédula y la razón social) y el sistema pone el próximo número, sin repetirlo aunque cobren dos cajas a la vez. La factura imprime el tipo, el NCF, "Válido hasta" y los datos del cliente. El panel avisa cuando quedan menos de 50 números o el rango vence en menos de 30 días. Sin rangos registrados, se vende como antes, sin comprobante.
 
 # Instalación
 1. Instale **SQL Server Express** y el **SDK de .NET 10**.
@@ -169,13 +171,16 @@ Queda escuchando en el puerto 5080 de todas las tarjetas de red: desde un teléf
 | `GET /api/fiao?buscar=`, `/api/fiao/{clienteId}` | Admin, Cajero | Quién debe y sus cuentas pendientes con los últimos abonos. |
 | `POST /api/fiao/abonos` | Admin, Cajero | Abono a una cuenta (no más que su balance). |
 | `GET /api/caja`, `POST /api/caja/abrir`, `/api/caja/cerrar` | Admin, Cajero | Apertura y cuadre de caja con las cuentas del programa. |
+| `GET /api/caja/cierres?dias=7` | Admin, Cajero | Cuadres cerrados recientes (el cajero, solo los suyos). |
+| `GET /api/ncf/disponibles` | Admin, Cajero | Tipos de comprobante fiscal que se pueden poner al cobrar. La venta acepta `tipoNcf`, `rncCliente` y `razonSocial`. |
+| `GET /api/ncf`, `POST /api/ncf`, `POST /api/ncf/{id}/activa` | Admin | Rangos de NCF: ver, registrar y activar o desactivar. |
 | `GET /api/inventario/{id}`, `/api/inventario/por-recibir` | Admin, Almacén | Ficha del producto con sus movimientos; lo que se espera recibir. Almacén no ve cuánto se espera (cuenta a ciegas). |
 | `GET /api/inventario/catalogos`, `POST /api/inventario/productos` | Admin, Almacén | Crear un producto con las reglas de Crear producto (stock en 0; categoría y proveedor nuevos se crean). |
 | `POST /api/inventario/{id}/entrada`, `/salida`, `/abrir-paquete` | Admin, Almacén | Entrada contada (3 intentos), salida con motivo, abrir paquetes. |
 | `POST /api/inventario/{id}/por-recibir`, `/desbloquear`, `PUT /precio` | Admin | Lo que se espera recibir, desbloquear el conteo, precio y mínimo. |
 | `GET /api/devoluciones`, `/api/devoluciones/venta/{id}`, `POST /api/devoluciones` | Admin, Almacén | Devoluciones de una factura: al inventario, cambio o desechar; nunca más de lo vendido. |
 | `GET /api/panel` | Admin | Lo mismo que el panel principal. |
-| `GET /api/reportes/resumen`, `/por-dia`, `/productos` | Admin | Reportes de un período (`?desde=2026-12-01&hasta=2026-12-31`). |
+| `GET /api/reportes/resumen`, `/por-dia`, `/por-hora`, `/productos` | Admin | Reportes de un período (`?desde=2026-12-01&hasta=2026-12-31`). |
 
 Las demás rutas piden el token en la cabecera `Authorization: Bearer <token>`. En una venta, la app solo manda el producto y la cantidad. El precio y el ITBIS los pone el servidor, y la venta queda a nombre del usuario del token.
 
@@ -184,14 +189,16 @@ Las demás rutas piden el token en la cabecera `Authorization: Bearer <token>`. 
 
 - **Servidor:** al abrir, la app busca sola la API en el Wi-Fi del teléfono (prueba cada dirección de la red en el puerto 5080) y muestra los servidores que encuentra con el nombre del negocio y de la PC; se toca uno para conectarse. También se puede escribir la dirección a mano (por ejemplo `192.168.1.10`; si no se pone puerto, usa el 5080) o la de un servidor en la nube. Si no aparece, revise que la API esté encendida y que el puerto 5080 esté permitido en el Firewall de Windows.
 - **Inicio de sesión** con los usuarios del programa. Cada rol ve sus secciones en la barra de abajo, como en el menú del programa.
-- **Venta rápida** (Admin, Cajero): buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, descuento, cobro en efectivo con cambio o a crédito a un cliente. Pide la caja abierta para cobrar. La factura se puede compartir por WhatsApp u otra app.
-- **Caja** (Admin, Cajero): abrir con el monto inicial y cuadrar al final, con faltante o sobrante.
+- **Venta rápida** (Admin, Cajero): buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, descuento, cobro en efectivo con cambio o a crédito a un cliente, con comprobante fiscal (B02 o B01 con RNC) si el negocio los usa. Pide la caja abierta para cobrar. La factura se puede compartir por WhatsApp u otra app.
+- **Caja** (Admin, Cajero): abrir con el monto inicial y cuadrar al final, con faltante o sobrante. El cuadre se comparte por WhatsApp; el administrador ve los cuadres de todos los cajeros de la semana.
 - **Fiao** (Admin, Cajero): quién debe y cuánto, sus cuentas y abonos, y un recordatorio por WhatsApp con el balance.
 - **Ventas del día** (Admin, Cajero): facturas de cualquier día con su detalle.
 - **Inventario** (Admin, Almacén): por pedir, por recibir y todo; ficha con stock y movimientos; entrada contada, salida, abrir paquete; crear productos (si se escanea un código que no existe, ofrece registrarlo). El administrador también define lo que se espera recibir, desbloquea conteos y cambia precio y mínimo.
 - **Devoluciones** (Admin, Almacén): por número de factura, sin pasar de lo vendido.
 - **Clientes** (todos): registrar, editar y desactivar.
-- **Panel** (Admin): lo del día, stock crítico y reportes de hoy, 7 días o el mes con lo más vendido.
+- **Panel** (Admin): lo del día, stock crítico, avisos de comprobantes fiscales, reportes de hoy, 7 días o el mes con lo más vendido, y gráficas de ventas por día y por hora (al tocar una barra se ve su monto).
+- **Aviso de stock** (Admin, Almacén): al entrar, si hay productos agotados o por pedir, la app lo dice y lleva a la lista; la pestaña Inventario muestra cuántos son.
+- **Comprobantes fiscales** (Admin, en Más): rangos de NCF, cuántos quedan, registrar uno nuevo y desactivarlo.
 
 **Instalar el APK:** descárguelo de la sección [Releases](https://github.com/Juniorbp20/GBPColmadoNet/releases) en el teléfono, ábralo y permita "instalar apps de origen desconocido". El teléfono debe estar en el mismo Wi-Fi que la PC de la API.
 
