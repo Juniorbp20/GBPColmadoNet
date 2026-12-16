@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Para saber la IP del teléfono en el Wi-Fi y buscar el servidor en esa red. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!--
       usesCleartextTraffic: permite http:// para hablar con la API en la red local

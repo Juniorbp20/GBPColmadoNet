@@ -29,7 +29,11 @@ object DecimalSerializer : KSerializer<BigDecimal> {
 }
 
 @Serializable
-data class EstadoServidor(val servidor: String, val baseDeDatos: Boolean, val version: String)
+data class EstadoServidor(
+    val servidor: String, val baseDeDatos: Boolean, val version: String,
+    // Las API anteriores no los mandan.
+    val equipo: String = "", val negocio: String? = null,
+)
 
 @Serializable
 data class SolicitudLogin(val usuario: String, val contrasena: String)
