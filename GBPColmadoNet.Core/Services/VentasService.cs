@@ -86,6 +86,21 @@ namespace GBPColmadoNet.Core.Services
             if (solicitud.MontoRecibido < 0)
                 return ResultadoVenta.Fallo("El monto recibido no puede ser negativo.");
 
+            string? rncCliente = null;
+            if (solicitud.TipoNcf != null)
+            {
+                if (!TiposNcf.Todos.Contains(solicitud.TipoNcf))
+                    return ResultadoVenta.Fallo($"Tipo de comprobante no válido: {solicitud.TipoNcf}.");
+                if (solicitud.TipoNcf == TiposNcf.CreditoFiscal)
+                {
+                    rncCliente = TiposNcf.RncValido(solicitud.RncCliente);
+                    if (rncCliente == null)
+                        return ResultadoVenta.Fallo("Para crédito fiscal escriba el RNC (9 dígitos) o la cédula (11 dígitos) del comprador.");
+                    if (string.IsNullOrWhiteSpace(solicitud.RazonSocial))
+                        return ResultadoVenta.Fallo("Para crédito fiscal escriba el nombre o razón social del comprador.");
+                }
+            }
+
             bool esCredito = solicitud.TipoPago == TiposPago.Credito;
             if (!esCredito && solicitud.TipoPago != TiposPago.Efectivo)
                 return ResultadoVenta.Fallo($"Tipo de pago no válido: {solicitud.TipoPago}.");
@@ -175,6 +190,25 @@ namespace GBPColmadoNet.Core.Services
             foreach (var (productoId, cantidad) in cantidadesPorProducto)
                 Kardex.Mover(context, productos[productoId], -cantidad, TiposMovimiento.Venta, solicitud.UsuarioId, venta);
 
+            if (solicitud.TipoNcf is string tipoNcf)
+            {
+                var secuencia = await NcfService.ParaUsarAsync(context, tipoNcf, ahora);
+                if (secuencia == null)
+                {
+                    context.ChangeTracker.Clear(); // el stock ya descontado en memoria no se guarda
+                    return ResultadoVenta.Fallo($"No hay comprobantes {tipoNcf} disponibles (secuencia agotada, vencida o sin registrar). " +
+                                                "Regístrela en Configuración → Comprobantes fiscales.");
+                }
+                venta.Ncf = TiposNcf.Formatear(tipoNcf, secuencia.Siguiente);
+                venta.NcfVence = secuencia.Vence;
+                secuencia.Siguiente++;
+                if (tipoNcf == TiposNcf.CreditoFiscal)
+                {
+                    venta.RncCliente = rncCliente;
+                    venta.RazonSocial = solicitud.RazonSocial!.Trim();
+                }
+            }
+
             decimal cambio = 0;
             if (esCredito)
             {
@@ -198,6 +232,11 @@ namespace GBPColmadoNet.Core.Services
             {
                 context.Ventas.Add(venta);
                 await context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Otra caja tomó el mismo número de comprobante en ese instante: no se guardó nada.
+                return ResultadoVenta.Fallo("Otra caja usó el mismo comprobante al mismo tiempo. Presione cobrar de nuevo.");
             }
             finally
             {

@@ -377,6 +377,12 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             crearUsuarioForm.ShowDialog();
         }
 
+        private void btnComprobantes_Click(object? sender, EventArgs e)
+        {
+            using var form = new GBPColmadoNet.UI.Forms.Configuracion.SecuenciasNcfForm();
+            form.ShowDialog(this);
+        }
+
         private void btnVerUsuarios_Click(object sender, EventArgs e)
         {
             var listForm = Program.ServiceProvider.GetRequiredService<UsuarioListForm>();

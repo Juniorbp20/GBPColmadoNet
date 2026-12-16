@@ -22,6 +22,8 @@ namespace GBPColmadoNet.Core.Services
         public int ConteosConFallos { get; init; }
         /// <summary>Entradas bloqueadas por agotar los conteos.</summary>
         public int ConteosBloqueados { get; init; }
+        /// <summary>Comprobantes fiscales que se acaban o vencen pronto ("B02: quedan solo 20 comprobantes.").</summary>
+        public IReadOnlyList<string> AvisosNcf { get; init; } = [];
         public IReadOnlyList<VentaDia> VentasUltimosDias { get; init; } = [];
         public IReadOnlyList<ProductoStockCritico> ProductosStockCritico { get; init; } = [];
         public IReadOnlyList<VentaReciente> UltimasVentas { get; init; } = [];
@@ -96,8 +98,11 @@ namespace GBPColmadoNet.Core.Services
                 .Select(p => p.ConteosFallidos)
                 .ToListAsync();
 
+            var avisosNcf = await new NcfService(context).AvisosAsync();
+
             return new DashboardResumen
             {
+                AvisosNcf = avisosNcf,
                 ConteosConFallos = fallos.Count,
                 ConteosBloqueados = fallos.Count(f => f >= ProductoService.MaxConteosFallidos),
                 ProductosActivos = productosActivos,

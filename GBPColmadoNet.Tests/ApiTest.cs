@@ -303,6 +303,70 @@ namespace GBPColmadoNet.Tests
 
             var almacen = await ClienteAsync("luis");
             Assert.Equal(HttpStatusCode.Forbidden, (await almacen.GetAsync("/api/caja")).StatusCode);
+
+            // El cuadre cerrado queda en la lista para compartirlo: el cajero ve el suyo y el admin todos.
+            var cierres = await cajero.GetFromJsonAsync<List<CierreDto>>("/api/caja/cierres");
+            var visto = Assert.Single(cierres!);
+            Assert.Equal("maria", visto.Cajero);
+            Assert.Equal(1120m, visto.Esperado);
+            Assert.Equal(-20m, visto.Diferencia);
+            var admin = await ClienteAsync("admin");
+            Assert.Single((await admin.GetFromJsonAsync<List<CierreDto>>("/api/caja/cierres"))!);
+        }
+
+        [Fact]
+        public async Task ComprobantesFiscales_RegistrarYVenderConNcf()
+        {
+            var admin = await ClienteAsync("admin");
+            var cajero = await ClienteAsync("maria");
+            Assert.Empty((await cajero.GetFromJsonAsync<List<TipoComprobanteDto>>("/api/ncf/disponibles"))!);
+            Assert.Equal(HttpStatusCode.Forbidden, (await cajero.PostAsJsonAsync("/api/ncf", new SolicitudSecuencia("B02", 1, 100, null))).StatusCode);
+
+            var malo = await admin.PostAsJsonAsync("/api/ncf", new SolicitudSecuencia("B03", 1, 100, null));
+            Assert.Equal(HttpStatusCode.BadRequest, malo.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync("/api/ncf", new SolicitudSecuencia("b02", 1, 20, null))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync("/api/ncf", new SolicitudSecuencia("B01", 1, 100, null))).StatusCode);
+
+            var tipos = await cajero.GetFromJsonAsync<List<TipoComprobanteDto>>("/api/ncf/disponibles");
+            Assert.Equal(["B01", "B02"], tipos!.Select(t => t.Tipo));
+
+            var r = await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(1, 1)], MontoRecibido: 35, TipoNcf: "B02"));
+            var venta = await r.Content.ReadFromJsonAsync<VentaRegistrada>();
+            Assert.Equal("B0200000001", venta!.Ncf);
+
+            var sinRnc = await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(1, 1)], MontoRecibido: 35, TipoNcf: "B01"));
+            Assert.Equal(HttpStatusCode.BadRequest, sinRnc.StatusCode);
+            var r2 = await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(1, 1)], MontoRecibido: 35,
+                TipoNcf: "B01", RncCliente: "1-01-12345-6", RazonSocial: "Colmado El Sol SRL"));
+            var conRnc = await r2.Content.ReadFromJsonAsync<VentaRegistrada>();
+            var detalle = await cajero.GetFromJsonAsync<VentaDetalle>($"/api/ventas/{conRnc!.VentaId}");
+            Assert.Equal("B0100000001", detalle!.Ncf);
+            Assert.Equal("Factura de crédito fiscal", detalle.TipoComprobante);
+            Assert.Equal("101123456", detalle.RncCliente);
+            Assert.Equal("Colmado El Sol SRL", detalle.RazonSocial);
+
+            var lista = await cajero.GetFromJsonAsync<List<VentaResumen>>("/api/ventas");
+            Assert.Equal(["B0100000001", "B0200000001"], lista!.Select(v => v.Ncf).OrderBy(x => x));
+
+            var info = await admin.GetFromJsonAsync<ComprobantesInfo>("/api/ncf");
+            Assert.Contains(info!.Avisos, a => a.StartsWith("B02: quedan solo 19"));
+            var b02 = info.Secuencias.Single(s => s.Tipo == "B02");
+            Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync($"/api/ncf/{b02.SecuenciaNcfId}/activa", new SolicitudActiva(false))).StatusCode);
+            Assert.Equal(["B01"], (await cajero.GetFromJsonAsync<List<TipoComprobanteDto>>("/api/ncf/disponibles"))!.Select(t => t.Tipo));
+        }
+
+        [Fact]
+        public async Task Reportes_PorHora_Trae24Horas()
+        {
+            var cajero = await ClienteAsync("maria");
+            await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(1, 2)], MontoRecibido: 100));
+            var admin = await ClienteAsync("admin");
+            var hoy = DateTime.Today.ToString("yyyy-MM-dd");
+            var horas = await admin.GetFromJsonAsync<List<GBPColmadoNet.Core.Services.FilaHora>>($"/api/reportes/por-hora?desde={hoy}&hasta={hoy}");
+            Assert.Equal(24, horas!.Count);
+            Assert.Equal(1, horas.Sum(h => h.Ventas));
+            Assert.Equal(70m, horas.Sum(h => h.Vendido));
+            Assert.Equal(HttpStatusCode.Forbidden, (await cajero.GetAsync("/api/reportes/por-hora")).StatusCode);
         }
 
         [Fact]

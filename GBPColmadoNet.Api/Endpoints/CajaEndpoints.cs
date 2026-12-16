@@ -49,6 +49,19 @@ namespace GBPColmadoNet.Api.Endpoints
                 if (!await cajas.CerrarCajaAsync(caja)) return Results.BadRequest(new Problema("No se pudo cerrar la caja."));
                 return Results.Ok(new CajaCerrada(caja.CierreId, e.Esperado, datos.Monto, caja.Diferencia.Value));
             });
+
+            // GET /api/caja/cierres?dias=7 : cuadres cerrados recientes. El admin ve los de todos; el cajero, los suyos.
+            g.MapGet("/cierres", async (int? dias, ColmadoContext db, IUsuarioActual usuario, System.Security.Claims.ClaimsPrincipal quien) =>
+            {
+                var desde = DateTime.Today.AddDays(-Math.Clamp(dias ?? 7, 1, 90));
+                var q = db.CierresCajas.AsNoTracking().Where(c => c.FechaCierre != null && c.FechaCierre >= desde);
+                if (!quien.IsInRole(Roles.Admin)) q = q.Where(c => c.UsuarioId == usuario.UsuarioId);
+                return await q.OrderByDescending(c => c.FechaCierre).Take(100)
+                    .Select(c => new CierreDto(c.CierreId, c.Usuario.Username, c.FechaApertura, c.FechaCierre, c.MontoInicial,
+                        c.VentasEfectivo ?? 0, c.VentasCredito ?? 0, c.AbonosRecibidos ?? 0, c.MontoFinalEsperado,
+                        c.MontoRealEntregado, c.Diferencia))
+                    .ToListAsync();
+            });
         }
 
         internal static async Task<EstadoCaja> Cuadre(CierresCaja caja, ColmadoContext db)

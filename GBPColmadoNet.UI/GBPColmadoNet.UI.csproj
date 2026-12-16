@@ -8,7 +8,7 @@
 		<RootNamespace>GBPColmadoNet.UI</RootNamespace>
 		<Product>Cuadra POS</Product>
 		<AssemblyTitle>Cuadra POS</AssemblyTitle>
-		<Version>1.4.0</Version>
+		<Version>1.5.0</Version>
 		<Nullable>enable</Nullable>
 		<UseWindowsForms>true</UseWindowsForms>
 		<ImplicitUsings>enable</ImplicitUsings>

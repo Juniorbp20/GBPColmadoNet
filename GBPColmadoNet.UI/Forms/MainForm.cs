@@ -44,6 +44,7 @@ namespace GBPColmadoNet
         private TarjetaLista _listaStock = null!;
         private TarjetaLista _listaVentas = null!;
         private TarjetaAviso _avisoConteos = null!;
+        private TarjetaAviso _avisoNcf = null!;
 
         private string _descripcionNegocio = "Gestiona tu inventario, ventas y proveedores desde un solo lugar";
         private bool _cargando;
@@ -110,6 +111,14 @@ namespace GBPColmadoNet
                 await CargarDashboardAsync();
             };
 
+            // Solo para el administrador: comprobantes fiscales que se acaban o vencen.
+            _avisoNcf = new TarjetaAviso { Visible = false, Accion = "Ver comprobantes" };
+            _avisoNcf.Click += async (_, _) =>
+            {
+                using (var f = new GBPColmadoNet.UI.Forms.Configuracion.SecuenciasNcfForm()) f.ShowDialog(this);
+                await CargarDashboardAsync();
+            };
+
             // Stock crítico: abre la lista de lo que hay que pedir (admin y almacén).
             if (RolesAlmacen.Contains(SessionManager.CurrentRole))
                 foreach (Control tarjeta in new Control[] { _kpiStock, _listaStock })
@@ -118,7 +127,7 @@ namespace GBPColmadoNet
                     tarjeta.Click += async (_, _) => { AbrirPorPedir(); await CargarDashboardAsync(); };
                 }
 
-            _contenedor.Controls.AddRange([_avisoConteos, .. _kpis, _grafico, _listaStock, _listaVentas]);
+            _contenedor.Controls.AddRange([_avisoConteos, _avisoNcf, .. _kpis, _grafico, _listaStock, _listaVentas]);
 
             // El orden importa: Fill primero, luego Top y Left.
             Controls.Add(_scroll);
@@ -226,6 +235,11 @@ namespace GBPColmadoNet
                 {
                     _avisoConteos.SetBounds(margen, y, ancho, _avisoConteos.Height);
                     y += _avisoConteos.Height + sep;
+                }
+                if (_avisoNcf.Visible)
+                {
+                    _avisoNcf.SetBounds(margen, y, ancho, _avisoNcf.Height);
+                    y += _avisoNcf.Height + sep;
                 }
 
                 int columnas = ancho >= S(1100) ? 5 : ancho >= S(780) ? 3 : ancho >= S(480) ? 2 : 1;
@@ -483,6 +497,16 @@ namespace GBPColmadoNet
             if (_avisoConteos.Visible != verAviso)
             {
                 _avisoConteos.Visible = verAviso;
+                OrganizarDashboard();
+            }
+
+            bool verNcf = SessionManager.EsAdmin && r.AvisosNcf.Count > 0;
+            if (verNcf)
+                _avisoNcf.Mostrar("Comprobantes fiscales: " + string.Join("  ·  ", r.AvisosNcf),
+                    r.AvisosNcf.Any(a => a.Contains("agotada") || a.Contains("venció")) ? Rojo : Ambar);
+            if (_avisoNcf.Visible != verNcf)
+            {
+                _avisoNcf.Visible = verNcf;
                 OrganizarDashboard();
             }
 

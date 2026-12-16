@@ -737,6 +737,43 @@ namespace GBPColmadoNet.Data.Migrations
                     b.ToTable("Roles");
                 });
 
+            modelBuilder.Entity("GBPColmadoNet.Data.Models.SecuenciaNcf", b =>
+                {
+                    b.Property<int>("SecuenciaNcfId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SecuenciaNcfId"));
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("Desde")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime");
+
+                    b.Property<long>("Hasta")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Siguiente")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<DateTime?>("Vence")
+                        .HasColumnType("date");
+
+                    b.HasKey("SecuenciaNcfId");
+
+                    b.ToTable("SecuenciasNcf", (string)null);
+                });
+
             modelBuilder.Entity("GBPColmadoNet.Data.Models.Usuario", b =>
                 {
                     b.Property<int>("UsuarioId")
@@ -797,6 +834,22 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasColumnType("datetime")
                         .HasDefaultValueSql("(getdate())");
 
+                    b.Property<string>("Ncf")
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)")
+                        .HasColumnName("NCF");
+
+                    b.Property<DateTime?>("NcfVence")
+                        .HasColumnType("date");
+
+                    b.Property<string>("RazonSocial")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("RncCliente")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
                     b.Property<decimal>("TotalItbis")
                         .HasColumnType("decimal(18, 2)")
                         .HasColumnName("TotalITBIS");
@@ -811,6 +864,10 @@ namespace GBPColmadoNet.Data.Migrations
                         .HasName("PK__Ventas__5B4150AC39DD5EC8");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("Ncf")
+                        .IsUnique()
+                        .HasFilter("[NCF] IS NOT NULL");
 
                     b.HasIndex("UsuarioId");
 

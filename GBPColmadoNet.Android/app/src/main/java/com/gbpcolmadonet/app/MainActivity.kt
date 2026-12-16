@@ -1,5 +1,8 @@
 package com.gbpcolmadonet.app
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -40,6 +43,7 @@ import com.gbpcolmadonet.app.ui.DialogoActualizacion
 import com.gbpcolmadonet.app.ui.Pantalla
 import com.gbpcolmadonet.app.ui.PantallaCaja
 import com.gbpcolmadonet.app.ui.PantallaClientes
+import com.gbpcolmadonet.app.ui.PantallaComprobantes
 import com.gbpcolmadonet.app.ui.PantallaDevoluciones
 import com.gbpcolmadonet.app.ui.PantallaFiao
 import com.gbpcolmadonet.app.ui.PantallaMas
@@ -72,6 +76,8 @@ fun App(vm: AppViewModel) {
         if (vm.faltaPermisoRed && !PermisoRedLocal.falta(contexto)) vm.permisoRedRespondido(true)
         // Cada vez que la app vuelve al frente se revisa si hay versión nueva en GitHub.
         vm.revisarActualizacion()
+        // Y se vuelve a contar lo agotado / por pedir (el número de la pestaña Inventario).
+        vm.revisarStock()
     }
 
     LaunchedEffect(vm.aCompartir) {
@@ -98,6 +104,7 @@ fun App(vm: AppViewModel) {
                         Pantalla.Caja -> PantallaCaja(vm)
                         Pantalla.Clientes -> PantallaClientes(vm)
                         Pantalla.Devoluciones -> PantallaDevoluciones(vm)
+                        Pantalla.Comprobantes -> PantallaComprobantes(vm)
                         else -> PantallaPanel(vm)
                     }
                 }
@@ -106,6 +113,7 @@ fun App(vm: AppViewModel) {
         }
         vm.sinConexion?.let { if (vm.pantalla != Pantalla.Servidor) BloqueoSinConexion(it, vm) }
         DialogoActualizacion(vm)
+        AvisoStock(vm)
     }
 
     // Atrás cierra el detalle abierto o vuelve a la primera sección; desde ahí no cierra la sesión por accidente.
@@ -138,9 +146,29 @@ private fun BarraSecciones(vm: AppViewModel) {
                 // Lo que se abre desde "Más" deja marcado "Más".
                 selected = vm.pantalla == p || (p == Pantalla.Mas && vm.pantalla !in secciones),
                 onClick = { vm.ir(p) },
-                icon = { Text(icono(p), fontSize = 20.sp) },
+                icon = {
+                    val pendientes = if (p == Pantalla.Inventario) vm.alerta?.total ?: 0 else 0
+                    if (pendientes > 0)
+                        BadgedBox(badge = { Badge { Text(if (pendientes > 99) "99+" else pendientes.toString()) } }) { Text(icono(p), fontSize = 20.sp) }
+                    else Text(icono(p), fontSize = 20.sp)
+                },
                 label = { Text(when (p) { Pantalla.Venta -> "Vender"; Pantalla.Ventas -> "Ventas"; else -> p.titulo }, fontSize = 12.sp) },
             )
         }
     }
 }
+
+/** Al entrar (admin y almacén): lo que está agotado o hay que pedir, una sola vez por sesión. */
+@Composable
+private fun AvisoStock(vm: AppViewModel) {
+    val a = vm.alerta ?: return
+    if (!vm.verAlerta) return
+    AlertDialog(
+        onDismissRequest = { vm.verAlerta = false },
+        title = { Text(if (a.agotados > 0) "⚠️ Hay productos agotados" else "📦 Hay productos por pedir") },
+        text = { Text(a.texto + " Revise la lista para hacer el pedido a tiempo.") },
+        confirmButton = { TextButton(onClick = { vm.verPorPedir() }) { Text("Ver lista") } },
+        dismissButton = { TextButton(onClick = { vm.verAlerta = false }) { Text("Luego") } },
+    )
+}
+

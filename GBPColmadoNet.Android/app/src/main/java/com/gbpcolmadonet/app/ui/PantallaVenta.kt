@@ -1,5 +1,8 @@
 package com.gbpcolmadonet.app.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -127,6 +130,7 @@ fun PantallaVenta(vm: AppViewModel) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Total: RD$ ${v.total.dinero()}")
+                    v.ncf?.let { Text("NCF: $it", fontWeight = FontWeight.SemiBold) }
                     Text("Cambio: RD$ ${v.cambio.dinero()}", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Colores.Verde)
                 }
             },
@@ -212,6 +216,12 @@ private fun DialogoCobro(vm: AppViewModel) {
     var recibido by remember { mutableStateOf("") }
     var clienteId by remember { mutableStateOf<Int?>(null) }
     var textoDescuento by remember { mutableStateOf("") }
+    // Comprobante fiscal: B02 (consumo) si el negocio tiene números; "" = sin comprobante.
+    var tipoNcf by remember(vm.tiposNcf) {
+        mutableStateOf(vm.tiposNcf.firstOrNull { it.tipo == "B02" }?.tipo ?: vm.tiposNcf.firstOrNull()?.tipo ?: "")
+    }
+    var rnc by remember { mutableStateOf("") }
+    var razonSocial by remember { mutableStateOf("") }
     val monto = leerMonto(recibido)
     val descuento = leerMonto(textoDescuento) ?: BigDecimal.ZERO
     val total = (vm.carrito.total - descuento).max(BigDecimal.ZERO)
@@ -220,7 +230,24 @@ private fun DialogoCobro(vm: AppViewModel) {
         onDismissRequest = { vm.cobrando = false },
         title = { Text("Cobrar RD$ ${total.dinero()}") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (vm.tiposNcf.isNotEmpty()) {
+                    Text("Comprobante fiscal", fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        vm.tiposNcf.sortedByDescending { it.tipo }.forEach { t ->
+                            FilterChip(selected = tipoNcf == t.tipo, onClick = { tipoNcf = t.tipo },
+                                label = { Text(if (t.tipo == "B02") "Consumo (B02)" else if (t.tipo == "B01") "Crédito fiscal (B01)" else t.tipo) })
+                        }
+                        FilterChip(selected = tipoNcf.isEmpty(), onClick = { tipoNcf = "" }, label = { Text("Sin comprobante") })
+                    }
+                    if (tipoNcf == "B01") {
+                        OutlinedTextField(value = rnc, onValueChange = { rnc = it }, singleLine = true,
+                            label = { Text("RNC o cédula del cliente") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                        OutlinedTextField(value = razonSocial, onValueChange = { razonSocial = it }, singleLine = true,
+                            label = { Text("Razón social") })
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !credito, onClick = { credito = false }, label = { Text("Efectivo") })
                     FilterChip(selected = credito, onClick = { credito = true }, label = { Text("Crédito (fiao)") })
@@ -264,7 +291,7 @@ private fun DialogoCobro(vm: AppViewModel) {
             }
         },
         confirmButton = {
-            TextButton(enabled = !vm.ocupado, onClick = { vm.cobrar(credito, monto ?: BigDecimal.ZERO, clienteId, leerMonto(textoDescuento)) }) {
+            TextButton(enabled = !vm.ocupado, onClick = { vm.cobrar(credito, monto ?: BigDecimal.ZERO, clienteId, leerMonto(textoDescuento), tipoNcf.ifEmpty { null }, rnc, razonSocial) }) {
                 Text(if (credito) "Fiar" else "Cobrar", fontWeight = FontWeight.Bold)
             }
         },

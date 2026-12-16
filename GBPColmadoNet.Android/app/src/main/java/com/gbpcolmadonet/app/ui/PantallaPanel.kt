@@ -35,6 +35,15 @@ fun PantallaPanel(vm: AppViewModel) {
             Text("Cargando…", color = Colores.TextoTenue)
             return@Column
         }
+        if (p.avisosNcf.isNotEmpty()) {
+            Card(onClick = { vm.ir(Pantalla.Comprobantes) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("⚠️ Comprobantes fiscales", fontWeight = FontWeight.Bold, color = Colores.Ambar)
+                    p.avisosNcf.forEach { Text(it, fontSize = 13.sp) }
+                    Text("Toque para ver los rangos", color = Colores.TextoTenue, fontSize = 12.sp)
+                }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Tarjeta("Ventas de hoy", "RD$ ${p.ventasHoy.dinero()}", "${p.cantidadVentasHoy} ventas", Colores.Verde, Modifier.weight(1f))
             Tarjeta("Ganancia estimada", "RD$ ${p.gananciaHoy.dinero()}", "hoy", Colores.Marca, Modifier.weight(1f))
@@ -84,6 +93,11 @@ private fun Reportes(vm: AppViewModel) {
         Tarjeta("Ticket promedio", "RD$ ${r.ticketPromedio.dinero()}", "por venta", Colores.Texto, Modifier.weight(1f))
         Tarjeta("Fiao nuevo", "RD$ ${r.fiadoNuevo.dinero()}", "abonos RD$ ${r.abonos.dinero()}", Colores.Ambar, Modifier.weight(1f))
     }
+    GraficoBarras(
+        if (vm.periodo == Periodo.HOY) "Ventas de los últimos 7 días" else "Ventas por día",
+        vm.barrasDia, "Sin ventas en estos días.", "Mejor día",
+    )
+    GraficoBarras("Ventas por hora", vm.barrasHora, "Sin ventas en el período.", "Hora más fuerte")
     if (r.devoluciones > 0 || r.descuentos.signum() > 0) {
         Text("Devoluciones: ${r.devoluciones} (RD$ ${r.devuelto.dinero()}) · Descuentos: RD$ ${r.descuentos.dinero()}",
             color = Colores.TextoTenue, fontSize = 13.sp)

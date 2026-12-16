@@ -23,6 +23,11 @@ namespace GBPColmadoNet.Api.Endpoints
                 var (d, h) = Periodo(desde, hasta);
                 return await r.VentasPorDiaAsync(d, h);
             });
+            g.MapGet("/reportes/por-hora", async (DateTime? desde, DateTime? hasta, ReportesService r) =>
+            {
+                var (d, h) = Periodo(desde, hasta);
+                return await r.VentasPorHoraAsync(d, h);
+            });
             g.MapGet("/reportes/productos", async (DateTime? desde, DateTime? hasta, ReportesService r) =>
             {
                 var (d, h) = Periodo(desde, hasta);

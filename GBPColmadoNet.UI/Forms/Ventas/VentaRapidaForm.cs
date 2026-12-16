@@ -534,11 +534,23 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                                       "¿Confirmar y guardar la venta?";
             }
 
-            var confirmacion = MessageBox.Show(mensajeConfirmacion, "Confirmar Venta Final", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            // Con comprobantes fiscales registrados se elige el tipo al confirmar; si no, la pregunta de siempre.
+            List<string> tiposNcf;
+            try { tiposNcf = await Program.ServiceProvider.GetRequiredService<NcfService>().TiposDisponiblesAsync(); }
+            catch { tiposNcf = []; }
 
-            if (confirmacion != DialogResult.Yes)
+            string? tipoNcf = null, rncCliente = null, razonSocial = null;
+            if (tiposNcf.Count > 0)
             {
-                return;
+                string? clienteNombre = clienteId.HasValue ? cmbCliente.Text : null;
+                using var dialogo = new ConfirmarVentaForm(mensajeConfirmacion.Replace("\n\n", "\n").Split("¿")[0].TrimEnd(), tiposNcf, clienteNombre);
+                if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+                (tipoNcf, rncCliente, razonSocial) = (dialogo.TipoNcf, dialogo.RncCliente, dialogo.RazonSocial);
+            }
+            else
+            {
+                var confirmacion = MessageBox.Show(mensajeConfirmacion, "Confirmar Venta Final", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (confirmacion != DialogResult.Yes) return;
             }
 
             try
@@ -554,6 +566,9 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                     TipoPago = tipoPago,
                     Descuento = descuento,
                     MontoRecibido = tipoPago == TiposPago.Credito ? 0 : recibido,
+                    TipoNcf = tipoNcf,
+                    RncCliente = rncCliente,
+                    RazonSocial = razonSocial,
                     Lineas = _carrito
                         .Select(c => new LineaVenta(c.ProductoId, c.Cantidad, c.PrecioUnitario, c.TasaItbis))
                         .ToList()
@@ -592,8 +607,7 @@ using System.Diagnostics;namespace GBPColmadoNet.UI.Forms.Ventas
                 var venta = (await _ventasService.GetListWithDetails(v => v.VentaId == ventaId)).FirstOrDefault();
                 if (venta == null) return;
 
-                string ruta = Factura.GuardarPdf(config, venta, pago, LogoNegocio.LeerBytes());
-                Process.Start(new ProcessStartInfo { FileName = ruta, UseShellExecute = true });
+                GBPColmadoNet.UI.Forms.Ventas.VistaFacturaForm.Mostrar(this, config, venta, pago);
             }
             catch (Exception ex)
             {

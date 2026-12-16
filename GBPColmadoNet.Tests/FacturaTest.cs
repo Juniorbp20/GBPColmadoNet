@@ -66,5 +66,30 @@ namespace GBPColmadoNet.Tests
             Assert.True(pdf.Length > 1000);
             Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));
         }
+    
+        [Fact]
+        public void DatosFiscales_SinNcf_NoAgregaNada()
+        {
+            Assert.Empty(Factura.DatosFiscales(Venta()));
+        }
+
+        [Fact]
+        public void DatosFiscales_CreditoFiscal_TraeTipoNcfVenceRncYRazonSocial()
+        {
+            var v = Venta();
+            v.Ncf = "B0100000012";
+            v.NcfVence = new DateTime(2027, 12, 31);
+            v.RncCliente = "101123456";
+            v.RazonSocial = "Colmado El Sol SRL";
+
+            var datos = Factura.DatosFiscales(v);
+
+            Assert.Equal(
+                [("Comprobante:", "Factura de crédito fiscal"), ("NCF:", "B0100000012"), ("Válido hasta:", "31/12/2027"),
+                 ("RNC cliente:", "101123456"), ("Razón social:", "Colmado El Sol SRL")],
+                datos);
+            byte[] pdf = Factura.Crear(new ConfiguracionesNegocio { NombreComercial = "Colmado" }, v, new PagoFactura(200, 3.80m)).GeneratePdf();
+            Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));
+        }
     }
 }

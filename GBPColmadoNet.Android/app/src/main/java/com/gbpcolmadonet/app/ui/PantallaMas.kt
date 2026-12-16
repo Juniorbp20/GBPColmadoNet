@@ -40,6 +40,7 @@ import com.gbpcolmadonet.app.datos.LineaVendida
 import com.gbpcolmadonet.app.logica.abreviatura
 import com.gbpcolmadonet.app.logica.cantidad
 import com.gbpcolmadonet.app.logica.dinero
+import com.gbpcolmadonet.app.logica.corta
 import com.gbpcolmadonet.app.logica.fechaHora
 
 fun icono(p: Pantalla) = when (p) {
@@ -51,6 +52,7 @@ fun icono(p: Pantalla) = when (p) {
     Pantalla.Caja -> "💵"
     Pantalla.Clientes -> "👥"
     Pantalla.Devoluciones -> "↩️"
+    Pantalla.Comprobantes -> "🏛️"
     else -> "☰"
 }
 
@@ -59,6 +61,7 @@ private fun descripcion(p: Pantalla) = when (p) {
     Pantalla.Ventas -> "Facturas de cualquier día"
     Pantalla.Clientes -> "Registrar y editar clientes"
     Pantalla.Devoluciones -> "Devolver o cambiar artículos de una factura"
+    Pantalla.Comprobantes -> "Rangos de NCF de la DGII y cuántos quedan"
     else -> ""
 }
 
@@ -126,6 +129,7 @@ fun PantallaCaja(vm: AppViewModel) {
                 OutlinedButton(onClick = { vm.cargarCaja() }, modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
             }
         }
+        CuadresRecientes(vm)
     }
     vm.cajaCerrada?.let { r ->
         AlertDialog(
@@ -141,9 +145,99 @@ fun PantallaCaja(vm: AppViewModel) {
                 }
             },
             confirmButton = { TextButton(onClick = { vm.cajaCerrada = null }) { Text("Listo") } },
+            dismissButton = { TextButton(onClick = { vm.compartirCuadre(r.cierreId) }) { Text("Compartir cuadre") } },
         )
     }
 }
+
+/** Los cuadres de los últimos días, para mandarlos por WhatsApp al dueño. */
+@Composable
+private fun CuadresRecientes(vm: AppViewModel) {
+    val lista = vm.cierres ?: return
+    Text(if (vm.sesion?.esAdmin == true) "Cuadres de los últimos 7 días" else "Mis cuadres de los últimos 7 días",
+        fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+    if (lista.isEmpty()) Text("Todavía no hay cuadres cerrados.", color = Colores.TextoTenue)
+    lista.forEach { c ->
+        Card(shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("${c.cajero ?: "Caja"} · ${fechaHora(c.cierre)}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    val d = c.diferencia ?: java.math.BigDecimal.ZERO
+                    Text(
+                        "Esperado RD$ ${c.esperado.dinero()} · " + when {
+                            d.signum() < 0 -> "faltan RD$ ${d.negate().dinero()}"
+                            d.signum() > 0 -> "sobran RD$ ${d.dinero()}"
+                            else -> "cuadró"
+                        },
+                        color = when { d.signum() < 0 -> Colores.Rojo; d.signum() > 0 -> Colores.Verde; else -> Colores.TextoTenue },
+                        fontSize = 13.sp,
+                    )
+                }
+                TextButton(onClick = { vm.compartirCuadre(c.cierreId) }) { Text("Compartir") }
+            }
+        }
+    }
+}
+
+// ---------- Comprobantes fiscales ----------
+
+@Composable
+fun PantallaComprobantes(vm: AppViewModel) {
+    val info = vm.comprobantes
+    var tipo by remember { mutableStateOf("B02") }
+    var desde by remember { mutableStateOf("") }
+    var hasta by remember { mutableStateOf("") }
+    var vence by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Al cobrar se elige el comprobante y el sistema pone el próximo número. B02 es para el consumidor final; " +
+            "B01 pide el RNC y la razón social del cliente.", color = Colores.TextoTenue, fontSize = 13.sp)
+        if (info == null) { Aviso("Cargando…"); return@Column }
+        info.avisos.forEach { Text("⚠️ $it", color = if ("agotada" in it || "venció" in it) Colores.Rojo else Colores.Ambar, fontWeight = FontWeight.SemiBold) }
+
+        if (info.secuencias.isEmpty()) Text("No hay rangos registrados. Sin ellos las ventas salen sin comprobante.", color = Colores.TextoTenue)
+        info.secuencias.forEach { s ->
+            Card(shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("${s.tipo} · ${ncf(s.tipo, s.desde)} a ${ncf(s.tipo, s.hasta)}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(if (s.restantes > 0) "Próximo: ${ncf(s.tipo, s.siguiente)} · quedan ${s.restantes}" else "Agotada",
+                            color = Colores.TextoTenue, fontSize = 13.sp)
+                        val vence = s.vence?.take(10)?.let { runCatching { java.time.LocalDate.parse(it).corta() }.getOrNull() }
+                        Text("Vence: ${vence ?: "no vence"}",
+                            color = Colores.TextoTenue, fontSize = 13.sp)
+                        s.aviso?.let { Text(it, color = Colores.Ambar, fontSize = 13.sp) }
+                    }
+                    Switch(checked = s.activa, onCheckedChange = { vm.activarSecuencia(s.secuenciaNcfId, it) })
+                }
+            }
+        }
+
+        Text("Registrar un rango nuevo", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            info.tipos.sortedByDescending { it.tipo }.forEach { t ->
+                FilterChip(selected = tipo == t.tipo, onClick = { tipo = t.tipo }, label = { Text("${t.tipo} · ${if (t.tipo == "B02") "Consumo" else "Crédito fiscal"}") })
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(value = desde, onValueChange = { desde = it.filter(Char::isDigit) }, singleLine = true, label = { Text("Desde") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+            OutlinedTextField(value = hasta, onValueChange = { hasta = it.filter(Char::isDigit) }, singleLine = true, label = { Text("Hasta") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+        }
+        OutlinedTextField(value = vence, onValueChange = { vence = it }, singleLine = true, label = { Text("Vence (dd/mm/aaaa, opcional)") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+        BotonPrincipal("Registrar rango", vm.ocupado) {
+            val fecha = vence.trim().takeIf { it.isNotEmpty() }?.let {
+                runCatching { java.time.LocalDate.parse(it, java.time.format.DateTimeFormatter.ofPattern("d/M/yyyy")) }.getOrNull()
+                    ?: run { vm.error = "La fecha de vencimiento debe ser como 31/12/2027."; return@BotonPrincipal }
+            }
+            vm.agregarSecuencia(tipo, desde, hasta, fecha) { desde = ""; hasta = ""; vence = "" }
+        }
+    }
+}
+
+/** B02 + 1 → "B0200000001" */
+private fun ncf(tipo: String, n: Long) = tipo + n.toString().padStart(8, '0')
 
 // ---------- Clientes ----------
 

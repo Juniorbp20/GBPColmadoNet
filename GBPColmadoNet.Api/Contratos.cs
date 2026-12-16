@@ -22,9 +22,10 @@ namespace GBPColmadoNet.Api
     /// </summary>
     public sealed record SolicitudVentaApi(
         IReadOnlyList<LineaVentaApi> Lineas, string? TipoPago = null, int? ClienteId = null,
-        decimal Descuento = 0, decimal MontoRecibido = 0);
+        decimal Descuento = 0, decimal MontoRecibido = 0,
+        string? TipoNcf = null, string? RncCliente = null, string? RazonSocial = null);
     public sealed record LineaVentaApi(int ProductoId, decimal Cantidad);
-    public sealed record VentaRegistrada(int VentaId, DateTime Fecha, decimal Total, decimal Itbis, decimal Cambio);
+    public sealed record VentaRegistrada(int VentaId, DateTime Fecha, decimal Total, decimal Itbis, decimal Cambio, string? Ncf = null);
 
     // Fiao (cuentas por cobrar)
     public sealed record ClienteConDeuda(int ClienteId, string Nombre, string? Telefono, decimal Balance, int Cuentas, DateTime? DesdeFecha);
@@ -36,11 +37,12 @@ namespace GBPColmadoNet.Api
     public sealed record AbonoRegistrado(int CuentaId, decimal Monto, decimal BalanceCuenta, decimal BalanceCliente);
 
     // Historial de ventas
-    public sealed record VentaResumen(int VentaId, DateTime? Fecha, string Cliente, string? Cajero, decimal Total, bool Credito, int Articulos);
+    public sealed record VentaResumen(int VentaId, DateTime? Fecha, string Cliente, string? Cajero, decimal Total, bool Credito, int Articulos, string? Ncf = null);
     public sealed record LineaVendida(string Producto, string SeVendePor, decimal Cantidad, decimal Precio, decimal TasaItbis, decimal Importe,
         int? ProductoId = null, decimal Devuelto = 0);
     public sealed record VentaDetalle(int VentaId, DateTime? Fecha, string Cliente, string? Cajero, bool Credito,
-        decimal Subtotal, decimal Descuento, decimal Itbis, decimal Total, IReadOnlyList<LineaVendida> Lineas);
+        decimal Subtotal, decimal Descuento, decimal Itbis, decimal Total, IReadOnlyList<LineaVendida> Lineas,
+        string? Ncf = null, string? TipoComprobante = null, DateTime? NcfVence = null, string? RncCliente = null, string? RazonSocial = null);
 
     public sealed record Problema(string Error);
 
@@ -76,6 +78,9 @@ namespace GBPColmadoNet.Api
         decimal VentasEfectivo, decimal VentasCredito, decimal Abonos, decimal Esperado);
     public sealed record SolicitudMonto(decimal Monto);
     public sealed record CajaCerrada(int CierreId, decimal Esperado, decimal Entregado, decimal Diferencia);
+    /// <summary>Un cuadre ya cerrado, para verlo o mandarlo por WhatsApp.</summary>
+    public sealed record CierreDto(int CierreId, string? Cajero, DateTime Apertura, DateTime? Cierre, decimal MontoInicial,
+        decimal VentasEfectivo, decimal VentasCredito, decimal Abonos, decimal Esperado, decimal? Entregado, decimal? Diferencia);
 
     // ---------- Clientes ----------
 
@@ -87,4 +92,12 @@ namespace GBPColmadoNet.Api
     public sealed record SolicitudDevolucion(int VentaId, int ProductoId, decimal Cantidad, string Accion, string Motivo);
     public sealed record DevolucionDto(int DevolucionId, int VentaId, string? Producto, decimal Cantidad, decimal Reembolso,
         string? Motivo, string Estado, DateTime Fecha, string? Usuario);
+
+    // ---------- Comprobantes fiscales (NCF) ----------
+
+    public sealed record TipoComprobanteDto(string Tipo, string Nombre);
+    public sealed record ComprobantesInfo(IReadOnlyList<TipoComprobanteDto> Tipos,
+        IReadOnlyList<GBPColmadoNet.Core.Services.EstadoSecuencia> Secuencias, IReadOnlyList<string> Avisos);
+    public sealed record SolicitudSecuencia(string Tipo, long Desde, long Hasta, DateTime? Vence);
+    public sealed record SolicitudActiva(bool Activa);
 }

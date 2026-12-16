@@ -36,6 +36,7 @@ builder.Services.AddScoped<ReportesService>();
 builder.Services.AddScoped<CuentasPorCobrarService>();
 builder.Services.AddScoped<CierreCajaService>();
 builder.Services.AddScoped<DevolucionService>();
+builder.Services.AddScoped<NcfService>();
 
 // Sesión con token (JWT) y permisos por rol.
 builder.Services.AddSingleton<Tokens>();
@@ -74,6 +75,7 @@ app.MapInventario();
 app.MapCaja();
 app.MapClientes();
 app.MapDevoluciones();
+app.MapComprobantes();
 app.MapAdmin();
 
 app.Run();

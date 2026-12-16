@@ -22,6 +22,11 @@ namespace GBPColmadoNet.Core.Services
         public decimal Descuento { get; init; }
         public decimal MontoRecibido { get; init; }
         public IReadOnlyList<LineaVenta> Lineas { get; init; } = [];
+
+        /// <summary>Comprobante fiscal: null = sin comprobante; B02 = consumo; B01 = crédito fiscal (pide RNC y razón social).</summary>
+        public string? TipoNcf { get; init; }
+        public string? RncCliente { get; init; }
+        public string? RazonSocial { get; init; }
     }
 
     public sealed class ResultadoVenta
