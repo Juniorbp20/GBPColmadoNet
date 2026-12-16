@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using GBPColmadoNet.Data.Context;
 
 namespace GBPColmadoNet.Api.Endpoints
@@ -15,7 +16,14 @@ namespace GBPColmadoNet.Api.Endpoints
                 bool baseOk;
                 try { baseOk = await db.Database.CanConnectAsync(ct); }
                 catch { baseOk = false; }
-                var estado = new EstadoServidor("ok", baseOk, typeof(EstadoEndpoints).Assembly.GetName().Version?.ToString(3) ?? "1.0.0", DateTime.Now);
+                string? negocio = null;
+                if (baseOk)
+                {
+                    try { negocio = await db.ConfiguracionesNegocios.Select(c => c.NombreComercial).FirstOrDefaultAsync(ct); }
+                    catch { negocio = null; }
+                }
+                var version = typeof(EstadoEndpoints).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+                var estado = new EstadoServidor("ok", baseOk, version, DateTime.Now, Environment.MachineName, negocio);
                 return baseOk ? Results.Ok(estado) : Results.Json(estado, statusCode: StatusCodes.Status503ServiceUnavailable);
             }).AllowAnonymous();
         }

@@ -3,7 +3,8 @@ namespace GBPColmadoNet.Api
     // Lo que entra y sale de la API, en JSON. Separado de las entidades de la base de datos
     // para no exponer campos internos (contraseñas, costos a quien no le toca, etc.).
 
-    public sealed record EstadoServidor(string Servidor, bool BaseDeDatos, string Version, DateTime Hora);
+    /// <summary>Equipo y Negocio: la app los muestra al buscar servidores en la red.</summary>
+    public sealed record EstadoServidor(string Servidor, bool BaseDeDatos, string Version, DateTime Hora, string Equipo, string? Negocio);
 
     public sealed record SolicitudLogin(string Usuario, string Contrasena);
     public sealed record RespuestaLogin(string Token, DateTime Expira, int UsuarioId, string Usuario, string Rol);

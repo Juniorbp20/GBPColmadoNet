@@ -70,6 +70,7 @@ namespace GBPColmadoNet.Tests
             var estado = await _app.CreateClient().GetFromJsonAsync<EstadoServidor>("/api/estado");
             Assert.Equal("ok", estado!.Servidor);
             Assert.True(estado.BaseDeDatos);
+            Assert.Equal(Environment.MachineName, estado.Equipo);
         }
 
         [Theory]

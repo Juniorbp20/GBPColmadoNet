@@ -147,7 +147,7 @@ Queda escuchando en el puerto 5080 de todas las tarjetas de red: desde un teléf
 
 | Ruta | Quién | Qué hace |
 | --- | --- | --- |
-| `GET /api/estado` | Cualquiera | Si el servidor y la base de datos responden (503 si no hay base). La app lo consulta antes de dejar entrar. |
+| `GET /api/estado` | Cualquiera | Si el servidor y la base de datos responden (503 si no hay base), con el nombre de la PC y del negocio. La app lo consulta antes de dejar entrar y para encontrar el servidor en la red. |
 | `POST /api/auth/login` | Cualquiera | Usuario y contraseña del programa → token de sesión (12 horas). Máximo 10 intentos por minuto. |
 | `GET /api/productos?buscar=` | Todos | Productos activos por nombre o código, con precio final. |
 | `GET /api/productos/codigo/{codigo}` | Todos | Un producto por código de barras. |
@@ -162,7 +162,7 @@ Las demás rutas piden el token en la cabecera `Authorization: Bearer <token>`. 
 # App Android
 `GBPColmadoNet.Android` es la app para el teléfono, en Kotlin con Jetpack Compose. Trabaja siempre contra la API: no guarda ventas ni productos en el teléfono, y si pierde el servidor se bloquea hasta que vuelva.
 
-- **Servidor:** se escribe la dirección de la API (por ejemplo `192.168.1.10`; si no se pone puerto, usa el 5080) y la app comprueba que el servidor y la base respondan.
+- **Servidor:** al abrir, la app busca sola la API en el Wi-Fi del teléfono (prueba cada dirección de la red en el puerto 5080) y muestra los servidores que encuentra con el nombre del negocio y de la PC; se toca uno para conectarse. También se puede escribir la dirección a mano (por ejemplo `192.168.1.10`; si no se pone puerto, usa el 5080) o la de un servidor en la nube. Si no aparece, revise que la API esté encendida y que el puerto 5080 esté permitido en el Firewall de Windows.
 - **Inicio de sesión** con los usuarios del programa. Pueden entrar Administrador y Cajero.
 - **Venta rápida:** buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, cobro en efectivo con cambio o a crédito a un cliente.
 - **Panel** (administrador): ventas y ganancia del día, fiados pendientes y stock crítico.
@@ -185,6 +185,6 @@ El proyecto `GBPColmadoNet.Tests` tiene 273 pruebas automáticas (xUnit, con una
 dotnet test
 ```
 
-La app Android tiene sus propias pruebas: las cuentas del carrito, la venta por peso y que la app abra sin cerrarse en Android 8, 11, 14 y 16 (con Robolectric, sin teléfono). Se corren con `.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`.
+La app Android tiene sus propias pruebas: las cuentas del carrito, la venta por peso, la búsqueda del servidor en la red y que la app abra sin cerrarse en Android 8, 11, 14 y 16 (con Robolectric, sin teléfono). Se corren con `.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`.
 
 

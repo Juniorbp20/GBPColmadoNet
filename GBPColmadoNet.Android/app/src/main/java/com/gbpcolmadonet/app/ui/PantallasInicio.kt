@@ -1,6 +1,9 @@
 package com.gbpcolmadonet.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,8 +66,10 @@ private fun Portada(subtitulo: String, contenido: @Composable ColumnScope.() -> 
 fun PantallaServidor(vm: AppViewModel) {
     Portada("Ventas, inventario y caja en un solo lugar") {
         Text("Conectar con el servidor", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        ServidoresEnLaRed(vm)
+        HorizontalDivider()
         Text(
-            "Escriba la dirección de la PC donde corre la API (la ve con ipconfig) o la del servidor en la nube. " +
+            "O escriba la dirección de la PC donde corre la API (la ve con ipconfig) o la del servidor en la nube. " +
                 "La app solo funciona conectada: no guarda datos en el teléfono.",
             color = Colores.TextoTenue, fontSize = 14.sp,
         )
@@ -77,6 +82,39 @@ fun PantallaServidor(vm: AppViewModel) {
         )
         BotonPrincipal("Conectar", vm.ocupado) { vm.conectar() }
     }
+}
+
+/** Los servidores que la app encontró en el Wi-Fi: se toca uno para conectarse. */
+@Composable
+private fun ServidoresEnLaRed(vm: AppViewModel) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Servidores en esta red", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (vm.buscandoServidores) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            Text("Buscando...", color = Colores.TextoTenue, fontSize = 14.sp, modifier = Modifier.padding(start = 8.dp))
+        } else {
+            TextButton(onClick = { vm.buscarServidores() }) { Text("Buscar de nuevo") }
+        }
+    }
+    vm.servidoresEncontrados.forEach { s ->
+        OutlinedCard(
+            onClick = { vm.elegirServidor(s) }, enabled = !vm.ocupado,
+            shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(s.negocio ?: s.equipo, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(
+                        if (s.negocio != null) "${s.equipo} · ${s.direccion}" else s.direccion,
+                        color = Colores.TextoTenue, fontSize = 13.sp,
+                    )
+                    if (!s.baseDeDatos) Text("Sin base de datos", color = Colores.Rojo, fontSize = 13.sp)
+                }
+                Text("Conectar", color = Colores.Marca, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+    if (!vm.buscandoServidores) vm.avisoBusqueda?.let { Text(it, color = Colores.TextoTenue, fontSize = 14.sp) }
 }
 
 @Composable

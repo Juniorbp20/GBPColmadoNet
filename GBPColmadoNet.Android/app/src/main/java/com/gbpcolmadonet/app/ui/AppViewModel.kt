@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gbpcolmadonet.app.datos.Ajustes
 import com.gbpcolmadonet.app.datos.ApiCliente
+import com.gbpcolmadonet.app.datos.BuscadorServidores
 import com.gbpcolmadonet.app.datos.Cliente
 import com.gbpcolmadonet.app.datos.LineaVenta
 import com.gbpcolmadonet.app.datos.Panel
@@ -15,6 +16,7 @@ import com.gbpcolmadonet.app.datos.Producto
 import com.gbpcolmadonet.app.datos.Rechazo
 import com.gbpcolmadonet.app.datos.Sesion
 import com.gbpcolmadonet.app.datos.SesionVencida
+import com.gbpcolmadonet.app.datos.ServidorEncontrado
 import com.gbpcolmadonet.app.datos.SinConexion
 import com.gbpcolmadonet.app.datos.SolicitudVenta
 import com.gbpcolmadonet.app.datos.TiposPago
@@ -61,9 +63,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     var panel by mutableStateOf<Panel?>(null); private set
 
+    // Búsqueda del servidor en la red
+    private val buscador = BuscadorServidores(app)
+    private var busquedaRed: Job? = null
+    var buscandoServidores by mutableStateOf(false); private set
+    var servidoresEncontrados by mutableStateOf<List<ServidorEncontrado>>(emptyList()); private set
+    /** Qué pasó en la última búsqueda, para explicarlo en pantalla (null = no se ha buscado). */
+    var avisoBusqueda by mutableStateOf<String?>(null); private set
+
     init {
-        // Si ya hay un servidor guardado, se prueba de una vez.
-        if (servidor.isNotBlank()) conectar()
+        // Si ya hay un servidor guardado, se prueba de una vez; si no, se busca en la red.
+        if (servidor.isNotBlank()) conectar() else buscarServidores()
+    }
+
+    /** Recorre la red Wi-Fi buscando la API. Cada servidor aparece en la lista apenas responde. */
+    fun buscarServidores() {
+        if (buscandoServidores) return
+        servidoresEncontrados = emptyList()
+        avisoBusqueda = null
+        buscandoServidores = true
+        busquedaRed = viewModelScope.launch {
+            try {
+                val probadas = buscador.buscar { s ->
+                    if (servidoresEncontrados.none { it.direccion == s.direccion }) servidoresEncontrados = servidoresEncontrados + s
+                }
+                avisoBusqueda = when {
+                    probadas == 0 -> "El teléfono no está en una red Wi-Fi. Conéctelo al Wi-Fi del negocio."
+                    servidoresEncontrados.isEmpty() -> "No se encontró el servidor. Revise que la API esté encendida en la PC " +
+                        "y que el puerto 5080 esté permitido en el Firewall, o escriba la dirección."
+                    else -> null
+                }
+            } finally {
+                buscandoServidores = false
+            }
+        }
+    }
+
+    fun elegirServidor(s: ServidorEncontrado) {
+        busquedaRed?.cancel()
+        servidor = s.direccion
+        conectar()
     }
 
     // ---------- Servidor y sesión ----------
@@ -85,6 +124,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         cerrarSesion()
         sinConexion = null
         pantalla = Pantalla.Servidor
+        if (servidoresEncontrados.isEmpty()) buscarServidores()
     }
 
     fun iniciarSesion(contrasena: String) {
