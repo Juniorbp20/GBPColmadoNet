@@ -7,6 +7,8 @@ Este sistema ha sido diseñado para centralizar la operación de ventas, inventa
 
 > Las capturas usan datos de ejemplo de un colmado ficticio.
 
+📖 **[Manual de usuario](docs/MANUAL.md)**: cómo usar cada pantalla paso a paso, con imágenes.
+
 # Capturas
 
 | Inicio de sesión | Venta rápida (con venta por peso) |
