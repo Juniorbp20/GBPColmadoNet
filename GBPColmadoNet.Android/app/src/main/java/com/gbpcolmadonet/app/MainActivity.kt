@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -25,7 +27,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gbpcolmadonet.app.datos.PermisoRedLocal
 import com.gbpcolmadonet.app.ui.AppViewModel
 import com.gbpcolmadonet.app.ui.BloqueoSinConexion
 import com.gbpcolmadonet.app.ui.Colores
@@ -47,13 +52,21 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(vm: AppViewModel) {
     val contexto = LocalContext.current
+    // Android 17+: se pide el permiso de red local al abrir; sin él no se ve la PC del negocio.
+    val pedirPermisoRed = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.permisoRedRespondido(it) }
+    LaunchedEffect(Unit) { if (vm.faltaPermisoRed) pedirPermisoRed.launch(PermisoRedLocal.NOMBRE) }
+    // Al volver de los Ajustes del teléfono se revisa si ya lo concedieron.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (vm.faltaPermisoRed && !PermisoRedLocal.falta(contexto)) vm.permisoRedRespondido(true)
+    }
+
     LaunchedEffect(vm.error) {
         vm.error?.let { Toast.makeText(contexto, it, Toast.LENGTH_LONG).show(); vm.error = null }
     }
 
     Box(Modifier.fillMaxSize().background(Colores.Fondo)) {
         when (vm.pantalla) {
-            Pantalla.Servidor -> PantallaServidor(vm)
+            Pantalla.Servidor -> PantallaServidor(vm) { pedirPermisoRed.launch(PermisoRedLocal.NOMBRE) }
             Pantalla.Login -> PantallaLogin(vm)
             Pantalla.Venta, Pantalla.Panel -> Column(Modifier.fillMaxSize()) {
                 Barra(vm)

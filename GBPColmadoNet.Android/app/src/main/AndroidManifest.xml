@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Para saber la IP del teléfono en el Wi-Fi y buscar el servidor en esa red. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 17+: sin este permiso la app no puede conectarse a la PC en el Wi-Fi del negocio. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!--
       usesCleartextTraffic: permite http:// para hablar con la API en la red local

@@ -17,8 +17,8 @@ android {
         applicationId = "com.gbpcolmadonet.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.1.1"
     }
 
     // Clave propia del colmado, si se da por variables de entorno (la usa el flujo de GitHub Actions).

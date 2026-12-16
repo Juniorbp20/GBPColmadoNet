@@ -12,6 +12,7 @@ import com.gbpcolmadonet.app.datos.BuscadorServidores
 import com.gbpcolmadonet.app.datos.Cliente
 import com.gbpcolmadonet.app.datos.LineaVenta
 import com.gbpcolmadonet.app.datos.Panel
+import com.gbpcolmadonet.app.datos.PermisoRedLocal
 import com.gbpcolmadonet.app.datos.Producto
 import com.gbpcolmadonet.app.datos.Rechazo
 import com.gbpcolmadonet.app.datos.Sesion
@@ -71,14 +72,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Qué pasó en la última búsqueda, para explicarlo en pantalla (null = no se ha buscado). */
     var avisoBusqueda by mutableStateOf<String?>(null); private set
 
+    /** Android 17+: falta el permiso de red local, sin el cual no se ve la PC del negocio. */
+    var faltaPermisoRed by mutableStateOf(PermisoRedLocal.falta(app)); private set
+
     init {
-        // Si ya hay un servidor guardado, se prueba de una vez; si no, se busca en la red.
+        // Sin el permiso de red local se espera a que el usuario responda el diálogo (ver permisoRedRespondido).
+        if (!faltaPermisoRed) arrancar()
+    }
+
+    /** Si ya hay un servidor guardado, se prueba de una vez; si no, se busca en la red. */
+    private fun arrancar() {
         if (servidor.isNotBlank()) conectar() else buscarServidores()
+    }
+
+    /** Respuesta del diálogo del permiso de red local (o de volver de los Ajustes del teléfono). */
+    fun permisoRedRespondido(concedido: Boolean) {
+        val faltaba = faltaPermisoRed
+        faltaPermisoRed = !concedido
+        if (concedido && faltaba) {
+            avisoBusqueda = null
+            if (pantalla == Pantalla.Servidor) arrancar()
+        }
     }
 
     /** Recorre la red Wi-Fi buscando la API. Cada servidor aparece en la lista apenas responde. */
     fun buscarServidores() {
-        if (buscandoServidores) return
+        if (buscandoServidores || faltaPermisoRed) return
         servidoresEncontrados = emptyList()
         avisoBusqueda = null
         buscandoServidores = true
