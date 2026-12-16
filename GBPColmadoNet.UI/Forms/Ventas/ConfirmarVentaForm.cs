@@ -36,15 +36,28 @@ namespace GBPColmadoNet.UI.Forms.Ventas
             raiz.Controls.Add(new Label { Text = resumen, AutoSize = true, Margin = new Padding(0, 0, 0, 12) });
             raiz.Controls.Add(new Label { Text = "Comprobante fiscal", AutoSize = true, Font = new Font(Font, FontStyle.Bold), ForeColor = Tema.Marca });
 
-            foreach (var t in TiposNcf.Todos.Where(tiposDisponibles.Contains).OrderByDescending(t => t)) // B02 primero
+            // Siempre se pregunta. Un tipo sin números disponibles se ve, pero no se puede elegir.
+            foreach (var t in TiposNcf.Todos.OrderByDescending(t => t)) // B02 primero
             {
-                var opcion = new RadioButton { Text = $"{TiposNcf.Nombre(t)} ({t})", AutoSize = true, Tag = t };
+                bool hay = tiposDisponibles.Contains(t);
+                var opcion = new RadioButton
+                {
+                    Text = $"{TiposNcf.Nombre(t)} ({t})" + (hay ? "" : " - sin números disponibles"),
+                    AutoSize = true, Tag = t, Enabled = hay,
+                };
                 opcion.CheckedChanged += (_, _) => ActualizarCampos();
                 _tipos[t] = opcion;
                 raiz.Controls.Add(opcion);
             }
             _sinComprobante.CheckedChanged += (_, _) => ActualizarCampos();
             raiz.Controls.Add(_sinComprobante);
+            if (tiposDisponibles.Count == 0)
+                raiz.Controls.Add(new Label
+                {
+                    AutoSize = true, MaximumSize = new Size(Tema.S(420), 0), ForeColor = Tema.Ambar, Margin = new Padding(0, 6, 0, 0),
+                    Text = "⚠ No hay comprobantes disponibles (sin registrar, agotados o vencidos). Esta venta saldrá sin comprobante. " +
+                           "Regístrelos en Configuración → Comprobantes fiscales.",
+                });
 
             var campos = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(Tema.S(20), 4, 0, 0) };
             campos.Controls.Add(new Label { Text = "RNC o cédula:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
@@ -69,7 +82,7 @@ namespace GBPColmadoNet.UI.Forms.Ventas
             CancelButton = cancelar;
 
             // Lo normal en un colmado: factura de consumo si hay números de B02.
-            (_tipos.GetValueOrDefault(TiposNcf.Consumo) ?? _tipos.Values.FirstOrDefault() ?? _sinComprobante).Checked = true;
+            (_tipos.Values.Where(r => r.Enabled).OrderBy(r => (string)r.Tag! == TiposNcf.Consumo ? 0 : 1).FirstOrDefault() ?? _sinComprobante).Checked = true;
             ActualizarCampos();
         }
 
