@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,10 +38,18 @@ import com.gbpcolmadonet.app.ui.BloqueoSinConexion
 import com.gbpcolmadonet.app.ui.Colores
 import com.gbpcolmadonet.app.ui.DialogoActualizacion
 import com.gbpcolmadonet.app.ui.Pantalla
+import com.gbpcolmadonet.app.ui.PantallaCaja
+import com.gbpcolmadonet.app.ui.PantallaClientes
+import com.gbpcolmadonet.app.ui.PantallaDevoluciones
+import com.gbpcolmadonet.app.ui.PantallaFiao
+import com.gbpcolmadonet.app.ui.PantallaMas
+import com.gbpcolmadonet.app.ui.icono
+import com.gbpcolmadonet.app.ui.PantallaInventario
 import com.gbpcolmadonet.app.ui.PantallaLogin
 import com.gbpcolmadonet.app.ui.PantallaPanel
 import com.gbpcolmadonet.app.ui.PantallaServidor
 import com.gbpcolmadonet.app.ui.PantallaVenta
+import com.gbpcolmadonet.app.ui.PantallaVentas
 import com.gbpcolmadonet.app.ui.TemaColmado
 
 class MainActivity : ComponentActivity() {
@@ -71,17 +81,30 @@ fun App(vm: AppViewModel) {
         when (vm.pantalla) {
             Pantalla.Servidor -> PantallaServidor(vm) { pedirPermisoRed.launch(PermisoRedLocal.NOMBRE) }
             Pantalla.Login -> PantallaLogin(vm)
-            Pantalla.Venta, Pantalla.Panel -> Column(Modifier.fillMaxSize()) {
+            else -> Column(Modifier.fillMaxSize()) {
                 Barra(vm)
-                if (vm.pantalla == Pantalla.Venta) PantallaVenta(vm) else PantallaPanel(vm)
+                Box(Modifier.weight(1f)) {
+                    when (vm.pantalla) {
+                        Pantalla.Venta -> PantallaVenta(vm)
+                        Pantalla.Inventario -> PantallaInventario(vm)
+                        Pantalla.Fiao -> PantallaFiao(vm)
+                        Pantalla.Ventas -> PantallaVentas(vm)
+                        Pantalla.Mas -> PantallaMas(vm)
+                        Pantalla.Caja -> PantallaCaja(vm)
+                        Pantalla.Clientes -> PantallaClientes(vm)
+                        Pantalla.Devoluciones -> PantallaDevoluciones(vm)
+                        else -> PantallaPanel(vm)
+                    }
+                }
+                BarraSecciones(vm)
             }
         }
         vm.sinConexion?.let { if (vm.pantalla != Pantalla.Servidor) BloqueoSinConexion(it, vm) }
         DialogoActualizacion(vm)
     }
 
-    // Atrás desde el panel vuelve a la venta; desde la venta no cierra la sesión por accidente.
-    BackHandler(enabled = vm.pantalla == Pantalla.Panel && vm.sesion?.puedeVender == true) { vm.ir(Pantalla.Venta) }
+    // Atrás cierra el detalle abierto o vuelve a la primera sección; desde ahí no cierra la sesión por accidente.
+    BackHandler(enabled = vm.sesion != null && vm.pantalla !in listOf(Pantalla.Servidor, Pantalla.Login)) { vm.atras() }
 }
 
 @Composable
@@ -92,13 +115,27 @@ private fun Barra(vm: AppViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(if (vm.pantalla == Pantalla.Venta) "Venta rápida" else "Panel principal", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(vm.pantalla.titulo, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text("${s.usuario} · ${s.rol}", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
         }
-        if (s.esAdmin && s.puedeVender) {
-            val otra = if (vm.pantalla == Pantalla.Venta) Pantalla.Panel else Pantalla.Venta
-            TextButton(onClick = { vm.ir(otra) }) { Text(if (otra == Pantalla.Panel) "Panel" else "Vender", color = Color.White) }
-        }
         TextButton(onClick = { vm.cerrarSesion() }) { Text("Salir", color = Color.White) }
+    }
+}
+
+/** Las secciones del rol, abajo. Con una sola sección no hace falta la barra. */
+@Composable
+private fun BarraSecciones(vm: AppViewModel) {
+    val secciones = vm.secciones
+    if (secciones.size < 2) return
+    NavigationBar(containerColor = Color.White) {
+        secciones.forEach { p ->
+            NavigationBarItem(
+                // Lo que se abre desde "Más" deja marcado "Más".
+                selected = vm.pantalla == p || (p == Pantalla.Mas && vm.pantalla !in secciones),
+                onClick = { vm.ir(p) },
+                icon = { Text(icono(p), fontSize = 20.sp) },
+                label = { Text(when (p) { Pantalla.Venta -> "Vender"; Pantalla.Ventas -> "Ventas"; else -> p.titulo }, fontSize = 12.sp) },
+            )
+        }
     }
 }

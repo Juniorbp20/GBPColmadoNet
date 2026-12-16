@@ -160,8 +160,17 @@ Queda escuchando en el puerto 5080 de todas las tarjetas de red: desde un teléf
 | `GET /api/productos?buscar=` | Todos | Productos activos por nombre o código, con precio final. |
 | `GET /api/productos/codigo/{codigo}` | Todos | Un producto por código de barras. |
 | `GET /api/productos/por-pedir` | Admin, Almacén | Lo que está en su stock mínimo o por debajo. |
-| `GET /api/clientes?buscar=` | Admin, Cajero | Clientes activos, para vender a crédito. |
+| `GET /api/clientes?buscar=&todos=` | Todos | Clientes activos (con `todos=true`, también los inactivos). |
+| `POST /api/clientes`, `PUT /api/clientes/{id}` | Todos | Registrar o editar un cliente (nombre, teléfono, activo). |
 | `POST /api/ventas` | Admin, Cajero | Registra una venta con las reglas de Venta rápida. |
+| `GET /api/ventas?fecha=`, `/api/ventas/{id}` | Admin, Cajero | Ventas de un día y su detalle. El cajero solo ve las suyas. |
+| `GET /api/fiao?buscar=`, `/api/fiao/{clienteId}` | Admin, Cajero | Quién debe y sus cuentas pendientes con los últimos abonos. |
+| `POST /api/fiao/abonos` | Admin, Cajero | Abono a una cuenta (no más que su balance). |
+| `GET /api/caja`, `POST /api/caja/abrir`, `/api/caja/cerrar` | Admin, Cajero | Apertura y cuadre de caja con las cuentas del programa. |
+| `GET /api/inventario/{id}`, `/api/inventario/por-recibir` | Admin, Almacén | Ficha del producto con sus movimientos; lo que se espera recibir. Almacén no ve cuánto se espera (cuenta a ciegas). |
+| `POST /api/inventario/{id}/entrada`, `/salida`, `/abrir-paquete` | Admin, Almacén | Entrada contada (3 intentos), salida con motivo, abrir paquetes. |
+| `POST /api/inventario/{id}/por-recibir`, `/desbloquear`, `PUT /precio` | Admin | Lo que se espera recibir, desbloquear el conteo, precio y mínimo. |
+| `GET /api/devoluciones`, `/api/devoluciones/venta/{id}`, `POST /api/devoluciones` | Admin, Almacén | Devoluciones de una factura: al inventario, cambio o desechar; nunca más de lo vendido. |
 | `GET /api/panel` | Admin | Lo mismo que el panel principal. |
 | `GET /api/reportes/resumen`, `/por-dia`, `/productos` | Admin | Reportes de un período (`?desde=2026-12-01&hasta=2026-12-31`). |
 
@@ -171,9 +180,15 @@ Las demás rutas piden el token en la cabecera `Authorization: Bearer <token>`. 
 `GBPColmadoNet.Android` es la app para el teléfono, en Kotlin con Jetpack Compose. Trabaja siempre contra la API: no guarda ventas ni productos en el teléfono, y si pierde el servidor se bloquea hasta que vuelva.
 
 - **Servidor:** al abrir, la app busca sola la API en el Wi-Fi del teléfono (prueba cada dirección de la red en el puerto 5080) y muestra los servidores que encuentra con el nombre del negocio y de la PC; se toca uno para conectarse. También se puede escribir la dirección a mano (por ejemplo `192.168.1.10`; si no se pone puerto, usa el 5080) o la de un servidor en la nube. Si no aparece, revise que la API esté encendida y que el puerto 5080 esté permitido en el Firewall de Windows.
-- **Inicio de sesión** con los usuarios del programa. Pueden entrar Administrador y Cajero.
-- **Venta rápida:** buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, cobro en efectivo con cambio o a crédito a un cliente.
-- **Panel** (administrador): ventas y ganancia del día, fiados pendientes y stock crítico.
+- **Inicio de sesión** con los usuarios del programa. Cada rol ve sus secciones en la barra de abajo, como en el menú del programa.
+- **Venta rápida** (Admin, Cajero): buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, cobro en efectivo con cambio o a crédito a un cliente. Pide la caja abierta para cobrar.
+- **Caja** (Admin, Cajero): abrir con el monto inicial y cuadrar al final, con faltante o sobrante.
+- **Fiao** (Admin, Cajero): quién debe y cuánto, sus cuentas y abonos.
+- **Ventas del día** (Admin, Cajero): facturas de cualquier día con su detalle.
+- **Inventario** (Admin, Almacén): por pedir, por recibir y todo; ficha con stock y movimientos; entrada contada, salida, abrir paquete. El administrador también define lo que se espera recibir, desbloquea conteos y cambia precio y mínimo.
+- **Devoluciones** (Admin, Almacén): por número de factura, sin pasar de lo vendido.
+- **Clientes** (todos): registrar, editar y desactivar.
+- **Panel** (Admin): lo del día, stock crítico y reportes de hoy, 7 días o el mes con lo más vendido.
 
 **Instalar el APK:** descárguelo de la sección [Releases](https://github.com/Juniorbp20/GBPColmadoNet/releases) en el teléfono, ábralo y permita "instalar apps de origen desconocido". El teléfono debe estar en el mismo Wi-Fi que la PC de la API.
 
@@ -212,6 +227,6 @@ El proyecto `GBPColmadoNet.Tests` tiene 273 pruebas automáticas (xUnit, con una
 dotnet test
 ```
 
-La app Android tiene sus propias pruebas: las cuentas del carrito, la venta por peso, la búsqueda del servidor en la red, el permiso de red local de Android 17, la actualización desde GitHub y que la app abra sin cerrarse en Android 8, 11, 14 y 16 (con Robolectric, sin teléfono). Se corren con `.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`.
+La app Android tiene sus propias pruebas: las secciones de cada rol, las cuentas del carrito, la venta por peso, la búsqueda del servidor en la red, el permiso de red local de Android 17, la actualización desde GitHub y que la app abra sin cerrarse en Android 8, 11, 14 y 16 (con Robolectric, sin teléfono). Se corren con `.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`.
 
 

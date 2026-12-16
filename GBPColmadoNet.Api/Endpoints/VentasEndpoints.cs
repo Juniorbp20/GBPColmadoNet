@@ -1,6 +1,8 @@
 using GBPColmadoNet.Api.Seguridad;
 using GBPColmadoNet.Core.Services;
 using GBPColmadoNet.Data.Context;
+using System.Security.Claims;
+using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace GBPColmadoNet.Api.Endpoints
@@ -9,14 +11,6 @@ namespace GBPColmadoNet.Api.Endpoints
     {
         public static void MapVentas(this IEndpointRouteBuilder app)
         {
-            // GET /api/clientes : para elegir el cliente de una venta a crédito.
-            app.MapGet("/api/clientes", async (string? buscar, ColmadoContext db) =>
-            {
-                var q = db.Clientes.AsNoTracking().Where(c => c.Activo != false);
-                if (!string.IsNullOrWhiteSpace(buscar)) q = q.Where(c => c.Nombre.Contains(buscar.Trim()));
-                return await q.OrderBy(c => c.Nombre).Take(50).Select(c => new ClienteDto(c.ClienteId, c.Nombre, c.Telefono)).ToListAsync();
-            }).RequireAuthorization(Roles.PuedeVender);
-
             // POST /api/ventas : registra una venta con las mismas reglas que Venta rápida
             // (stock, cantidades por unidad o peso, crédito con cliente, pago suficiente, kardex).
             app.MapPost("/api/ventas", async (SolicitudVentaApi datos, ColmadoContext db, VentasService ventas, IUsuarioActual usuario) =>
@@ -48,6 +42,45 @@ namespace GBPColmadoNet.Api.Endpoints
                 return Results.Created($"/api/ventas/{v.VentaId}",
                     new VentaRegistrada(v.VentaId, v.Fecha ?? DateTime.Now, resultado.TotalPagar, v.TotalItbis, resultado.Cambio));
             }).RequireAuthorization(Roles.PuedeVender);
+
+            // GET /api/ventas?fecha=2026-12-16 : ventas del día (sin fecha: hoy). El cajero ve solo las suyas.
+            app.MapGet("/api/ventas", async (DateTime? fecha, ColmadoContext db, IUsuarioActual usuario, ClaimsPrincipal quien) =>
+            {
+                var dia = (fecha ?? DateTime.Today).Date;
+                var q = db.Ventas.AsNoTracking().Where(v => v.Fecha >= dia && v.Fecha < dia.AddDays(1));
+                if (!quien.IsInRole(Roles.Admin)) q = q.Where(v => v.UsuarioId == usuario.UsuarioId);
+                return await q.OrderByDescending(v => v.Fecha)
+                    .Select(v => new VentaResumen(v.VentaId, v.Fecha, v.Cliente != null ? v.Cliente.Nombre : "Consumidor final",
+                        v.Usuario != null ? v.Usuario.Username : null, v.TotalNeto + v.TotalItbis,
+                        v.CuentasPorCobrars.Any(), v.VentasDetalles.Count))
+                    .ToListAsync();
+            }).RequireAuthorization(Roles.PuedeVender);
+
+            // GET /api/ventas/12 : detalle de una venta, con los mismos totales que la factura.
+            app.MapGet("/api/ventas/{id:int}", async (int id, ColmadoContext db, IUsuarioActual usuario, ClaimsPrincipal quien) =>
+            {
+                var v = await db.Ventas.AsNoTracking()
+                    .Include(x => x.Cliente).Include(x => x.Usuario).Include(x => x.CuentasPorCobrars)
+                    .Include(x => x.VentasDetalles).ThenInclude(d => d.Producto)
+                    .FirstOrDefaultAsync(x => x.VentaId == id);
+                if (v == null || (!quien.IsInRole(Roles.Admin) && v.UsuarioId != usuario.UsuarioId))
+                    return Results.NotFound(new Problema($"No se encontró la venta #{id}."));
+                return Results.Ok(Detalle(v));
+            }).RequireAuthorization(Roles.PuedeVender);
+        }
+
+        /// <summary>Totales recalculados desde las líneas igual que al cobrar (y que la factura impresa).</summary>
+        internal static VentaDetalle Detalle(Venta v)
+        {
+            static decimal R(decimal x) => Math.Round(x, 2, MidpointRounding.AwayFromZero);
+            decimal subtotalExacto = v.VentasDetalles.Sum(d => d.Cantidad * d.PrecioUnitario);
+            decimal itbisExacto = v.VentasDetalles.Sum(d => d.Cantidad * d.PrecioUnitario * d.TasaItbis / 100m);
+            decimal subtotal = R(subtotalExacto);
+            decimal descuento = Math.Max(0, subtotal - v.TotalNeto);
+            var lineas = v.VentasDetalles.Select(d => new LineaVendida(d.Producto?.Nombre ?? $"Producto {d.ProductoId}",
+                d.Producto?.UnidadVenta ?? UnidadVenta.Unidad, d.Cantidad, d.PrecioUnitario, d.TasaItbis, R(d.Cantidad * d.PrecioUnitario), d.ProductoId)).ToList();
+            return new VentaDetalle(v.VentaId, v.Fecha, v.Cliente?.Nombre ?? "Consumidor final", v.Usuario?.Username,
+                v.CuentasPorCobrars.Any(), subtotal, descuento, v.TotalItbis, R(subtotalExacto + itbisExacto) - descuento, lineas);
         }
     }
 }

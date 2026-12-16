@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gbpcolmadonet.app.logica.Periodo
 import com.gbpcolmadonet.app.logica.abreviatura
 import com.gbpcolmadonet.app.logica.cantidad
 import com.gbpcolmadonet.app.logica.dinero
@@ -59,17 +61,48 @@ fun PantallaPanel(vm: AppViewModel) {
                 }
             }
         }
+        Reportes(vm)
         OutlinedButton(onClick = { vm.cargarPanel() }, modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
     }
 }
 
+/** Reporte del período elegido: lo mismo que Reportes del programa, en corto. */
 @Composable
-private fun Tarjeta(titulo: String, valor: String, detalle: String, color: Color, modifier: Modifier) {
-    Card(shape = RoundedCornerShape(12.dp), modifier = modifier) {
-        Column(Modifier.padding(14.dp)) {
-            Text(titulo, color = Colores.TextoTenue, fontSize = 13.sp)
-            Text(valor, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = color)
-            Text(detalle, color = Colores.TextoTenue, fontSize = 12.sp)
+private fun Reportes(vm: AppViewModel) {
+    Text("Reportes", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Periodo.entries.forEach { p ->
+            FilterChip(selected = vm.periodo == p, onClick = { vm.cargarReporte(p) }, label = { Text(p.titulo) })
+        }
+    }
+    val r = vm.resumen ?: return Text("Cargando…", color = Colores.TextoTenue)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Tarjeta("Vendido", "RD$ ${r.vendido.dinero()}", "${r.ventas} ventas", Colores.Verde, Modifier.weight(1f))
+        Tarjeta("Ganancia", "RD$ ${r.ganancia.dinero()}", "margen ${r.margen.cantidad()}%", Colores.Marca, Modifier.weight(1f))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Tarjeta("Ticket promedio", "RD$ ${r.ticketPromedio.dinero()}", "por venta", Colores.Texto, Modifier.weight(1f))
+        Tarjeta("Fiao nuevo", "RD$ ${r.fiadoNuevo.dinero()}", "abonos RD$ ${r.abonos.dinero()}", Colores.Ambar, Modifier.weight(1f))
+    }
+    if (r.devoluciones > 0 || r.descuentos.signum() > 0) {
+        Text("Devoluciones: ${r.devoluciones} (RD$ ${r.devuelto.dinero()}) · Descuentos: RD$ ${r.descuentos.dinero()}",
+            color = Colores.TextoTenue, fontSize = 13.sp)
+    }
+    Card(shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Lo más vendido", fontWeight = FontWeight.Bold)
+            if (vm.masVendidos.isEmpty()) Text("Sin ventas en el período.", color = Colores.TextoTenue)
+            vm.masVendidos.forEachIndexed { i, p ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${i + 1}.", color = Colores.TextoTenue, modifier = Modifier.padding(end = 8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(p.producto, fontWeight = FontWeight.SemiBold)
+                        Text("${p.cantidad.cantidad()} ${abreviatura(p.seVendePor)} · ganancia RD$ ${p.ganancia.dinero()}",
+                            color = Colores.TextoTenue, fontSize = 12.sp)
+                    }
+                    Text("RD$ ${p.vendido.dinero()}", fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }

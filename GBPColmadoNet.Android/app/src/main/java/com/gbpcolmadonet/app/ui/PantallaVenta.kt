@@ -55,6 +55,15 @@ import java.math.BigDecimal
 fun PantallaVenta(vm: AppViewModel) {
     val contexto = LocalContext.current
     Column(Modifier.fillMaxSize()) {
+        if (vm.cajaFaltaAbrir) {
+            // Como en el programa: sin caja abierta no se cobra.
+            Surface(color = Colores.Ambar.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("La caja está cerrada. Ábrala para cobrar.", modifier = Modifier.weight(1f), fontSize = 14.sp)
+                    TextButton(onClick = { vm.ir(Pantalla.Caja) }) { Text("Abrir caja") }
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = vm.textoBusqueda, onValueChange = vm::buscar,
