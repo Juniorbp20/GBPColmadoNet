@@ -44,7 +44,8 @@ namespace GBPColmadoNet.Api.Endpoints
             decimal tasa = p.TasaItbis ?? 0;
             return new ProductoDto(p.ProductoId, p.CodigoBarras, p.Nombre, p.Categoria?.Nombre, p.UnidadVenta, p.UnidadesPorPaquete,
                 p.PrecioVenta, tasa, Math.Round(p.PrecioVenta * (1 + tasa / 100m), 2, MidpointRounding.AwayFromZero),
-                p.Stock ?? 0, UnidadVenta.EsPorPeso(p.UnidadVenta));
+                p.Stock ?? 0, UnidadVenta.EsPorPeso(p.UnidadVenta),
+                p.StockMinimoEfectivo, (p.Stock ?? 0) <= p.StockMinimoEfectivo);
         }
     }
 }

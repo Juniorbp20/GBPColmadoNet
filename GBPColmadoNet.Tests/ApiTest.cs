@@ -189,5 +189,210 @@ namespace GBPColmadoNet.Tests
             Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/panel")).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/reportes/resumen?desde=2026-12-01&hasta=2026-12-31")).StatusCode);
         }
+
+        [Fact]
+        public async Task Productos_TraenStockMinimoYPorPedir()
+        {
+            var http = await ClienteAsync("luis");
+            var lista = await http.GetFromJsonAsync<List<ProductoDto>>("/api/productos");
+
+            var refresco = lista!.Single(p => p.Nombre == "Refresco 2 L");
+            Assert.Equal(12m, refresco.StockMinimo);
+            Assert.True(refresco.PorPedir);
+            var arroz = lista.Single(p => p.Nombre == "Arroz selecto");
+            Assert.Equal(Producto.StockMinimoPredeterminado, arroz.StockMinimo);
+            Assert.False(arroz.PorPedir);
+        }
+
+        [Fact]
+        public async Task Fiao_ListaDetalleYAbono()
+        {
+            var cajero = await ClienteAsync("maria");
+            await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(2, 1)], TipoPago: "Crédito", ClienteId: 1));
+            await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(1, 2)], TipoPago: "Crédito", ClienteId: 1));
+
+            var deudores = await cajero.GetFromJsonAsync<List<ClienteConDeuda>>("/api/fiao");
+            var maria = Assert.Single(deudores!);
+            Assert.Equal(112.10m + 70m, maria.Balance);
+            Assert.Equal(2, maria.Cuentas);
+            Assert.Empty((await cajero.GetFromJsonAsync<List<ClienteConDeuda>>("/api/fiao?buscar=pedro"))!);
+
+            var detalle = await cajero.GetFromJsonAsync<FiaoCliente>("/api/fiao/1");
+            Assert.Equal(2, detalle!.Cuentas.Count);
+            var primera = detalle.Cuentas[0];
+
+            var r = await cajero.PostAsJsonAsync("/api/fiao/abonos", new SolicitudAbono(primera.CuentaId, 50));
+            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            var abono = await r.Content.ReadFromJsonAsync<AbonoRegistrado>();
+            Assert.Equal(primera.Balance - 50, abono!.BalanceCuenta);
+            Assert.Equal(maria.Balance - 50, abono.BalanceCliente);
+
+            var deMas = await cajero.PostAsJsonAsync("/api/fiao/abonos", new SolicitudAbono(primera.CuentaId, 10_000));
+            Assert.Equal(HttpStatusCode.BadRequest, deMas.StatusCode);
+            Assert.Contains("mayor", (await deMas.Content.ReadFromJsonAsync<Problema>())!.Error);
+
+            // Saldar la cuenta la saca de las pendientes.
+            await cajero.PostAsJsonAsync("/api/fiao/abonos", new SolicitudAbono(primera.CuentaId, abono.BalanceCuenta));
+            detalle = await cajero.GetFromJsonAsync<FiaoCliente>("/api/fiao/1");
+            Assert.Single(detalle!.Cuentas);
+            Assert.Equal(2, detalle.UltimosAbonos.Count);
+
+            using var c = TestDbContextFactory.CreateContext(_db);
+            Assert.All(c.Abonos, a => Assert.Equal(2, a.UsuarioId));
+
+            var almacen = await ClienteAsync("luis");
+            Assert.Equal(HttpStatusCode.Forbidden, (await almacen.GetAsync("/api/fiao")).StatusCode);
+        }
+
+        [Fact]
+        public async Task Ventas_DelDia_ElCajeroVeLasSuyas_YElAdminTodas()
+        {
+            var cajero = await ClienteAsync("maria");
+            var admin = await ClienteAsync("admin");
+            await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(2, 2)], Descuento: 4.20m, MontoRecibido: 500));
+            await admin.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(1, 1)], MontoRecibido: 100));
+
+            var suyas = await cajero.GetFromJsonAsync<List<VentaResumen>>("/api/ventas");
+            var venta = Assert.Single(suyas!);
+            Assert.Equal("maria", venta.Cajero);
+            Assert.Equal(2, (await admin.GetFromJsonAsync<List<VentaResumen>>("/api/ventas"))!.Count);
+            Assert.Empty((await admin.GetFromJsonAsync<List<VentaResumen>>("/api/ventas?fecha=2020-01-01"))!);
+
+            var detalle = await cajero.GetFromJsonAsync<VentaDetalle>($"/api/ventas/{venta.VentaId}");
+            Assert.Equal(190m, detalle!.Subtotal);
+            Assert.Equal(4.20m, detalle.Descuento);
+            Assert.Equal(34.20m, detalle.Itbis);
+            Assert.Equal(220m, detalle.Total);
+            Assert.Equal(2m, Assert.Single(detalle.Lineas).Cantidad);
+
+            var ajena = (await admin.GetFromJsonAsync<List<VentaResumen>>("/api/ventas"))!.First(v => v.Cajero == "admin");
+            Assert.Equal(HttpStatusCode.NotFound, (await cajero.GetAsync($"/api/ventas/{ajena.VentaId}")).StatusCode);
+        }
+    
+        [Fact]
+        public async Task Caja_AbrirVenderYCuadrar()
+        {
+            var cajero = await ClienteAsync("maria");
+            Assert.False((await cajero.GetFromJsonAsync<EstadoCaja>("/api/caja"))!.Abierta);
+            Assert.Equal(HttpStatusCode.BadRequest, (await cajero.PostAsJsonAsync("/api/caja/cerrar", new SolicitudMonto(0))).StatusCode);
+
+            Assert.Equal(HttpStatusCode.OK, (await cajero.PostAsJsonAsync("/api/caja/abrir", new SolicitudMonto(1000))).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await cajero.PostAsJsonAsync("/api/caja/abrir", new SolicitudMonto(1000))).StatusCode);
+
+            await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(1, 2)], MontoRecibido: 100));
+            await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(2, 1)], TipoPago: "Crédito", ClienteId: 1));
+            var cuenta = (await cajero.GetFromJsonAsync<FiaoCliente>("/api/fiao/1"))!.Cuentas.Single();
+            await cajero.PostAsJsonAsync("/api/fiao/abonos", new SolicitudAbono(cuenta.CuentaId, 50));
+
+            var caja = await cajero.GetFromJsonAsync<EstadoCaja>("/api/caja");
+            Assert.Equal(70m, caja!.VentasEfectivo);
+            Assert.Equal(112.10m, caja.VentasCredito);
+            Assert.Equal(50m, caja.Abonos);
+            Assert.Equal(1120m, caja.Esperado);
+
+            var r = await cajero.PostAsJsonAsync("/api/caja/cerrar", new SolicitudMonto(1100));
+            var cierre = await r.Content.ReadFromJsonAsync<CajaCerrada>();
+            Assert.Equal(-20m, cierre!.Diferencia);
+            Assert.False((await cajero.GetFromJsonAsync<EstadoCaja>("/api/caja"))!.Abierta);
+
+            using var c = TestDbContextFactory.CreateContext(_db);
+            var guardado = c.CierresCajas.Single();
+            Assert.Equal("Cerrada", guardado.Estado);
+            Assert.Equal(1100m, guardado.MontoRealEntregado);
+            Assert.Equal(-20m, guardado.Diferencia);
+
+            var almacen = await ClienteAsync("luis");
+            Assert.Equal(HttpStatusCode.Forbidden, (await almacen.GetAsync("/api/caja")).StatusCode);
+        }
+
+        [Fact]
+        public async Task Clientes_CrearEditarYDesactivar()
+        {
+            var http = await ClienteAsync("luis");
+            var r = await http.PostAsJsonAsync("/api/clientes", new SolicitudCliente("  Pedro Gómez ", "809-555-1234"));
+            Assert.Equal(HttpStatusCode.Created, r.StatusCode);
+            var pedro = await r.Content.ReadFromJsonAsync<ClienteDto>();
+            Assert.Equal("Pedro Gómez", pedro!.Nombre);
+
+            Assert.Equal(HttpStatusCode.BadRequest, (await http.PostAsJsonAsync("/api/clientes", new SolicitudCliente("Pedro Gómez", null))).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await http.PostAsJsonAsync("/api/clientes", new SolicitudCliente(" ", null))).StatusCode);
+
+            await http.PutAsJsonAsync($"/api/clientes/{pedro.ClienteId}", new SolicitudCliente("Pedro Gómez", "", Activo: false));
+            Assert.DoesNotContain((await http.GetFromJsonAsync<List<ClienteDto>>("/api/clientes"))!, c => c.ClienteId == pedro.ClienteId);
+            var todos = await http.GetFromJsonAsync<List<ClienteDto>>("/api/clientes?todos=true");
+            var inactivo = todos!.Single(c => c.ClienteId == pedro.ClienteId);
+            Assert.False(inactivo.Activo);
+            Assert.Null(inactivo.Telefono);
+        }
+
+        [Fact]
+        public async Task Inventario_EntradaContadaSalidaYPrecio()
+        {
+            var admin = await ClienteAsync("admin");
+            var almacen = await ClienteAsync("luis");
+
+            Assert.Equal(HttpStatusCode.Forbidden, (await almacen.PostAsJsonAsync("/api/inventario/2/por-recibir", new SolicitudCantidad(24))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync("/api/inventario/2/por-recibir", new SolicitudCantidad(24))).StatusCode);
+
+            // Almacén cuenta a ciegas: no ve cuánto se espera.
+            var ficha = await almacen.GetFromJsonAsync<FichaProducto>("/api/inventario/2");
+            Assert.True(ficha!.HayPorRecibir);
+            Assert.Null(ficha.CantidadPorRecibir);
+            Assert.Null(ficha.PrecioCompra);
+            Assert.Equal(24m, (await admin.GetFromJsonAsync<FichaProducto>("/api/inventario/2"))!.CantidadPorRecibir);
+            Assert.Equal("Refresco 2 L", Assert.Single((await almacen.GetFromJsonAsync<List<ProductoDto>>("/api/inventario/por-recibir"))!).Nombre);
+
+            var mal = await almacen.PostAsJsonAsync("/api/inventario/2/entrada", new SolicitudCantidad(20));
+            Assert.Contains("quedan 2", (await mal.Content.ReadFromJsonAsync<Problema>())!.Error);
+            Assert.Equal(HttpStatusCode.OK, (await almacen.PostAsJsonAsync("/api/inventario/2/entrada", new SolicitudCantidad(24))).StatusCode);
+
+            Assert.Equal(HttpStatusCode.BadRequest, (await almacen.PostAsJsonAsync("/api/inventario/2/salida", new SolicitudCantidad(1))).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await almacen.PostAsJsonAsync("/api/inventario/2/salida", new SolicitudCantidad(1.5m, "Rota"))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await almacen.PostAsJsonAsync("/api/inventario/2/salida", new SolicitudCantidad(2, "Rota"))).StatusCode);
+
+            ficha = await almacen.GetFromJsonAsync<FichaProducto>("/api/inventario/2");
+            Assert.Equal(32m, ficha!.Producto.Stock);
+            Assert.False(ficha.HayPorRecibir);
+            Assert.Equal(["Salida", "Entrada"], ficha.Movimientos.Select(m => m.Tipo).ToArray());
+            Assert.Equal("luis", ficha.Movimientos[0].Usuario);
+
+            Assert.Equal(HttpStatusCode.Forbidden, (await almacen.PutAsJsonAsync("/api/inventario/2/precio", new SolicitudPrecio(100, 6))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/inventario/2/precio", new SolicitudPrecio(100, 6))).StatusCode);
+            using var c = TestDbContextFactory.CreateContext(_db);
+            var p = c.Productos.Single(x => x.ProductoId == 2);
+            Assert.Equal((100m, 6m, 32m), (p.PrecioVenta, p.StockMinimo!.Value, p.Stock!.Value));
+
+            var cajero = await ClienteAsync("maria");
+            Assert.Equal(HttpStatusCode.Forbidden, (await cajero.GetAsync("/api/inventario/2")).StatusCode);
+        }
+
+        [Fact]
+        public async Task Devoluciones_NoMasDeLoVendido_YMueveElStock()
+        {
+            var cajero = await ClienteAsync("maria");
+            var r = await cajero.PostAsJsonAsync("/api/ventas", new SolicitudVentaApi([new LineaVentaApi(2, 3)], MontoRecibido: 500));
+            var venta = await r.Content.ReadFromJsonAsync<VentaRegistrada>();
+            Assert.Equal(HttpStatusCode.Forbidden,
+                (await cajero.PostAsJsonAsync("/api/devoluciones", new SolicitudDevolucion(venta!.VentaId, 2, 1, "Devolver", "Dañado"))).StatusCode);
+
+            var almacen = await ClienteAsync("luis");
+            Assert.Equal(HttpStatusCode.OK,
+                (await almacen.PostAsJsonAsync("/api/devoluciones", new SolicitudDevolucion(venta.VentaId, 2, 2, "Devolver", "Dañado"))).StatusCode);
+            var deMas = await almacen.PostAsJsonAsync("/api/devoluciones", new SolicitudDevolucion(venta.VentaId, 2, 2, "Desechar", "Otra vez"));
+            Assert.Contains("Solo se pueden devolver 1", (await deMas.Content.ReadFromJsonAsync<Problema>())!.Error);
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await almacen.PostAsJsonAsync("/api/devoluciones", new SolicitudDevolucion(venta.VentaId, 1, 1, "Devolver", "No vino"))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK,
+                (await almacen.PostAsJsonAsync("/api/devoluciones", new SolicitudDevolucion(venta.VentaId, 2, 1, "Desechar", "Vencido"))).StatusCode);
+
+            var factura = await almacen.GetFromJsonAsync<VentaDetalle>($"/api/devoluciones/venta/{venta.VentaId}");
+            Assert.Equal(3m, Assert.Single(factura!.Lineas).Devuelto);
+            Assert.Equal(2, (await almacen.GetFromJsonAsync<List<DevolucionDto>>("/api/devoluciones"))!.Count);
+
+            using var c = TestDbContextFactory.CreateContext(_db);
+            // 10 - 3 vendidos + 2 devueltos al inventario (lo desechado no vuelve).
+            Assert.Equal(9m, c.Productos.Single(x => x.ProductoId == 2).Stock);
+            Assert.Equal(190m, c.Devoluciones.Single(d => d.Motivo!.StartsWith("[Devolver")).MontoReembolsado);
+        }
     }
 }

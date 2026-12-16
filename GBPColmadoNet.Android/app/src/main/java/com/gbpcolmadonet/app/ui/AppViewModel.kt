@@ -12,6 +12,19 @@ import com.gbpcolmadonet.app.datos.Ajustes
 import com.gbpcolmadonet.app.datos.ApiCliente
 import com.gbpcolmadonet.app.datos.BuscadorServidores
 import com.gbpcolmadonet.app.datos.Cliente
+import com.gbpcolmadonet.app.datos.SolicitudDevolucion
+import com.gbpcolmadonet.app.datos.SolicitudCliente
+import com.gbpcolmadonet.app.datos.LineaVendida
+import com.gbpcolmadonet.app.datos.FichaProducto
+import com.gbpcolmadonet.app.datos.EstadoCaja
+import com.gbpcolmadonet.app.datos.DevolucionHecha
+import com.gbpcolmadonet.app.datos.CajaCerrada
+import com.gbpcolmadonet.app.datos.ClienteConDeuda
+import com.gbpcolmadonet.app.datos.FiaoCliente
+import com.gbpcolmadonet.app.datos.ProductoVendido
+import com.gbpcolmadonet.app.datos.ResumenReporte
+import com.gbpcolmadonet.app.datos.VentaDetalle
+import com.gbpcolmadonet.app.datos.VentaResumen
 import com.gbpcolmadonet.app.datos.LineaVenta
 import com.gbpcolmadonet.app.datos.Panel
 import com.gbpcolmadonet.app.datos.PermisoRedLocal
@@ -25,6 +38,8 @@ import com.gbpcolmadonet.app.datos.SolicitudVenta
 import com.gbpcolmadonet.app.datos.TiposPago
 import com.gbpcolmadonet.app.datos.VentaRegistrada
 import com.gbpcolmadonet.app.logica.Carrito
+import com.gbpcolmadonet.app.logica.Periodo
+import com.gbpcolmadonet.app.logica.dinero
 import com.gbpcolmadonet.app.logica.cantidad
 import com.gbpcolmadonet.app.logica.errorCantidad
 import kotlinx.coroutines.Job
@@ -33,8 +48,35 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 import java.math.BigDecimal
+import java.time.LocalDate
 
-enum class Pantalla { Servidor, Login, Venta, Panel }
+enum class Pantalla(val titulo: String) {
+    Servidor(""), Login(""),
+    Venta("Venta rápida"), Inventario("Inventario"), Fiao("Fiao"), Ventas("Ventas del día"), Panel("Panel"), Mas("Más"),
+    Caja("Caja"), Clientes("Clientes"), Devoluciones("Devoluciones");
+
+    companion object {
+        /** Las secciones de la barra de abajo de cada rol (como mucho cinco). */
+        fun de(s: Sesion): List<Pantalla> = buildList {
+            if (s.puedeVender) add(Venta)
+            if (s.puedeVerInventario) add(Inventario)
+            if (s.puedeVender) add(Fiao)
+            if (s.esAdmin) add(Panel) else if (s.puedeVender) add(Ventas)
+            add(Mas)
+        }
+
+        /** Lo que se abre desde "Más". */
+        fun extras(s: Sesion): List<Pantalla> = buildList {
+            if (s.puedeVender) add(Caja)
+            if (s.esAdmin) add(Ventas)
+            add(Clientes)
+            if (s.puedeVerInventario) add(Devoluciones)
+        }
+    }
+}
+
+/** Qué lista muestra Inventario cuando no se está buscando. */
+enum class FiltroInventario(val titulo: String) { PorPedir("Por pedir"), PorRecibir("Por recibir"), Todos("Todos") }
 
 /**
  * Todo el estado de la app. La app solo funciona conectada: si en cualquier momento el servidor
@@ -66,6 +108,47 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var ventaHecha by mutableStateOf<VentaRegistrada?>(null)
 
     var panel by mutableStateOf<Panel?>(null); private set
+    var periodo by mutableStateOf(Periodo.HOY); private set
+    var resumen by mutableStateOf<ResumenReporte?>(null); private set
+    var masVendidos by mutableStateOf<List<ProductoVendido>>(emptyList()); private set
+
+    // Inventario
+    var invTexto by mutableStateOf(""); private set
+    var invFiltro by mutableStateOf(FiltroInventario.PorPedir); private set
+    var inventario by mutableStateOf<List<Producto>>(emptyList()); private set
+    private var busquedaInv: Job? = null
+    /** Ficha abierta del producto (entrada, salida, movimientos…). */
+    var productoInv by mutableStateOf<FichaProducto?>(null); private set
+
+    // Caja: null = no se sabe (o el programa de la PC no maneja caja todavía).
+    var caja by mutableStateOf<EstadoCaja?>(null); private set
+    var cajaCerrada by mutableStateOf<CajaCerrada?>(null)
+
+    // Clientes
+    var cliTexto by mutableStateOf(""); private set
+    var listaClientes by mutableStateOf<List<Cliente>?>(null); private set
+    private var busquedaCli: Job? = null
+    /** Cliente en el formulario: un Cliente con id 0 es uno nuevo. */
+    var clienteEditado by mutableStateOf<Cliente?>(null)
+
+    // Devoluciones
+    var devoluciones by mutableStateOf<List<DevolucionHecha>?>(null); private set
+    var facturaDevolver by mutableStateOf<VentaDetalle?>(null); private set
+
+    // Fiao
+    var fiaoTexto by mutableStateOf(""); private set
+    var deudores by mutableStateOf<List<ClienteConDeuda>?>(null); private set
+    var fiaoCliente by mutableStateOf<FiaoCliente?>(null); private set
+    private var busquedaFiao: Job? = null
+
+    // Historial de ventas
+    var fechaVentas by mutableStateOf(LocalDate.now()); private set
+    var ventasDia by mutableStateOf<List<VentaResumen>?>(null); private set
+    var ventaVista by mutableStateOf<VentaDetalle?>(null); private set
+
+    /** Secciones de la barra de abajo según el rol de quien inició sesión. */
+    val secciones: List<Pantalla> get() = sesion?.let(Pantalla::de).orEmpty()
+    val extras: List<Pantalla> get() = sesion?.let(Pantalla::extras).orEmpty()
 
     // Búsqueda del servidor en la red
     private val buscador = BuscadorServidores(app)
@@ -200,12 +283,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             ajustes.ultimoUsuario = usuario.trim()
             sesion = s
             carrito = Carrito()
-            pantalla = if (s.puedeVender) Pantalla.Venta else if (s.esAdmin) Pantalla.Panel else {
+            val inicio = Pantalla.de(s).firstOrNull() ?: run {
                 cliente.token = null
                 sesion = null
-                throw Rechazo("La app es para vender: el usuario ${s.usuario} (${s.rol}) no puede vender.")
+                throw Rechazo("El usuario ${s.usuario} (${s.rol}) no tiene secciones en la app.")
             }
             vigilar()
+            ir(inicio)
         }
     }
 
@@ -217,12 +301,43 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         resultados = emptyList()
         textoBusqueda = ""
         panel = null
+        resumen = null
+        masVendidos = emptyList()
+        inventario = emptyList(); invTexto = ""; invFiltro = FiltroInventario.PorPedir; productoInv = null
+        caja = null; cajaCerrada = null
+        listaClientes = null; cliTexto = ""; clienteEditado = null
+        devoluciones = null; facturaDevolver = null
+        deudores = null; fiaoCliente = null; fiaoTexto = ""
+        ventasDia = null; ventaVista = null; fechaVentas = LocalDate.now()
         if (pantalla != Pantalla.Servidor) pantalla = Pantalla.Login
     }
 
     fun ir(p: Pantalla) {
         pantalla = p
-        if (p == Pantalla.Panel) cargarPanel()
+        when (p) {
+            Pantalla.Venta, Pantalla.Caja -> cargarCaja()
+            Pantalla.Clientes -> cargarClientes()
+            Pantalla.Devoluciones -> { facturaDevolver = null; cargarDevoluciones() }
+            Pantalla.Panel -> cargarPanel()
+            Pantalla.Inventario -> cargarInventario()
+            Pantalla.Fiao -> { fiaoCliente = null; cargarDeudores() }
+            Pantalla.Ventas -> { ventaVista = null; cargarVentas() }
+            else -> {}
+        }
+    }
+
+    /** Atrás: cierra el detalle abierto o vuelve a la primera sección. false si no hay a dónde volver. */
+    fun atras(): Boolean {
+        when {
+            fiaoCliente != null -> fiaoCliente = null
+            ventaVista != null -> ventaVista = null
+            productoInv != null -> productoInv = null
+            facturaDevolver != null -> facturaDevolver = null
+            pantalla in extras && pantalla !in secciones -> ir(Pantalla.Mas)
+            secciones.firstOrNull()?.let { it != pantalla } == true -> ir(secciones.first())
+            else -> return false
+        }
+        return true
     }
 
     /** Cada 20 segundos confirma que el servidor y la base siguen ahí. */
@@ -281,6 +396,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun abrirCobro() {
         if (carrito.vacio) return
+        if (cajaFaltaAbrir) { error = "Abra la caja antes de cobrar."; return }
         cobrando = true
         if (clientes.isEmpty()) viewModelScope.launch { llamar { clientes = api!!.clientes() } }
     }
@@ -305,7 +421,252 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- Panel ----------
 
-    fun cargarPanel() = tarea { panel = api!!.panel() }
+    fun cargarPanel() {
+        viewModelScope.launch { llamar { panel = api!!.panel() } }
+        cargarReporte(periodo)
+    }
+
+    fun cargarReporte(p: Periodo) {
+        periodo = p
+        viewModelScope.launch {
+            llamar {
+                val hoy = LocalDate.now()
+                resumen = api!!.resumen(p.desde(hoy), hoy)
+                masVendidos = api!!.masVendidos(p.desde(hoy), hoy).sortedByDescending { it.vendido }.take(10)
+            }
+        }
+    }
+
+    // ---------- Inventario ----------
+
+    fun buscarInventario(texto: String) {
+        invTexto = texto
+        busquedaInv?.cancel()
+        busquedaInv = viewModelScope.launch {
+            delay(300)
+            llamar { cargarInventarioAhora() }
+        }
+    }
+
+    fun filtrarInventario(f: FiltroInventario) {
+        invFiltro = f
+        cargarInventario()
+    }
+
+    fun cargarInventario() {
+        busquedaInv?.cancel()
+        busquedaInv = viewModelScope.launch { llamar { cargarInventarioAhora() } }
+    }
+
+    private suspend fun cargarInventarioAhora() {
+        val t = invTexto.trim()
+        inventario = when {
+            t.isNotEmpty() -> api!!.buscarProductos(t)
+            invFiltro == FiltroInventario.PorPedir -> api!!.porPedir()
+            invFiltro == FiltroInventario.PorRecibir -> api!!.porRecibir()
+            else -> api!!.buscarProductos("")
+        }
+    }
+
+    /** Código escaneado en Inventario: abre la ficha del producto. */
+    fun inventarioPorCodigo(codigo: String) = tarea {
+        val p = api!!.productoPorCodigo(codigo)
+        if (p == null) error = "No hay un producto activo con el código $codigo."
+        else productoInv = api!!.ficha(p.productoId)
+    }
+
+    fun abrirProducto(p: Producto) = tarea { productoInv = api!!.ficha(p.productoId) }
+
+    fun cerrarProducto() {
+        productoInv = null
+        cargarInventario()
+    }
+
+    /**
+     * Entrada (lo contado), salida (con motivo), abrir paquete o por recibir (administrador).
+     * Devuelve por aviso cómo quedó; la ficha se recarga con el stock nuevo.
+     */
+    fun moverInventario(accion: String, cantidad: BigDecimal?, motivo: String? = null, alTerminar: () -> Unit = {}) {
+        val f = productoInv ?: return
+        if (cantidad == null || cantidad.signum() < 0 || (cantidad.signum() == 0 && accion != "por-recibir")) {
+            error = "Escriba una cantidad válida."; return
+        }
+        tarea {
+            api!!.moverInventario(f.producto.productoId, accion, cantidad, motivo?.trim())
+            productoInv = api!!.ficha(f.producto.productoId)
+            alTerminar()
+            error = when (accion) {
+                "entrada" -> "Entrada registrada. Ahora hay ${productoInv!!.producto.stock.cantidad()}."
+                "salida" -> "Salida registrada. Quedan ${productoInv!!.producto.stock.cantidad()}."
+                "abrir-paquete" -> "Paquete abierto: las unidades pasaron a ${f.paqueteAbreEn ?: "el producto suelto"}."
+                else -> if (cantidad.signum() == 0) "Se canceló lo que se esperaba recibir." else "Se esperan ${cantidad.cantidad()} de ${f.producto.nombre}."
+            }
+        }
+    }
+
+    fun desbloquearConteo() {
+        val f = productoInv ?: return
+        tarea {
+            api!!.desbloquearConteo(f.producto.productoId)
+            productoInv = api!!.ficha(f.producto.productoId)
+            error = "Almacén puede contar de nuevo."
+        }
+    }
+
+    fun cambiarPrecio(precio: BigDecimal?, minimo: BigDecimal?, alTerminar: () -> Unit) {
+        val f = productoInv ?: return
+        if (precio == null || precio.signum() <= 0) { error = "Escriba un precio válido."; return }
+        if (minimo != null && minimo.signum() < 0) { error = "El mínimo no puede ser negativo."; return }
+        tarea {
+            api!!.cambiarPrecio(f.producto.productoId, precio, minimo)
+            productoInv = api!!.ficha(f.producto.productoId)
+            alTerminar()
+            error = "Precio guardado."
+        }
+    }
+
+    // ---------- Caja ----------
+
+    fun cargarCaja() {
+        viewModelScope.launch {
+            // Si el programa de la PC no maneja caja (versión vieja) no se bloquea la venta.
+            caja = try { api?.caja() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        }
+    }
+
+    /** Admin y cajero venden con la caja abierta, como en el programa. */
+    val cajaFaltaAbrir: Boolean get() = caja?.abierta == false
+
+    fun abrirCaja(monto: BigDecimal?) {
+        if (monto == null || monto.signum() < 0) { error = "Escriba el efectivo con que abre (0 o más)."; return }
+        tarea {
+            caja = api!!.abrirCaja(monto)
+            error = "Caja abierta con RD$ ${monto.dinero()}."
+        }
+    }
+
+    fun cerrarCaja(monto: BigDecimal?) {
+        if (monto == null || monto.signum() < 0) { error = "Escriba el efectivo que entrega (0 o más)."; return }
+        tarea {
+            cajaCerrada = api!!.cerrarCaja(monto)
+            caja = api!!.caja()
+        }
+    }
+
+    // ---------- Clientes ----------
+
+    fun buscarClientes(texto: String) {
+        cliTexto = texto
+        busquedaCli?.cancel()
+        busquedaCli = viewModelScope.launch {
+            delay(300)
+            llamar { listaClientes = api!!.todosLosClientes(texto.trim()) }
+        }
+    }
+
+    fun cargarClientes() {
+        busquedaCli?.cancel()
+        busquedaCli = viewModelScope.launch { llamar { listaClientes = api!!.todosLosClientes(cliTexto.trim()) } }
+    }
+
+    fun guardarCliente(nombre: String, telefono: String, activo: Boolean) {
+        val c = clienteEditado ?: return
+        if (nombre.isBlank()) { error = "Escriba el nombre del cliente."; return }
+        tarea {
+            val guardado = api!!.guardarCliente(c.clienteId.takeIf { it != 0 }, SolicitudCliente(nombre.trim(), telefono.trim().ifEmpty { null }, activo))
+            clienteEditado = null
+            clientes = emptyList() // la lista para fiar se vuelve a pedir al cobrar
+            listaClientes = api!!.todosLosClientes(cliTexto.trim())
+            error = if (c.clienteId == 0) "Cliente ${guardado.nombre} registrado." else "Cliente guardado."
+        }
+    }
+
+    // ---------- Devoluciones ----------
+
+    fun cargarDevoluciones() {
+        viewModelScope.launch { llamar { devoluciones = api!!.devoluciones() } }
+    }
+
+    fun buscarFactura(numero: String) {
+        val id = numero.trim().trimStart('#').toIntOrNull()
+        if (id == null || id <= 0) { error = "Escriba el número de la factura."; return }
+        tarea { facturaDevolver = api!!.facturaParaDevolver(id) }
+    }
+
+    /** Desde el historial (administrador): abre la factura en Devoluciones. */
+    fun devolverDeVenta(ventaId: Int) {
+        ventaVista = null
+        pantalla = Pantalla.Devoluciones
+        cargarDevoluciones()
+        tarea { facturaDevolver = api!!.facturaParaDevolver(ventaId) }
+    }
+
+    fun devolver(linea: LineaVendida, cantidad: BigDecimal?, accion: String, motivo: String, alTerminar: () -> Unit) {
+        val f = facturaDevolver ?: return
+        val productoId = linea.productoId ?: return
+        if (cantidad == null || cantidad.signum() <= 0) { error = "Escriba cuánto devuelve."; return }
+        if (motivo.isBlank()) { error = "Escriba el motivo de la devolución."; return }
+        tarea {
+            val d = api!!.devolver(SolicitudDevolucion(f.ventaId, productoId, cantidad, accion, motivo.trim()))
+            facturaDevolver = api!!.facturaParaDevolver(f.ventaId)
+            devoluciones = api!!.devoluciones()
+            alTerminar()
+            error = "Devolución registrada. Reembolso: RD$ ${d.reembolso.dinero()}."
+        }
+    }
+
+    // ---------- Fiao ----------
+
+    fun buscarDeudores(texto: String) {
+        fiaoTexto = texto
+        busquedaFiao?.cancel()
+        busquedaFiao = viewModelScope.launch {
+            delay(300)
+            llamar { deudores = api!!.deudores(texto.trim()) }
+        }
+    }
+
+    fun cargarDeudores() {
+        busquedaFiao?.cancel()
+        busquedaFiao = viewModelScope.launch { llamar { deudores = api!!.deudores(fiaoTexto.trim()) } }
+    }
+
+    fun abrirFiao(clienteId: Int) = tarea { fiaoCliente = api!!.fiaoCliente(clienteId) }
+
+    fun cerrarFiao() {
+        fiaoCliente = null
+        cargarDeudores()
+    }
+
+    /** Abono a una cuenta. Devuelve por aviso el balance que queda. */
+    fun abonar(cuentaId: Int, monto: BigDecimal?) {
+        val c = fiaoCliente ?: return
+        if (monto == null || monto.signum() <= 0) { error = "Escriba cuánto abona."; return }
+        tarea {
+            val r = api!!.abonar(cuentaId, monto)
+            fiaoCliente = api!!.fiaoCliente(c.clienteId)
+            error = "Abono de RD$ ${r.monto.dinero()} registrado. " +
+                if (r.balanceCliente.signum() <= 0) "${c.nombre} quedó al día." else "Debe RD$ ${r.balanceCliente.dinero()}."
+        }
+    }
+
+    // ---------- Historial de ventas ----------
+
+    fun cambiarFechaVentas(dias: Long) {
+        val nueva = fechaVentas.plusDays(dias)
+        if (nueva.isAfter(LocalDate.now())) return
+        fechaVentas = nueva
+        cargarVentas()
+    }
+
+    fun cargarVentas() {
+        ventasDia = null
+        viewModelScope.launch { llamar { ventasDia = api!!.ventasDelDia(fechaVentas) } }
+    }
+
+    fun verVenta(ventaId: Int) = tarea { ventaVista = api!!.venta(ventaId) }
+
+    fun cerrarVenta() { ventaVista = null }
 
     // ---------- Manejo común de errores ----------
 

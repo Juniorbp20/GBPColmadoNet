@@ -33,6 +33,9 @@ builder.Services.AddScoped<ProductoService>();
 builder.Services.AddScoped<VentasService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<ReportesService>();
+builder.Services.AddScoped<CuentasPorCobrarService>();
+builder.Services.AddScoped<CierreCajaService>();
+builder.Services.AddScoped<DevolucionService>();
 
 // Sesión con token (JWT) y permisos por rol.
 builder.Services.AddSingleton<Tokens>();
@@ -66,6 +69,11 @@ app.MapEstado();
 app.MapAuth();
 app.MapProductos();
 app.MapVentas();
+app.MapFiao();
+app.MapInventario();
+app.MapCaja();
+app.MapClientes();
+app.MapDevoluciones();
 app.MapAdmin();
 
 app.Run();
