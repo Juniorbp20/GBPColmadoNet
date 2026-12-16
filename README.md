@@ -26,6 +26,7 @@ La estructura del proyecto sigue un patrón de Arquitectura Multinivel (N-Tier),
 # **Estructura de la Solución**
 ```Plaintext
 GBPColmadoNet/
+├── GBPColmadoNet.Android/        (App Android en Kotlin + Jetpack Compose)
 ├── GBPColmadoNet.Api/            (Servidor para apps: Android, web)
 │   ├── Endpoints/                <-- Rutas: estado, login, productos, ventas, panel, reportes
 │   └── Seguridad/                <-- Tokens de sesión (JWT) y roles
@@ -158,11 +159,32 @@ Queda escuchando en el puerto 5080 de todas las tarjetas de red: desde un teléf
 
 Las demás rutas piden el token en la cabecera `Authorization: Bearer <token>`. En una venta, la app solo manda el producto y la cantidad. El precio y el ITBIS los pone el servidor, y la venta queda a nombre del usuario del token.
 
+# App Android
+`GBPColmadoNet.Android` es la app para el teléfono, en Kotlin con Jetpack Compose. Trabaja siempre contra la API: no guarda ventas ni productos en el teléfono, y si pierde el servidor se bloquea hasta que vuelva.
+
+- **Servidor:** se escribe la dirección de la API (por ejemplo `192.168.1.10`; si no se pone puerto, usa el 5080) y la app comprueba que el servidor y la base respondan.
+- **Inicio de sesión** con los usuarios del programa. Pueden entrar Administrador y Cajero.
+- **Venta rápida:** buscar por nombre o código, escanear con la cámara, venta por peso (botones ¼ a 2 lb y por monto RD$), carrito, cobro en efectivo con cambio o a crédito a un cliente.
+- **Panel** (administrador): ventas y ganancia del día, fiados pendientes y stock crítico.
+
+**Instalar el APK:** descárguelo de la sección [Releases](https://github.com/Juniorbp20/GBPColmadoNet/releases) en el teléfono, ábralo y permita "instalar apps de origen desconocido". El teléfono debe estar en el mismo Wi-Fi que la PC de la API.
+
+**Compilarla:** abra la carpeta `GBPColmadoNet.Android` en Android Studio y pulse Run con el teléfono conectado por USB (con la depuración USB activada). Desde la consola:
+
+```powershell
+cd GBPColmadoNet.Android
+.\gradlew.bat assembleRelease
+```
+
+El APK queda en `app/build/outputs/apk/release/app-release.apk`. Está firmado con la clave de depuración de la PC que lo compila: sirve para instalarlo directo, pero para publicarlo en Play Store hay que firmarlo con una clave propia.
+
 # Pruebas
 El proyecto `GBPColmadoNet.Tests` tiene 273 pruebas automáticas (xUnit, con una base de datos en memoria) que cubren los servicios: ventas, venta por peso, inventario y kardex, conteo a ciegas, paquetes, stock mínimo, importación y exportación, fiados y abonos, respaldos, panel principal, reportes y la API (inicio de sesión, permisos por rol y ventas). Para correrlas:
 
 ```powershell
 dotnet test
 ```
+
+La app Android tiene sus propias pruebas de las cuentas del carrito y la venta por peso (`.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`).
 
 

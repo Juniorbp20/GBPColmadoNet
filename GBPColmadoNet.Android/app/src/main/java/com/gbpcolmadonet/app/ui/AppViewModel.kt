@@ -1,0 +1,229 @@
+package com.gbpcolmadonet.app.ui
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.gbpcolmadonet.app.datos.Ajustes
+import com.gbpcolmadonet.app.datos.ApiCliente
+import com.gbpcolmadonet.app.datos.Cliente
+import com.gbpcolmadonet.app.datos.LineaVenta
+import com.gbpcolmadonet.app.datos.Panel
+import com.gbpcolmadonet.app.datos.Producto
+import com.gbpcolmadonet.app.datos.Rechazo
+import com.gbpcolmadonet.app.datos.Sesion
+import com.gbpcolmadonet.app.datos.SesionVencida
+import com.gbpcolmadonet.app.datos.SinConexion
+import com.gbpcolmadonet.app.datos.SolicitudVenta
+import com.gbpcolmadonet.app.datos.TiposPago
+import com.gbpcolmadonet.app.datos.VentaRegistrada
+import com.gbpcolmadonet.app.logica.Carrito
+import com.gbpcolmadonet.app.logica.cantidad
+import com.gbpcolmadonet.app.logica.errorCantidad
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.math.BigDecimal
+
+enum class Pantalla { Servidor, Login, Venta, Panel }
+
+/**
+ * Todo el estado de la app. La app solo funciona conectada: si en cualquier momento el servidor
+ * (o su base de datos) deja de responder, se bloquea con el aviso de "Sin conexión" hasta que vuelva.
+ */
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    private val ajustes = Ajustes(app)
+    private var api: ApiCliente? = null
+    private var vigilancia: Job? = null
+    private var busqueda: Job? = null
+
+    var pantalla by mutableStateOf(Pantalla.Servidor); private set
+    var ocupado by mutableStateOf(false); private set
+    var error by mutableStateOf<String?>(null)
+    /** Mensaje del bloqueo por falta de conexión (null = conectado). */
+    var sinConexion by mutableStateOf<String?>(null); private set
+
+    var servidor by mutableStateOf(ajustes.servidor)
+    var usuario by mutableStateOf(ajustes.ultimoUsuario)
+    var sesion by mutableStateOf<Sesion?>(null); private set
+
+    // Venta
+    var textoBusqueda by mutableStateOf(""); private set
+    var resultados by mutableStateOf<List<Producto>>(emptyList()); private set
+    var carrito by mutableStateOf(Carrito()); private set
+    var productoElegido by mutableStateOf<Producto?>(null)
+    var cobrando by mutableStateOf(false)
+    var clientes by mutableStateOf<List<Cliente>>(emptyList()); private set
+    var ventaHecha by mutableStateOf<VentaRegistrada?>(null)
+
+    var panel by mutableStateOf<Panel?>(null); private set
+
+    init {
+        // Si ya hay un servidor guardado, se prueba de una vez.
+        if (servidor.isNotBlank()) conectar()
+    }
+
+    // ---------- Servidor y sesión ----------
+
+    fun conectar() {
+        val base = ApiCliente.direccion(servidor)
+        if (base == null) { error = "Escriba la dirección del servidor, por ejemplo 192.168.1.10:5080."; return }
+        tarea {
+            val cliente = ApiCliente(base)
+            cliente.estado()
+            api = cliente
+            ajustes.servidor = servidor.trim()
+            sinConexion = null
+            pantalla = Pantalla.Login
+        }
+    }
+
+    fun cambiarServidor() {
+        cerrarSesion()
+        sinConexion = null
+        pantalla = Pantalla.Servidor
+    }
+
+    fun iniciarSesion(contrasena: String) {
+        val cliente = api ?: return cambiarServidor()
+        if (usuario.isBlank() || contrasena.isEmpty()) { error = "Escriba el usuario y la contraseña."; return }
+        tarea {
+            val s = cliente.login(usuario.trim(), contrasena)
+            ajustes.ultimoUsuario = usuario.trim()
+            sesion = s
+            carrito = Carrito()
+            pantalla = if (s.puedeVender) Pantalla.Venta else if (s.esAdmin) Pantalla.Panel else {
+                cliente.token = null
+                sesion = null
+                throw Rechazo("La app es para vender: el usuario ${s.usuario} (${s.rol}) no puede vender.")
+            }
+            vigilar()
+        }
+    }
+
+    fun cerrarSesion() {
+        vigilancia?.cancel()
+        api?.token = null
+        sesion = null
+        carrito = Carrito()
+        resultados = emptyList()
+        textoBusqueda = ""
+        panel = null
+        if (pantalla != Pantalla.Servidor) pantalla = Pantalla.Login
+    }
+
+    fun ir(p: Pantalla) {
+        pantalla = p
+        if (p == Pantalla.Panel) cargarPanel()
+    }
+
+    /** Cada 20 segundos confirma que el servidor y la base siguen ahí. */
+    private fun vigilar() {
+        vigilancia?.cancel()
+        vigilancia = viewModelScope.launch {
+            while (isActive) {
+                delay(20_000)
+                try {
+                    api?.estado()
+                    sinConexion = null
+                } catch (e: SinConexion) {
+                    sinConexion = e.message
+                } catch (_: Exception) { }
+            }
+        }
+    }
+
+    fun reintentarConexion() = tarea {
+        api?.estado() ?: return@tarea cambiarServidor()
+        sinConexion = null
+    }
+
+    // ---------- Venta ----------
+
+    fun buscar(texto: String) {
+        textoBusqueda = texto
+        busqueda?.cancel()
+        if (texto.isBlank()) { resultados = emptyList(); return }
+        busqueda = viewModelScope.launch {
+            delay(300) // esperar a que termine de escribir
+            llamar { resultados = api!!.buscarProductos(texto.trim()) }
+        }
+    }
+
+    /** Código leído con la cámara o escrito: si existe, se abre para elegir la cantidad. */
+    fun buscarCodigo(codigo: String) = tarea {
+        val p = api!!.productoPorCodigo(codigo)
+        if (p == null) error = "No hay un producto activo con el código $codigo."
+        else productoElegido = p
+    }
+
+    fun agregar(p: Producto, cantidad: BigDecimal?): Boolean {
+        errorCantidad(p, cantidad)?.let { error = it; return false }
+        val total = carrito.cantidadDe(p.productoId) + cantidad!!
+        if (total > p.stock) {
+            error = "Stock insuficiente de \"${p.nombre}\": hay ${p.stock.cantidad()} y lleva ${total.cantidad()}."
+            return false
+        }
+        carrito = carrito.agregar(p, cantidad)
+        productoElegido = null
+        return true
+    }
+
+    fun quitar(indice: Int) { carrito = carrito.quitar(indice) }
+
+    fun abrirCobro() {
+        if (carrito.vacio) return
+        cobrando = true
+        if (clientes.isEmpty()) viewModelScope.launch { llamar { clientes = api!!.clientes() } }
+    }
+
+    fun cobrar(credito: Boolean, montoRecibido: BigDecimal?, clienteId: Int?) {
+        val recibido = montoRecibido ?: BigDecimal.ZERO
+        if (!credito && recibido < carrito.total) { error = "El dinero recibido no cubre el total."; return }
+        if (credito && clienteId == null) { error = "Elija el cliente para vender a crédito."; return }
+        tarea {
+            ventaHecha = api!!.vender(SolicitudVenta(
+                lineas = carrito.lineas.map { LineaVenta(it.producto.productoId, it.cantidad) },
+                tipoPago = if (credito) TiposPago.CREDITO else TiposPago.EFECTIVO,
+                clienteId = if (credito) clienteId else null,
+                montoRecibido = recibido,
+            ))
+            cobrando = false
+            carrito = Carrito()
+            resultados = emptyList()
+            textoBusqueda = ""
+        }
+    }
+
+    // ---------- Panel ----------
+
+    fun cargarPanel() = tarea { panel = api!!.panel() }
+
+    // ---------- Manejo común de errores ----------
+
+    private fun tarea(bloque: suspend () -> Unit) {
+        if (ocupado) return
+        viewModelScope.launch {
+            ocupado = true
+            try { llamar(bloque) } finally { ocupado = false }
+        }
+    }
+
+    private suspend fun llamar(bloque: suspend () -> Unit) {
+        try {
+            bloque()
+        } catch (e: SinConexion) {
+            if (pantalla == Pantalla.Servidor) error = e.message else sinConexion = e.message
+        } catch (e: SesionVencida) {
+            cerrarSesion()
+            error = e.message
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            error = e.message ?: "Ocurrió un error."
+        }
+    }
+}
