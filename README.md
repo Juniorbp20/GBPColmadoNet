@@ -186,11 +186,13 @@ cd GBPColmadoNet.Android
 
 El APK queda en `app/build/outputs/apk/release/app-release.apk`. Está firmado con la clave de depuración de la PC que lo compila: sirve para instalarlo directo, pero para publicarlo en Play Store hay que firmarlo con una clave propia.
 
-**Publicar una versión (Release automático):** el flujo `.github/workflows/android-release.yml` compila la app, corre sus pruebas y publica el APK en [Releases](https://github.com/Juniorbp20/GBPColmadoNet/releases) cada vez que se sube una etiqueta `android-vX.Y.Z`:
+**Publicar una versión (Release automático):** el flujo `.github/workflows/android-release.yml` publica solo. Cada vez que llega a `master` un cambio de la app, lee `versionName`; si esa versión todavía no tiene Release, corre las pruebas, compila el APK firmado, crea la etiqueta `android-vX.Y.Z` y publica el Release. Si la versión ya está publicada, no hace nada. Para sacar una versión nueva:
 
-1. Suba `versionCode` y `versionName` en `GBPColmadoNet.Android/app/build.gradle.kts`. Si no coinciden con la etiqueta, el flujo se detiene.
+1. Suba `versionCode` (+1) y `versionName` en `GBPColmadoNet.Android/app/build.gradle.kts`.
 2. Escriba las notas en `GBPColmadoNet.Android/notas-version/X.Y.Z.md` (opcional; sin ellas GitHub las arma con los PR fusionados).
-3. Etiquete y suba: `git tag android-v1.2.0` y `git push origin android-v1.2.0`.
+3. Fusione el PR. No hace falta crear etiquetas: en unos minutos aparece el Release y los teléfonos reciben el aviso de actualización.
+
+También puede ejecutarse a mano desde Actions → "Android - Publicar Release" → Run workflow, o subiendo una etiqueta `android-vX.Y.Z` (debe coincidir con `versionName`).
 
 **Actualización automática en los teléfonos:** desde la 1.1.1, la app revisa los Releases `android-v*` de este repositorio cada vez que se abre (como mucho cada 30 minutos). Si hay una versión más nueva con su APK, muestra las notas y, al tocar **Actualizar**, lo descarga y abre el instalador de Android (el usuario confirma; la primera vez Android pide permitir "instalar apps desconocidas"). Los Releases en borrador o marcados como preliminares no se ofrecen. Para que se instale encima, el APK debe ir firmado con la misma clave del colmado.
 
