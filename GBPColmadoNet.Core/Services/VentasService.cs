@@ -216,6 +216,8 @@ namespace GBPColmadoNet.Core.Services
         {
             return await context.Ventas
                 .Include(v => v.Cliente)
+                .Include(v => v.Usuario)
+                .Include(v => v.CuentasPorCobrars)
                 .Include(v => v.VentasDetalles)
                     .ThenInclude(vd => vd.Producto)
                 .AsNoTracking()
