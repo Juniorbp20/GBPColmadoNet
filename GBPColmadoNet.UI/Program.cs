@@ -42,33 +42,47 @@ static class Program
 
         MigrarContrasenasEnTextoPlano();
 
-        var loginForm = ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.LoginForm.LoginForm>();
-        if (loginForm.ShowDialog() == DialogResult.OK)
+        // Cerrar sesión o guardar el cuadre vuelve al login; cerrar el login o la ventana principal (X) sale.
+        while (IniciarSesion())
         {
-            InitializePermissions();
-
-            var cierreCajaService = ServiceProvider.GetRequiredService<CierreCajaService>();
-            var currentUser = SessionManager.CurrentUser;
-
-            if (currentUser != null && (currentUser.Rol == "Admin" || currentUser.Rol == "Cajero"))
+            bool volverAlLogin;
+            using (var principal = ServiceProvider.GetRequiredService<MainForm>())
             {
-                var cajaAbierta = cierreCajaService.ObtenerCajaAbiertaAsync(currentUser.UsuarioId).Result;
-                if (cajaAbierta == null)
-                {
-                    var aperturaForm = ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.Ventas.AperturaCajaForm>();
-                    if (aperturaForm.ShowDialog() != DialogResult.OK)
-                    {
-                        Application.Exit();
-                        return;
-                    }
-                }
+                Application.Run(principal);
+                volverAlLogin = principal.VolverAlLogin;
+            }
+            SessionManager.Logout();
+            if (!volverAlLogin) break;
+        }
+    }
+
+    /// <summary>
+    /// Muestra el login y, si el usuario es de caja y no tiene caja abierta, la apertura.
+    /// Devuelve false si se cerró el login (salir del programa).
+    /// </summary>
+    private static bool IniciarSesion()
+    {
+        while (true)
+        {
+            using (var loginForm = ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.LoginForm.LoginForm>())
+            {
+                if (loginForm.ShowDialog() != DialogResult.OK) return false;
             }
 
-            Application.Run(ServiceProvider.GetRequiredService<MainForm>());
-        }
-        else
-        {
-            Application.Exit();
+            InitializePermissions();
+
+            var currentUser = SessionManager.CurrentUser;
+            if (currentUser == null || (currentUser.Rol != "Admin" && currentUser.Rol != "Cajero")) return true;
+
+            var cierreCajaService = ServiceProvider.GetRequiredService<CierreCajaService>();
+            var cajaAbierta = Task.Run(() => cierreCajaService.ObtenerCajaAbiertaAsync(currentUser.UsuarioId)).GetAwaiter().GetResult();
+            if (cajaAbierta != null) return true;
+
+            using var aperturaForm = ServiceProvider.GetRequiredService<GBPColmadoNet.UI.Forms.Ventas.AperturaCajaForm>();
+            if (aperturaForm.ShowDialog() == DialogResult.OK) return true;
+
+            // Sin abrir caja no se puede vender: vuelve al login (otro usuario puede entrar).
+            SessionManager.Logout();
         }
     }
 
