@@ -59,5 +59,29 @@ namespace GBPColmadoNet.Tests
             l.Stop();
             Assert.False(await ServidorApp.EstaEncendidoAsync(puertoLibre));
         }
+
+        [Fact]
+        public void BuscarApi_PrefiereElNombreNuevoYAceptaElAnterior()
+        {
+            string carpeta = Path.Combine(Path.GetTempPath(), "CuadraApi_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(carpeta);
+                // Sin servidor: devuelve el nombre nuevo, para avisar que falta.
+                Assert.Equal(Path.Combine(carpeta, "CuadraPOS.Servidor.exe"), ServidorApp.BuscarApi(carpeta));
+
+                // Instalación anterior a la 1.2.0: solo está el nombre viejo.
+                File.WriteAllText(Path.Combine(carpeta, "GBPColmadoNet.Api.exe"), "");
+                Assert.Equal(Path.Combine(carpeta, "GBPColmadoNet.Api.exe"), ServidorApp.BuscarApi(carpeta));
+
+                // Al descomprimir la 1.2.0 encima quedan los dos: se usa el nuevo.
+                File.WriteAllText(Path.Combine(carpeta, "CuadraPOS.Servidor.exe"), "");
+                Assert.Equal(Path.Combine(carpeta, "CuadraPOS.Servidor.exe"), ServidorApp.BuscarApi(carpeta));
+            }
+            finally
+            {
+                Directory.Delete(carpeta, recursive: true);
+            }
+        }
     }
 }

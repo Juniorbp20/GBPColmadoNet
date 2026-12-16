@@ -7,9 +7,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <!-- Publicada para Windows corre sin ventana: el programa de escritorio la enciende en segundo plano. -->
+  <!-- Publicada para Windows corre sin ventana: el programa de escritorio la enciende en segundo plano.
+       Se llama CuadraPOS.Servidor.exe; al compilar sin runtime (pruebas, dotnet run) conserva su nombre de proyecto. -->
   <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
     <OutputType>WinExe</OutputType>
+    <AssemblyName>CuadraPOS.Servidor</AssemblyName>
+    <Product>Cuadra POS - Servidor</Product>
   </PropertyGroup>
 
   <ItemGroup>

@@ -32,11 +32,11 @@ jobs:
 
       - name: Publicar proyecto Windows Forms
         # Al igual que antes, ajusta la ruta a tu .csproj
-        run: dotnet publish "GBPColmadoNet.Ui/GBPColmadoNet.Ui.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish_output -p:Version=${{ steps.version.outputs.version }}
+        run: dotnet publish "GBPColmadoNet.Ui/GBPColmadoNet.Ui.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o ./publish_output -p:Version=${{ steps.version.outputs.version }}
 
       - name: Publicar el servidor para la app Android
         # Va en la carpeta Api junto al programa: Configuración → "Servidor para la app Android" lo enciende.
-        run: dotnet publish "GBPColmadoNet.Api/GBPColmadoNet.Api.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish_output/Api
+        run: dotnet publish "GBPColmadoNet.Api/GBPColmadoNet.Api.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o ./publish_output/Api -p:Version=${{ steps.version.outputs.version }}
 
       - name: Comprimir artefactos de publicación
         run: Compress-Archive -Path ./publish_output/* -DestinationPath ./CuadraPOS-Windows-${{ github.ref_name }}.zip

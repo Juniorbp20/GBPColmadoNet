@@ -29,8 +29,16 @@ namespace GBPColmadoNet.UI.Services
         {
             _cadenaConexion = cadenaConexion;
             _claveInicio = claveInicio;
-            RutaApi = rutaApi ?? Path.Combine(AppContext.BaseDirectory, "Api", "GBPColmadoNet.Api.exe");
+            RutaApi = rutaApi ?? BuscarApi(Path.Combine(AppContext.BaseDirectory, "Api"));
         }
+
+        /// <summary>Nombre del servidor desde la 1.2.0 (Cuadra POS) y el de las versiones anteriores.</summary>
+        public static readonly string[] NombresApi = { "CuadraPOS.Servidor.exe", "GBPColmadoNet.Api.exe" };
+
+        /// <summary>El servidor que haya en la carpeta: primero el nombre nuevo; si no hay ninguno, el nuevo (para avisar que falta).</summary>
+        public static string BuscarApi(string carpeta) =>
+            NombresApi.Select(n => Path.Combine(carpeta, n)).FirstOrDefault(File.Exists)
+            ?? Path.Combine(carpeta, NombresApi[0]);
 
         public string RutaApi { get; }
 
