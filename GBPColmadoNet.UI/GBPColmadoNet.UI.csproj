@@ -3,6 +3,9 @@
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net10.0-windows</TargetFramework>
+		<!-- El ejecutable se llama CuadraPOS.exe; los namespaces y recursos siguen como GBPColmadoNet.UI. -->
+		<AssemblyName>CuadraPOS</AssemblyName>
+		<RootNamespace>GBPColmadoNet.UI</RootNamespace>
 		<Product>Cuadra POS</Product>
 		<AssemblyTitle>Cuadra POS</AssemblyTitle>
 		<Version>1.2.0</Version>
