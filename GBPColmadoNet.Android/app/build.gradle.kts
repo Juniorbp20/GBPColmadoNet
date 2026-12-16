@@ -21,13 +21,27 @@ android {
         versionName = "1.1.0"
     }
 
+    // Clave propia del colmado, si se da por variables de entorno (la usa el flujo de GitHub Actions).
+    // Con la misma clave, cada versión nueva se instala encima de la anterior sin desinstalar.
+    val almacen = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
+    signingConfigs {
+        if (almacen != null) {
+            create("colmado") {
+                storeFile = file(almacen)
+                storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
             // Sin R8: el APK optimizado se cerraba al abrir. Así lleva el mismo código que se prueba.
             isMinifyEnabled = false
-            // Firma de prueba para poder instalar el APK de release sin crear un almacén de claves.
-            // Para publicar en Play Store hay que firmarlo con una clave propia.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sin clave propia se firma con la de depuración de la PC que compila: sirve para instalarlo
+            // directo, pero cada PC tiene la suya y un APK no se instala encima de otro de otra PC.
+            signingConfig = signingConfigs.getByName(if (almacen != null) "colmado" else "debug")
         }
     }
     compileOptions {

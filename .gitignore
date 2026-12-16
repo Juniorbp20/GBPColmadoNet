@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Clave de firma de la app Android: nunca al repositorio
+*.jks
+*.keystore

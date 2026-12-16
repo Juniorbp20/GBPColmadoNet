@@ -178,6 +178,21 @@ cd GBPColmadoNet.Android
 
 El APK queda en `app/build/outputs/apk/release/app-release.apk`. Está firmado con la clave de depuración de la PC que lo compila: sirve para instalarlo directo, pero para publicarlo en Play Store hay que firmarlo con una clave propia.
 
+**Publicar una versión (Release automático):** el flujo `.github/workflows/android-release.yml` compila la app, corre sus pruebas y publica el APK en [Releases](https://github.com/Juniorbp20/GBPColmadoNet/releases) cada vez que se sube una etiqueta `android-vX.Y.Z`:
+
+1. Suba `versionCode` y `versionName` en `GBPColmadoNet.Android/app/build.gradle.kts`. Si no coinciden con la etiqueta, el flujo se detiene.
+2. Escriba las notas en `GBPColmadoNet.Android/notas-version/X.Y.Z.md` (opcional; sin ellas GitHub las arma con los PR fusionados).
+3. Etiquete y suba: `git tag android-v1.2.0` y `git push origin android-v1.2.0`.
+
+**Clave de firma del colmado (una sola vez):** para que cada versión se instale encima de la anterior, todas deben firmarse con la misma clave. Créela en la PC y guárdela en un lugar seguro: si se pierde, los teléfonos tendrán que desinstalar la app para instalar la siguiente versión.
+
+```powershell
+keytool -genkeypair -keystore colmado.jks -alias colmado -keyalg RSA -keysize 2048 -validity 10000
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("colmado.jks")) | Set-Clipboard
+```
+
+Luego, en GitHub: Settings → Secrets and variables → Actions → New repository secret, cree `ANDROID_KEYSTORE_BASE64` (lo copiado), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`colmado`) y `ANDROID_KEY_PASSWORD`. Sin esos secretos el flujo publica igual, pero firmado con una clave de prueba distinta cada vez. Nunca suba `colmado.jks` al repositorio.
+
 # Pruebas
 El proyecto `GBPColmadoNet.Tests` tiene 273 pruebas automáticas (xUnit, con una base de datos en memoria) que cubren los servicios: ventas, venta por peso, inventario y kardex, conteo a ciegas, paquetes, stock mínimo, importación y exportación, fiados y abonos, respaldos, panel principal, reportes y la API (inicio de sesión, permisos por rol y ventas). Para correrlas:
 
