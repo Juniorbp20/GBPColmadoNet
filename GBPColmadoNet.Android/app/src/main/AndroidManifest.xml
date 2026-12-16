@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Para saber la IP del teléfono en el Wi-Fi y buscar el servidor en esa red. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 17+: sin este permiso la app no puede conectarse a la PC en el Wi-Fi del negocio. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Para instalar las actualizaciones de la app que se descargan de GitHub (Android pide confirmar). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!--
       usesCleartextTraffic: permite http:// para hablar con la API en la red local
@@ -25,6 +29,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Entrega el APK descargado al instalador de Android. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/archivos" />
+        </provider>
 
         <!-- Lector de códigos de barras de Google Play services: se descarga solo la primera vez. -->
         <meta-data

@@ -192,6 +192,8 @@ El APK queda en `app/build/outputs/apk/release/app-release.apk`. Está firmado c
 2. Escriba las notas en `GBPColmadoNet.Android/notas-version/X.Y.Z.md` (opcional; sin ellas GitHub las arma con los PR fusionados).
 3. Etiquete y suba: `git tag android-v1.2.0` y `git push origin android-v1.2.0`.
 
+**Actualización automática en los teléfonos:** desde la 1.1.1, la app revisa los Releases `android-v*` de este repositorio cada vez que se abre (como mucho cada 30 minutos). Si hay una versión más nueva con su APK, muestra las notas y, al tocar **Actualizar**, lo descarga y abre el instalador de Android (el usuario confirma; la primera vez Android pide permitir "instalar apps desconocidas"). Los Releases en borrador o marcados como preliminares no se ofrecen. Para que se instale encima, el APK debe ir firmado con la misma clave del colmado.
+
 **Clave de firma del colmado (una sola vez):** para que cada versión se instale encima de la anterior, todas deben firmarse con la misma clave. Créela en la PC y guárdela en un lugar seguro: si se pierde, los teléfonos tendrán que desinstalar la app para instalar la siguiente versión.
 
 ```powershell
@@ -208,6 +210,6 @@ El proyecto `GBPColmadoNet.Tests` tiene 273 pruebas automáticas (xUnit, con una
 dotnet test
 ```
 
-La app Android tiene sus propias pruebas: las cuentas del carrito, la venta por peso, la búsqueda del servidor en la red y que la app abra sin cerrarse en Android 8, 11, 14 y 16 (con Robolectric, sin teléfono). Se corren con `.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`.
+La app Android tiene sus propias pruebas: las cuentas del carrito, la venta por peso, la búsqueda del servidor en la red, el permiso de red local de Android 17, la actualización desde GitHub y que la app abra sin cerrarse en Android 8, 11, 14 y 16 (con Robolectric, sin teléfono). Se corren con `.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`.
 
 

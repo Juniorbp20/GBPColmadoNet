@@ -6,12 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.gbpcolmadonet.app.datos.Actualizacion
+import com.gbpcolmadonet.app.datos.Actualizador
 import com.gbpcolmadonet.app.datos.Ajustes
 import com.gbpcolmadonet.app.datos.ApiCliente
 import com.gbpcolmadonet.app.datos.BuscadorServidores
 import com.gbpcolmadonet.app.datos.Cliente
 import com.gbpcolmadonet.app.datos.LineaVenta
 import com.gbpcolmadonet.app.datos.Panel
+import com.gbpcolmadonet.app.datos.PermisoRedLocal
 import com.gbpcolmadonet.app.datos.Producto
 import com.gbpcolmadonet.app.datos.Rechazo
 import com.gbpcolmadonet.app.datos.Sesion
@@ -28,6 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
 import java.math.BigDecimal
 
 enum class Pantalla { Servidor, Login, Venta, Panel }
@@ -71,14 +75,75 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Qué pasó en la última búsqueda, para explicarlo en pantalla (null = no se ha buscado). */
     var avisoBusqueda by mutableStateOf<String?>(null); private set
 
+    // Actualización de la app desde los Releases de GitHub
+    private val actualizador = Actualizador(app)
+    private var ultimaRevision = 0L
+    /** Versión nueva disponible (null = la app está al día o el usuario dijo "Más tarde"). */
+    var actualizacion by mutableStateOf<Actualizacion?>(null); private set
+    /** Avance de la descarga, 0..1 (null = no se está descargando). */
+    var avanceDescarga by mutableStateOf<Float?>(null); private set
+    /** APK ya descargado, listo para abrir el instalador. */
+    var apkListo by mutableStateOf<File?>(null); private set
+    val versionApp get() = actualizador.versionActual
+
+    /** Se llama cada vez que la app pasa al frente; consulta GitHub como mucho cada 30 minutos. */
+    fun revisarActualizacion(forzar: Boolean = false) {
+        val ahora = System.currentTimeMillis()
+        if (!forzar && ahora - ultimaRevision < 30 * 60_000L) return
+        if (avanceDescarga != null || apkListo != null) return
+        ultimaRevision = ahora
+        viewModelScope.launch {
+            // Sin internet no se molesta al usuario: se vuelve a intentar la próxima vez.
+            runCatching { actualizador.buscar() }.onSuccess { actualizacion = it }
+        }
+    }
+
+    fun descargarActualizacion() {
+        val a = actualizacion ?: return
+        if (avanceDescarga != null) return
+        avanceDescarga = 0f
+        viewModelScope.launch {
+            try {
+                apkListo = actualizador.descargar(a) { avanceDescarga = it }
+            } catch (e: Exception) {
+                error = "No se pudo descargar la actualización. Revise el internet e intente de nuevo."
+            } finally {
+                avanceDescarga = null
+            }
+        }
+    }
+
+    fun posponerActualizacion() {
+        actualizacion = null
+        apkListo = null
+    }
+
+    /** Android 17+: falta el permiso de red local, sin el cual no se ve la PC del negocio. */
+    var faltaPermisoRed by mutableStateOf(PermisoRedLocal.falta(app)); private set
+
     init {
-        // Si ya hay un servidor guardado, se prueba de una vez; si no, se busca en la red.
+        // Sin el permiso de red local se espera a que el usuario responda el diálogo (ver permisoRedRespondido).
+        if (!faltaPermisoRed) arrancar()
+    }
+
+    /** Si ya hay un servidor guardado, se prueba de una vez; si no, se busca en la red. */
+    private fun arrancar() {
         if (servidor.isNotBlank()) conectar() else buscarServidores()
+    }
+
+    /** Respuesta del diálogo del permiso de red local (o de volver de los Ajustes del teléfono). */
+    fun permisoRedRespondido(concedido: Boolean) {
+        val faltaba = faltaPermisoRed
+        faltaPermisoRed = !concedido
+        if (concedido && faltaba) {
+            avisoBusqueda = null
+            if (pantalla == Pantalla.Servidor) arrancar()
+        }
     }
 
     /** Recorre la red Wi-Fi buscando la API. Cada servidor aparece en la lista apenas responde. */
     fun buscarServidores() {
-        if (buscandoServidores) return
+        if (buscandoServidores || faltaPermisoRed) return
         servidoresEncontrados = emptyList()
         avisoBusqueda = null
         buscandoServidores = true

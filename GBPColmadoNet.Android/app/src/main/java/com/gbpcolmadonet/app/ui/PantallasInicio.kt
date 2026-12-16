@@ -1,5 +1,8 @@
 package com.gbpcolmadonet.app.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.HorizontalDivider
@@ -37,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,10 +67,10 @@ private fun Portada(subtitulo: String, contenido: @Composable ColumnScope.() -> 
 }
 
 @Composable
-fun PantallaServidor(vm: AppViewModel) {
+fun PantallaServidor(vm: AppViewModel, pedirPermisoRed: () -> Unit = {}) {
     Portada("Ventas, inventario y caja en un solo lugar") {
         Text("Conectar con el servidor", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        ServidoresEnLaRed(vm)
+        if (vm.faltaPermisoRed) AvisoPermisoRed(pedirPermisoRed) else ServidoresEnLaRed(vm)
         HorizontalDivider()
         Text(
             "O escriba la dirección de la PC donde corre la API (la ve con ipconfig) o la del servidor en la nube. " +
@@ -81,6 +85,28 @@ fun PantallaServidor(vm: AppViewModel) {
             keyboardActions = KeyboardActions(onGo = { vm.conectar() }),
         )
         BotonPrincipal("Conectar", vm.ocupado) { vm.conectar() }
+    }
+}
+
+/** Android 17+: sin el permiso de red local la app no puede ver la PC del negocio. */
+@Composable
+private fun AvisoPermisoRed(pedirPermisoRed: () -> Unit) {
+    val contexto = LocalContext.current
+    OutlinedCard(shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Permita el acceso a la red local", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(
+                "Este teléfono pide permiso para que la app se conecte a la PC del negocio en el Wi-Fi. " +
+                    "Sin él no se puede buscar ni conectar con el servidor.",
+                color = Colores.TextoTenue, fontSize = 14.sp,
+            )
+            Button(onClick = pedirPermisoRed, modifier = Modifier.fillMaxWidth()) { Text("Permitir") }
+            TextButton(onClick = {
+                contexto.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", contexto.packageName, null))
+                )
+            }) { Text("Si no aparece el aviso, ábralo en los Ajustes de la app > Permisos") }
+        }
     }
 }
 
