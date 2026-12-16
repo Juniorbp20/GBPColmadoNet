@@ -17,16 +17,14 @@ android {
         applicationId = "com.gbpcolmadonet.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     buildTypes {
         release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            // Sin R8: el APK optimizado se cerraba al abrir. Así lleva el mismo código que se prueba.
+            isMinifyEnabled = false
             // Firma de prueba para poder instalar el APK de release sin crear un almacén de claves.
             // Para publicar en Play Store hay que firmarlo con una clave propia.
             signingConfig = signingConfigs.getByName("debug")
@@ -36,6 +34,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Robolectric necesita los recursos para abrir la app en las pruebas.
+    testOptions { unitTests.isIncludeAndroidResources = true }
     buildFeatures {
         compose = true
     }
@@ -55,4 +55,9 @@ dependencies {
     implementation(libs.play.services.code.scanner)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric) {
+        // Runtime nativo (SQLite, gráficos): la app no lo usa y pesa mucho.
+        exclude(group = "org.robolectric", module = "nativeruntime-dist-compat")
+    }
+    testImplementation(libs.androidx.test.core)
 }

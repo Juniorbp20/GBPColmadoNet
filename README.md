@@ -185,6 +185,6 @@ El proyecto `GBPColmadoNet.Tests` tiene 273 pruebas automáticas (xUnit, con una
 dotnet test
 ```
 
-La app Android tiene sus propias pruebas de las cuentas del carrito y la venta por peso (`.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`).
+La app Android tiene sus propias pruebas: las cuentas del carrito, la venta por peso y que la app abra sin cerrarse en Android 8, 11, 14 y 16 (con Robolectric, sin teléfono). Se corren con `.\gradlew.bat testDebugUnitTest` dentro de `GBPColmadoNet.Android`.
 
 
