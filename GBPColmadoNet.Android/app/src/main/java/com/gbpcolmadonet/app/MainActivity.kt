@@ -34,6 +34,7 @@ import com.gbpcolmadonet.app.datos.PermisoRedLocal
 import com.gbpcolmadonet.app.ui.AppViewModel
 import com.gbpcolmadonet.app.ui.BloqueoSinConexion
 import com.gbpcolmadonet.app.ui.Colores
+import com.gbpcolmadonet.app.ui.DialogoActualizacion
 import com.gbpcolmadonet.app.ui.Pantalla
 import com.gbpcolmadonet.app.ui.PantallaLogin
 import com.gbpcolmadonet.app.ui.PantallaPanel
@@ -58,6 +59,8 @@ fun App(vm: AppViewModel) {
     // Al volver de los Ajustes del teléfono se revisa si ya lo concedieron.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (vm.faltaPermisoRed && !PermisoRedLocal.falta(contexto)) vm.permisoRedRespondido(true)
+        // Cada vez que la app vuelve al frente se revisa si hay versión nueva en GitHub.
+        vm.revisarActualizacion()
     }
 
     LaunchedEffect(vm.error) {
@@ -74,6 +77,7 @@ fun App(vm: AppViewModel) {
             }
         }
         vm.sinConexion?.let { if (vm.pantalla != Pantalla.Servidor) BloqueoSinConexion(it, vm) }
+        DialogoActualizacion(vm)
     }
 
     // Atrás desde el panel vuelve a la venta; desde la venta no cierra la sesión por accidente.
