@@ -2,7 +2,7 @@ using GBPColmadoNet.Data.Context;
 using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     /// <summary>Totales del período. "Vendido" es lo que pagaron los clientes (con ITBIS y descuentos).</summary>
     public sealed record ResumenReporte(

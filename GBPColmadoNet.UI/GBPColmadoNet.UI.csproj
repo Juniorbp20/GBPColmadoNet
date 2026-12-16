@@ -15,6 +15,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- Los servicios viven en GBPColmadoNet.Core, compartidos con la API. -->
+		<Using Include="GBPColmadoNet.Core.Services" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Compile Remove="GBPColmadoNet.Data\**\*.cs;GBPColmadoNet.Tests\**\*.cs" />
 		<EmbeddedResource Remove="GBPColmadoNet.Data\**\*;GBPColmadoNet.Tests\**\*" />
 		<None Remove="GBPColmadoNet.Data\**\*;GBPColmadoNet.Tests\**\*" />
@@ -38,6 +43,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\GBPColmadoNet.Data\GBPColmadoNet.Data.csproj" />
+	  <ProjectReference Include="..\GBPColmadoNet.Core\GBPColmadoNet.Core.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

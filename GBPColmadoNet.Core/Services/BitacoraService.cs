@@ -4,7 +4,7 @@ using GBPColmadoNet.Data.Models;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     public class BitacoraService(ColmadoContext context
         ) : IService<Bitacora, int>

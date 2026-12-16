@@ -1,6 +1,6 @@
 using GBPColmadoNet.Data.Models;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     public static class SessionManager
     {

@@ -5,7 +5,7 @@ using GBPColmadoNet.Data.Context;
 using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     /// <summary>Una fila del archivo, ya leída y revisada. Los campos vacíos quedan en null.</summary>
     public sealed class FilaInventario
@@ -42,7 +42,7 @@ namespace GBPColmadoNet.UI.Services
     /// actualiza los datos de los que ya existen por código, sin tocar su stock: el stock de un
     /// producto existente solo cambia con entradas, salidas y ventas.
     /// </summary>
-    public class InventarioArchivoService(ColmadoContext context)
+    public class InventarioArchivoService(ColmadoContext context, IUsuarioActual? usuarioActual = null)
     {
         public const string NotaImportacion = "Importado de archivo";
 
@@ -411,7 +411,7 @@ namespace GBPColmadoNet.UI.Services
 
             var ids = validas.Where(f => f.ProductoId != null).Select(f => f.ProductoId!.Value).ToList();
             var productos = await context.Productos.Where(p => ids.Contains(p.ProductoId)).ToDictionaryAsync(p => p.ProductoId);
-            int? usuario = SessionManager.CurrentUser?.UsuarioId;
+            int? usuario = (usuarioActual ?? UsuarioDeSesion.Instancia).UsuarioId;
             int creados = 0, actualizados = 0;
 
             foreach (var f in validas)

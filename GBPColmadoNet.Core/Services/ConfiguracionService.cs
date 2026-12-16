@@ -3,7 +3,7 @@ using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     public class ConfiguracionService
     {
@@ -13,6 +13,9 @@ namespace GBPColmadoNet.UI.Services
         {
             _context = context;
         }
+
+        /// <summary>Motivo del Ãºltimo fallo de <see cref="GuardarConfiguracionAsync"/>.</summary>
+        public string? UltimoError { get; private set; }
 
         public async Task<ConfiguracionesNegocio?> ObtenerConfiguracionAsync()
         {
@@ -38,13 +41,7 @@ namespace GBPColmadoNet.UI.Services
             }
             catch (Exception ex)
             {
-               
-                string errorReal = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
-
-                
-               MessageBox.Show("Fallo en la base de datos:\n\n" + errorReal,
-                    "Depuración Técnica", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
+                UltimoError = ex.InnerException?.Message ?? ex.Message;
                 return false;
             }
         }

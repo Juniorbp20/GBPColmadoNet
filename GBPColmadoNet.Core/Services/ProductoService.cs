@@ -4,7 +4,7 @@ using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     public enum ResultadoAbrirPaquete { Abierto, ProductoNoEncontrado, NoEsPaquete, SinProductoSuelto, CantidadInvalida, StockInsuficiente }
 
@@ -20,9 +20,11 @@ namespace GBPColmadoNet.UI.Services
         ConteoBloqueado
     }
 
-    public class ProductoService(ColmadoContext context)
+    public class ProductoService(ColmadoContext context, IUsuarioActual? usuarioActual = null)
     : IService<Producto, int>
     {
+        private int? UsuarioId => (usuarioActual ?? UsuarioDeSesion.Instancia).UsuarioId;
+
         public async Task<bool> Guardar(Producto entidad)
         {
             if (!await Existe(entidad.ProductoId))
@@ -104,7 +106,7 @@ namespace GBPColmadoNet.UI.Services
             {
                 producto.ConteosFallidos++;
                 producto.UltimoConteoFallido = cantidadContada;
-                if (SessionManager.CurrentUser?.UsuarioId is int usuarioId)
+                if (UsuarioId is int usuarioId)
                 {
                     context.Bitacoras.Add(new Bitacora
                     {
@@ -120,7 +122,7 @@ namespace GBPColmadoNet.UI.Services
                 return producto.ConteosFallidos >= MaxConteosFallidos ? ResultadoEntrada.ConteoBloqueado : ResultadoEntrada.CantidadNoCoincide;
             }
 
-            Kardex.Mover(context, producto, cantidadContada, TiposMovimiento.Entrada, SessionManager.CurrentUser?.UsuarioId,
+            Kardex.Mover(context, producto, cantidadContada, TiposMovimiento.Entrada, UsuarioId,
                 nota: producto.ConteosFallidos > 0 ? $"Tras {producto.ConteosFallidos} conteo(s) fallido(s)" : null);
             producto.CantidadPorRecibir = 0;
             producto.FechaPorRecibir = null;
@@ -159,7 +161,7 @@ namespace GBPColmadoNet.UI.Services
             if (!UnidadVenta.CantidadValida(producto.UnidadVenta, cantidad)) return ResultadoSalida.CantidadInvalida;
             if (cantidad > (producto.Stock ?? 0)) return ResultadoSalida.StockInsuficiente;
 
-            Kardex.Mover(context, producto, -cantidad, TiposMovimiento.Salida, SessionManager.CurrentUser?.UsuarioId, nota: motivo);
+            Kardex.Mover(context, producto, -cantidad, TiposMovimiento.Salida, UsuarioId, nota: motivo);
             await context.SaveChangesAsync();
             return ResultadoSalida.Registrada;
         }
@@ -176,7 +178,7 @@ namespace GBPColmadoNet.UI.Services
 
             var movimiento = Kardex.Mover(context, producto, alInventario ? cantidad : -cantidad,
                 alInventario ? TiposMovimiento.Devolucion : TiposMovimiento.Cambio,
-                SessionManager.CurrentUser?.UsuarioId, nota: motivo);
+                UsuarioId, nota: motivo);
             movimiento.VentaId = ventaId;
             await context.SaveChangesAsync();
             return true;
@@ -199,7 +201,7 @@ namespace GBPColmadoNet.UI.Services
             if (suelto == null) return ResultadoAbrirPaquete.SinProductoSuelto;
 
             decimal unidades = paquetes * paquete.UnidadesPorPaquete!.Value;
-            int? usuario = SessionManager.CurrentUser?.UsuarioId;
+            int? usuario = UsuarioId;
             Kardex.Mover(context, paquete, -paquetes, TiposMovimiento.PaqueteAbierto, usuario,
                 nota: $"Pasa a {suelto.Nombre}: +{unidades:0.##}");
             Kardex.Mover(context, suelto, unidades, TiposMovimiento.PaqueteAbierto, usuario,

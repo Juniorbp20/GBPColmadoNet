@@ -4,7 +4,7 @@ using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     public class ComprasService(ColmadoContext context
         ) : IService<Compra, int>

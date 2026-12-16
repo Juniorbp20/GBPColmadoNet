@@ -1,7 +1,7 @@
 using GBPColmadoNet.Data.Context;
 using Microsoft.EntityFrameworkCore;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     public sealed record VentaDia(DateTime Dia, decimal Total);
 

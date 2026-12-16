@@ -7,7 +7,7 @@ using GBPColmadoNet.Data.Context;
 using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     /// <summary>Valores de CierresCaja.Estado. Deben coincidir con el valor por defecto de la BD.</summary>
     public static class EstadosCaja

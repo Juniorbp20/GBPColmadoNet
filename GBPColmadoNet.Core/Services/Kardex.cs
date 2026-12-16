@@ -1,7 +1,7 @@
 using GBPColmadoNet.Data.Context;
 using GBPColmadoNet.Data.Models;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     /// <summary>
     /// Único lugar donde cambia el stock: actualiza el producto y deja el movimiento en el historial.

@@ -1,4 +1,4 @@
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     /// <summary>
     /// Desglose de un precio de venta: ITBIS, total que paga el cliente y ganancia.

@@ -7,7 +7,7 @@ using GBPColmadoNet.Data.Context;
 using GBPColmadoNet.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     public class RoleService(ColmadoContext context
         ) : IService<Role, int>

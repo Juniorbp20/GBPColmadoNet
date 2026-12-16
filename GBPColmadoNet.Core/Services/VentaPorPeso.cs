@@ -1,6 +1,6 @@
 using GBPColmadoNet.Data.Models;
 
-namespace GBPColmadoNet.UI.Services
+namespace GBPColmadoNet.Core.Services
 {
     /// <summary>
     /// Cálculos para vender por peso: cuánto cobrar por una cantidad y cuánta cantidad dar por un monto
