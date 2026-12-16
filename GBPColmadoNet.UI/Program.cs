@@ -83,7 +83,7 @@ static class Program
         }
     }
 
-    private static string ConnectionString =>
+    internal static string ConnectionString =>
         System.Configuration.ConfigurationManager.ConnectionStrings["GBPColmado"].ConnectionString;
 
     private static void ConfigureServices(ServiceCollection services)

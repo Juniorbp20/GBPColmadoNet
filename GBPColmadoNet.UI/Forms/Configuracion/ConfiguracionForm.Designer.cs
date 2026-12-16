@@ -58,6 +58,13 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpLogo = new Panel();
             grpUsuarios = new Panel();
             grpRespaldo = new Panel();
+            grpServidorApp = new Panel();
+            lblSeccionServidor = new Label();
+            lblEstadoServidor = new Label();
+            chkInicioAutomatico = new CheckBox();
+            lblAyudaServidor = new Label();
+            btnEncenderServidor = new Button();
+            btnFirewall = new Button();
             barraAcciones = new GBPColmadoNet.UI.Forms.Controles.BarraAcciones();
             btnGuardar = new Button();
             btnCancelar = new Button();
@@ -70,6 +77,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpLogo.SuspendLayout();
             grpUsuarios.SuspendLayout();
             grpRespaldo.SuspendLayout();
+            grpServidorApp.SuspendLayout();
             barraAcciones.SuspendLayout();
             SuspendLayout();
             // 
@@ -497,13 +505,89 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpRespaldo.Size = new Size(252, 186);
             grpRespaldo.TabIndex = 5;
             // 
+            // lblSeccionServidor
+            // 
+            lblSeccionServidor.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblSeccionServidor.ForeColor = Color.FromArgb(13, 148, 136);
+            lblSeccionServidor.Location = new Point(0, 0);
+            lblSeccionServidor.Name = "lblSeccionServidor";
+            lblSeccionServidor.Size = new Size(536, 24);
+            lblSeccionServidor.TabIndex = 0;
+            lblSeccionServidor.Text = "Servidor para la app Android";
+            // 
+            // lblEstadoServidor
+            // 
+            lblEstadoServidor.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            lblEstadoServidor.ForeColor = Color.FromArgb(100, 116, 139);
+            lblEstadoServidor.Location = new Point(0, 28);
+            lblEstadoServidor.Name = "lblEstadoServidor";
+            lblEstadoServidor.Size = new Size(536, 22);
+            lblEstadoServidor.TabIndex = 1;
+            lblEstadoServidor.Text = "Comprobando...";
+            // 
+            // chkInicioAutomatico
+            // 
+            chkInicioAutomatico.Font = new Font("Segoe UI", 9.75F);
+            chkInicioAutomatico.Location = new Point(0, 54);
+            chkInicioAutomatico.Name = "chkInicioAutomatico";
+            chkInicioAutomatico.Size = new Size(536, 24);
+            chkInicioAutomatico.TabIndex = 2;
+            chkInicioAutomatico.Text = "Encender el servidor automáticamente al iniciar Windows";
+            chkInicioAutomatico.UseVisualStyleBackColor = true;
+            chkInicioAutomatico.CheckedChanged += chkInicioAutomatico_CheckedChanged;
+            // 
+            // lblAyudaServidor
+            // 
+            lblAyudaServidor.Font = new Font("Segoe UI", 8.25F);
+            lblAyudaServidor.ForeColor = Color.FromArgb(100, 116, 139);
+            lblAyudaServidor.Location = new Point(0, 80);
+            lblAyudaServidor.Name = "lblAyudaServidor";
+            lblAyudaServidor.Size = new Size(536, 34);
+            lblAyudaServidor.TabIndex = 3;
+            lblAyudaServidor.Text = "La app del teléfono se conecta a esta PC por el Wi-Fi. El teléfono y la PC deben estar en la misma red.";
+            // 
+            // btnEncenderServidor
+            // 
+            btnEncenderServidor.Font = new Font("Segoe UI", 9F);
+            btnEncenderServidor.Location = new Point(560, 28);
+            btnEncenderServidor.Name = "btnEncenderServidor";
+            btnEncenderServidor.Size = new Size(252, 36);
+            btnEncenderServidor.TabIndex = 4;
+            btnEncenderServidor.Text = "Encender ahora";
+            btnEncenderServidor.UseVisualStyleBackColor = true;
+            btnEncenderServidor.Click += btnEncenderServidor_Click;
+            // 
+            // btnFirewall
+            // 
+            btnFirewall.Font = new Font("Segoe UI", 9F);
+            btnFirewall.Location = new Point(560, 72);
+            btnFirewall.Name = "btnFirewall";
+            btnFirewall.Size = new Size(252, 36);
+            btnFirewall.TabIndex = 5;
+            btnFirewall.Text = "Permitir en el Firewall";
+            btnFirewall.UseVisualStyleBackColor = true;
+            btnFirewall.Click += btnFirewall_Click;
+            // 
+            // grpServidorApp
+            // 
+            grpServidorApp.Controls.Add(lblSeccionServidor);
+            grpServidorApp.Controls.Add(lblEstadoServidor);
+            grpServidorApp.Controls.Add(chkInicioAutomatico);
+            grpServidorApp.Controls.Add(lblAyudaServidor);
+            grpServidorApp.Controls.Add(btnEncenderServidor);
+            grpServidorApp.Controls.Add(btnFirewall);
+            grpServidorApp.Location = new Point(24, 603);
+            grpServidorApp.Name = "grpServidorApp";
+            grpServidorApp.Size = new Size(812, 114);
+            grpServidorApp.TabIndex = 6;
+            // 
             // barraAcciones
             // 
             barraAcciones.Controls.Add(btnGuardar);
             barraAcciones.Controls.Add(btnCancelar);
             barraAcciones.Dock = DockStyle.Bottom;
             barraAcciones.FlowDirection = FlowDirection.RightToLeft;
-            barraAcciones.Location = new Point(0, 601);
+            barraAcciones.Location = new Point(0, 725);
             barraAcciones.Name = "barraAcciones";
             barraAcciones.Padding = new Padding(16, 14, 16, 14);
             barraAcciones.Size = new Size(860, 68);
@@ -537,7 +621,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             encabezado.Location = new Point(0, 0);
             encabezado.Name = "encabezado";
             encabezado.Size = new Size(860, 76);
-            encabezado.Subtitulo = "Datos del negocio, ticket, impresora, usuarios y respaldos.";
+            encabezado.Subtitulo = "Datos del negocio, ticket, impresora, usuarios, respaldos y servidor de la app.";
             encabezado.TabIndex = 0;
             encabezado.Titulo = "Configuración";
             // 
@@ -548,7 +632,8 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCancelar;
-            ClientSize = new Size(860, 669);
+            ClientSize = new Size(860, 793);
+            Controls.Add(grpServidorApp);
             Controls.Add(grpRespaldo);
             Controls.Add(grpUsuarios);
             Controls.Add(grpLogo);
@@ -576,6 +661,7 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
             grpUsuarios.PerformLayout();
             grpRespaldo.ResumeLayout(false);
             grpRespaldo.PerformLayout();
+            grpServidorApp.ResumeLayout(false);
             barraAcciones.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -623,6 +709,13 @@ namespace GBPColmadoNet.UI.Forms.Configuracion
         private System.Windows.Forms.Panel grpLogo;
         private System.Windows.Forms.Panel grpUsuarios;
         private System.Windows.Forms.Panel grpRespaldo;
+        private System.Windows.Forms.Panel grpServidorApp;
+        private System.Windows.Forms.Label lblSeccionServidor;
+        private System.Windows.Forms.Label lblEstadoServidor;
+        private System.Windows.Forms.CheckBox chkInicioAutomatico;
+        private System.Windows.Forms.Label lblAyudaServidor;
+        private System.Windows.Forms.Button btnEncenderServidor;
+        private System.Windows.Forms.Button btnFirewall;
         private GBPColmadoNet.UI.Forms.Controles.BarraAcciones barraAcciones;
         private System.Windows.Forms.Button btnGuardar;
         private System.Windows.Forms.Button btnCancelar;
